@@ -1,0 +1,649 @@
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
+
+const PRIMARY = "#498520";
+
+const MobileBottom = () => {
+    const [categoryOpen, setCategoryOpen] = useState(false);
+
+    const categories = [
+        {
+            name: "Electronics",
+            path: "/category/electronics",
+        },
+        {
+            name: "Fashion",
+            path: "/category/fashion",
+        },
+        {
+            name: "Grocery",
+            path: "/category/grocery",
+        },
+        {
+            name: "Beauty",
+            path: "/category/beauty",
+        },
+        {
+            name: "Home & Living",
+            path: "/category/home-living",
+        },
+    ];
+
+    return (
+        <>
+            {/* =====================================================
+                MOBILE / TABLET BOTTOM NAV
+            ====================================================== */}
+
+            <nav
+                className="
+                    fixed
+                    bottom-0
+                    left-0
+                    right-0
+                    z-[9999]
+                    block
+                    h-[60px]
+                    border-t
+                    border-gray-200
+                    bg-white
+
+                    sm:h-[64px]
+
+                    lg:hidden
+                "
+            >
+                <div
+                    className="
+                        relative
+                        mx-auto
+                        flex
+                        h-full
+                        w-full
+                        max-w-[700px]
+                        items-stretch
+                        px-1
+
+                        sm:px-2
+
+                        md:px-4
+                    "
+                >
+                    {/* =================================================
+                        HOME
+                    ================================================== */}
+
+                    <NavLink
+                        to="/"
+                        className="
+                            flex
+                            min-w-0
+                            flex-1
+                            flex-col
+                            items-center
+                            justify-center
+                            gap-0.5
+                            pt-1
+                        "
+                        style={{
+                            color: PRIMARY,
+                        }}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            className="
+                                h-[21px]
+                                w-[21px]
+
+                                sm:h-[22px]
+                                sm:w-[22px]
+
+                                md:h-[24px]
+                                md:w-[24px]
+                            "
+                        >
+                            <path
+                                d="M3.5 10.5 12 3l8.5 7.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+
+                            <path
+                                d="M5.5 9.5V20h13V9.5M9 20v-6h6v6"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                        </svg>
+
+                        <span
+                            className="
+                                text-[9px]
+                                font-medium
+
+                                sm:text-[10px]
+
+                                md:text-[11px]
+                            "
+                        >
+                            Home
+                        </span>
+                    </NavLink>
+
+                    {/* =================================================
+                        CATEGORY
+                    ================================================== */}
+
+                    <button
+                        type="button"
+                        onClick={() => setCategoryOpen(true)}
+                        className="
+                            flex
+                            min-w-0
+                            flex-1
+                            flex-col
+                            items-center
+                            justify-center
+                            gap-0.5
+                            pt-1
+                        "
+                        style={{
+                            color: PRIMARY,
+                        }}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            className="
+                                h-[21px]
+                                w-[21px]
+
+                                sm:h-[22px]
+                                sm:w-[22px]
+
+                                md:h-[24px]
+                                md:w-[24px]
+                            "
+                        >
+                            <rect
+                                x="4"
+                                y="4"
+                                width="5"
+                                height="5"
+                                rx="1"
+                            />
+
+                            <rect
+                                x="15"
+                                y="4"
+                                width="5"
+                                height="5"
+                                rx="1"
+                            />
+
+                            <rect
+                                x="4"
+                                y="15"
+                                width="5"
+                                height="5"
+                                rx="1"
+                            />
+
+                            <rect
+                                x="15"
+                                y="15"
+                                width="5"
+                                height="5"
+                                rx="1"
+                            />
+                        </svg>
+
+                        <span
+                            className="
+                                text-[9px]
+                                font-medium
+
+                                sm:text-[10px]
+
+                                md:text-[11px]
+                            "
+                        >
+                            Category
+                        </span>
+                    </button>
+
+                    {/* =================================================
+                        SHOP
+                    ================================================== */}
+
+                    <div
+                        className="
+                            relative
+                            flex
+                            min-w-0
+                            flex-1
+                            justify-center
+                        "
+                    >
+                        {/* ITEM COUNT */}
+
+                        <span
+                            className="
+                                absolute
+                                -top-[17px]
+                                left-1/2
+                                -translate-x-1/2
+                                whitespace-nowrap
+                                text-[8px]
+                                font-medium
+
+                                sm:-top-[19px]
+                                sm:text-[9px]
+
+                                md:text-[10px]
+                            "
+                            style={{
+                                color: PRIMARY,
+                            }}
+                        >
+                            1 Item
+                        </span>
+
+                        {/* SHOP BUTTON */}
+
+                        <NavLink
+                            to="/shop"
+                            className="
+                                absolute
+                                -top-[9px]
+                                flex
+                                h-[48px]
+                                w-[48px]
+                                flex-col
+                                items-center
+                                justify-center
+                                rounded-full
+                                border
+                                border-white
+                                shadow-lg
+                                animate-bounce
+
+                                sm:-top-[10px]
+                                sm:h-[52px]
+                                sm:w-[52px]
+
+                                md:h-[56px]
+                                md:w-[56px]
+                            "
+                            style={{
+                                backgroundColor: PRIMARY,
+                                color: "#ffffff",
+                            }}
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                className="
+                                    h-[20px]
+                                    w-[20px]
+
+                                    sm:h-[22px]
+                                    sm:w-[22px]
+
+                                    md:h-[24px]
+                                    md:w-[24px]
+                                "
+                            >
+                                <path
+                                    d="M5 8h14l-1 12H6L5 8Z"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+
+                                <path
+                                    d="M8 8V6a4 4 0 0 1 8 0v2"
+                                    strokeLinecap="round"
+                                />
+                            </svg>
+
+                            <span
+                                className="
+                                    mt-0.5
+                                    text-[9px]
+                                    font-medium
+
+                                    sm:text-[10px]
+
+                                    md:text-[11px]
+                                "
+                            >
+                                Shop
+                            </span>
+                        </NavLink>
+                    </div>
+
+                    {/* =================================================
+                        CART
+                    ================================================== */}
+
+                    <NavLink
+                        to="/cart"
+                        className="
+                            flex
+                            min-w-0
+                            flex-1
+                            flex-col
+                            items-center
+                            justify-center
+                            gap-0.5
+                            pt-1
+                        "
+                        style={{
+                            color: PRIMARY,
+                        }}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            className="
+                                h-[21px]
+                                w-[21px]
+
+                                sm:h-[22px]
+                                sm:w-[22px]
+
+                                md:h-[24px]
+                                md:w-[24px]
+                            "
+                        >
+                            <path
+                                d="M3.5 4h2l2.2 10.5a2 2 0 0 0 2 1.5h7.6a2 2 0 0 0 1.9-1.4L21 8H6"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+
+                            <circle
+                                cx="10"
+                                cy="19.5"
+                                r="1.2"
+                            />
+
+                            <circle
+                                cx="18"
+                                cy="19.5"
+                                r="1.2"
+                            />
+                        </svg>
+
+                        <span
+                            className="
+                                text-[9px]
+                                font-medium
+
+                                sm:text-[10px]
+
+                                md:text-[11px]
+                            "
+                        >
+                            Cart
+                        </span>
+                    </NavLink>
+
+                    {/* =================================================
+                        PURCHASE
+                    ================================================== */}
+
+                    <NavLink
+                        to="/purchase"
+                        className="
+                            flex
+                            min-w-0
+                            flex-1
+                            flex-col
+                            items-center
+                            justify-center
+                            gap-0.5
+                            pt-1
+                        "
+                        style={{
+                            color: PRIMARY,
+                        }}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            className="
+                                h-[21px]
+                                w-[21px]
+
+                                sm:h-[22px]
+                                sm:w-[22px]
+
+                                md:h-[24px]
+                                md:w-[24px]
+                            "
+                        >
+                            <circle
+                                cx="12"
+                                cy="8"
+                                r="3.5"
+                            />
+
+                            <path
+                                d="M5 20c.8-3.3 3.2-5 7-5s6.2 1.7 7 5"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+
+                        <span
+                            className="
+                                text-[9px]
+                                font-medium
+
+                                sm:text-[10px]
+
+                                md:text-[11px]
+                            "
+                        >
+                            Purchase
+                        </span>
+                    </NavLink>
+                </div>
+            </nav>
+
+            {/* =====================================================
+                OVERLAY
+            ====================================================== */}
+
+            {categoryOpen && (
+                <div
+                    onClick={() => setCategoryOpen(false)}
+                    className="
+                        fixed
+                        inset-0
+                        z-[10000]
+                        bg-black/40
+                        lg:hidden
+                    "
+                />
+            )}
+
+            {/* =====================================================
+                RIGHT CATEGORY SIDEBAR
+            ====================================================== */}
+
+            <aside
+                className={`
+                    fixed
+                    right-0
+                    top-0
+                    z-[10001]
+                    h-full
+                    w-[280px]
+                    max-w-[85vw]
+                    bg-white
+                    shadow-2xl
+                    transition-transform
+                    duration-300
+                    ease-in-out
+
+                    sm:w-[320px]
+
+                    md:w-[360px]
+
+                    lg:hidden
+
+                    ${
+                        categoryOpen
+                            ? "translate-x-0"
+                            : "translate-x-full"
+                    }
+                `}
+            >
+                {/* HEADER */}
+
+                <div
+                    className="
+                        flex
+                        h-[58px]
+                        items-center
+                        justify-between
+                        border-b
+                        border-gray-200
+                        px-4
+
+                        sm:h-[60px]
+                        sm:px-5
+                    "
+                >
+                    <h2
+                        className="
+                            text-[15px]
+                            font-semibold
+
+                            sm:text-base
+                        "
+                        style={{
+                            color: PRIMARY,
+                        }}
+                    >
+                        Categories
+                    </h2>
+
+                    {/* CLOSE BUTTON */}
+
+                    <button
+                        type="button"
+                        onClick={() => setCategoryOpen(false)}
+                        className="
+                            flex
+                            h-8
+                            w-8
+                            items-center
+                            justify-center
+                            rounded-full
+                            bg-gray-100
+
+                            sm:h-9
+                            sm:w-9
+                        "
+                        style={{
+                            color: PRIMARY,
+                        }}
+                        aria-label="Close categories"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            className="
+                                h-4
+                                w-4
+
+                                sm:h-5
+                                sm:w-5
+                            "
+                        >
+                            <path
+                                d="M6 6l12 12M18 6 6 18"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+                    </button>
+                </div>
+
+                {/* CATEGORY LIST */}
+
+                <div
+                    className="
+                        h-[calc(100%-58px)]
+                        overflow-y-auto
+
+                        sm:h-[calc(100%-60px)]
+                    "
+                >
+                    {categories.map((category) => (
+                        <NavLink
+                            key={category.path}
+                            to={category.path}
+                            onClick={() =>
+                                setCategoryOpen(false)
+                            }
+                            className="
+                                flex
+                                items-center
+                                justify-between
+                                border-b
+                                border-gray-100
+                                px-4
+                                py-3.5
+                                text-[13px]
+                                text-gray-700
+                                transition
+                                hover:bg-gray-50
+
+                                sm:px-5
+                                sm:py-4
+                                sm:text-sm
+                            "
+                        >
+                            <span>
+                                {category.name}
+                            </span>
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                className="h-4 w-4"
+                                style={{
+                                    color: PRIMARY,
+                                }}
+                            >
+                                <path
+                                    d="m9 18 6-6-6-6"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+                        </NavLink>
+                    ))}
+                </div>
+            </aside>
+        </>
+    );
+};
+
+export default MobileBottom;
