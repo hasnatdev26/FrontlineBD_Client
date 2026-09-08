@@ -6,10 +6,26 @@ import logo from "../../src/assets/Logo/logo.png";
 import BottomNav from "./BottomNav";
 import MobileBottom from "./MobileBottom";
 
+import useUser from "../Hooks/useUser";
+
 const PRIMARY = "#498520";
 
 const Navbar = () => {
     const [scrolled, setScrolled] = useState(false);
+
+    // =====================================================
+    // USER CONTEXT
+    // =====================================================
+
+    const {
+        user,
+        loading,
+        logout,
+    } = useUser();
+
+    // =====================================================
+    // SCROLL
+    // =====================================================
 
     useEffect(() => {
         const handleScroll = () => {
@@ -27,6 +43,18 @@ const Navbar = () => {
         };
     }, []);
 
+    // =====================================================
+    // LOGOUT
+    // =====================================================
+
+    const handleLogout = async () => {
+        const success = await logout();
+
+        if (success) {
+            window.location.href = "/login";
+        }
+    };
+
     return (
         <nav
             className={`
@@ -43,6 +71,7 @@ const Navbar = () => {
                 }
             `}
         >
+
             {/* =====================================================
                 TOP NAVBAR
             ====================================================== */}
@@ -79,6 +108,7 @@ const Navbar = () => {
                         lg:gap-6
                     "
                 >
+
                     {/* =================================================
                         LOGO
                     ================================================== */}
@@ -114,8 +144,6 @@ const Navbar = () => {
 
                     {/* =================================================
                         SEARCH BAR
-                        MOBILE DEVICE-এ HIDDEN
-                        TABLET + DESKTOP-এ SHOW
                     ================================================== */}
 
                     <div
@@ -139,10 +167,10 @@ const Navbar = () => {
                                     flex
                                     h-[40px]
                                     w-full
-
                                     sm:h-[42px]
                                 "
                             >
+
                                 {/* SEARCH INPUT */}
 
                                 <input
@@ -160,12 +188,9 @@ const Navbar = () => {
                                         text-gray-700
                                         outline-none
                                         transition
-
                                         placeholder:text-gray-400
-
                                         sm:px-4
                                         sm:text-[14px]
-
                                         lg:text-[15px]
                                     "
                                     style={{
@@ -188,9 +213,7 @@ const Navbar = () => {
                                         text-white
                                         transition
                                         hover:opacity-90
-
                                         sm:w-[48px]
-
                                         lg:w-[52px]
                                     "
                                     style={{
@@ -206,10 +229,8 @@ const Navbar = () => {
                                         className="
                                             h-5
                                             w-5
-
                                             sm:h-[21px]
                                             sm:w-[21px]
-
                                             lg:h-6
                                             lg:w-6
                                         "
@@ -226,6 +247,7 @@ const Navbar = () => {
                                         />
                                     </svg>
                                 </button>
+
                             </div>
                         </div>
                     </div>
@@ -241,14 +263,12 @@ const Navbar = () => {
                             shrink-0
                             items-center
                             gap-3
-
                             sm:gap-4
-
                             md:gap-5
-
                             lg:gap-8
                         "
                     >
+
                         {/* =================================================
                             CALL US
                         ================================================== */}
@@ -259,7 +279,6 @@ const Navbar = () => {
                                 hidden
                                 items-center
                                 gap-2
-
                                 lg:flex
                                 xl:gap-3
                             "
@@ -267,6 +286,7 @@ const Navbar = () => {
                                 color: PRIMARY,
                             }}
                         >
+
                             {/* PHONE ICON */}
 
                             <svg
@@ -275,7 +295,6 @@ const Navbar = () => {
                                 className="
                                     h-6
                                     w-6
-
                                     xl:h-7
                                     xl:w-7
                                 "
@@ -284,6 +303,7 @@ const Navbar = () => {
                             </svg>
 
                             <div className="flex flex-col leading-tight">
+
                                 <span className="text-[12px] text-gray-500">
                                     Call Us
                                 </span>
@@ -292,7 +312,6 @@ const Navbar = () => {
                                     className="
                                         text-[14px]
                                         font-semibold
-
                                         xl:text-[16px]
                                     "
                                     style={{
@@ -301,6 +320,7 @@ const Navbar = () => {
                                 >
                                     0123456789
                                 </span>
+
                             </div>
                         </a>
 
@@ -327,7 +347,6 @@ const Navbar = () => {
                                 className="
                                     h-5
                                     w-5
-
                                     sm:h-[22px]
                                     sm:w-[22px]
                                 "
@@ -339,7 +358,6 @@ const Navbar = () => {
                                 className="
                                     mt-0.5
                                     text-[8px]
-
                                     sm:text-[9px]
                                 "
                             >
@@ -348,58 +366,165 @@ const Navbar = () => {
                         </NavLink>
 
                         {/* =================================================
-                            ACCOUNT
+                            ACCOUNT / LOGOUT
                         ================================================== */}
 
-                        <NavLink
-                            to="/account"
-                            className="
-                                flex
-                                flex-col
-                                items-center
-                                justify-center
-                                gap-0
-                            "
-                            style={{
-                                color: PRIMARY,
-                            }}
-                        >
-                            {/* USER ICON */}
+                        {loading ? (
 
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
+                            // =================================================
+                            // LOADING
+                            // =================================================
+
+                            <div
                                 className="
-                                    h-6
-                                    w-6
-
-                                    sm:h-7
-                                    sm:w-7
+                                    flex
+                                    flex-col
+                                    items-center
+                                    justify-center
+                                    gap-0
                                 "
+                                style={{
+                                    color: PRIMARY,
+                                }}
                             >
-                                <circle
-                                    cx="12"
-                                    cy="7"
-                                    r="4"
-                                />
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                    className="
+                                        h-6
+                                        w-6
+                                        sm:h-7
+                                        sm:w-7
+                                    "
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="7"
+                                        r="4"
+                                    />
 
-                                <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
-                            </svg>
+                                    <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
+                                </svg>
 
-                            <span
+                                <span
+                                    className="
+                                        text-[9px]
+                                        font-medium
+                                        leading-none
+                                        sm:text-[10px]
+                                        lg:text-[11px]
+                                    "
+                                >
+                                    Account
+                                </span>
+                            </div>
+
+                        ) : user ? (
+
+                            // =================================================
+                            // USER EXISTS → LOGOUT
+                            // =================================================
+
+                            <button
+                                type="button"
+                                onClick={handleLogout}
                                 className="
-                                    text-[9px]
-                                    font-medium
-                                    leading-none
-
-                                    sm:text-[10px]
-
-                                    lg:text-[11px]
+                                    flex
+                                    flex-col
+                                    items-center
+                                    justify-center
+                                    gap-0
+                                    cursor-pointer
                                 "
+                                style={{
+                                    color: PRIMARY,
+                                }}
                             >
-                                Account
-                            </span>
-                        </NavLink>
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                    className="
+                                        h-6
+                                        w-6
+                                        sm:h-7
+                                        sm:w-7
+                                    "
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="7"
+                                        r="4"
+                                    />
+
+                                    <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
+                                </svg>
+
+                                <span
+                                    className="
+                                        text-[9px]
+                                        font-medium
+                                        leading-none
+                                        sm:text-[10px]
+                                        lg:text-[11px]
+                                    "
+                                >
+                                    Logout
+                                </span>
+                            </button>
+
+                        ) : (
+
+                            // =================================================
+                            // USER DOES NOT EXIST → ACCOUNT
+                            // =================================================
+
+                            <NavLink
+                                to="/signup"
+                                className="
+                                    flex
+                                    flex-col
+                                    items-center
+                                    justify-center
+                                    gap-0
+                                "
+                                style={{
+                                    color: PRIMARY,
+                                }}
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                    className="
+                                        h-6
+                                        w-6
+                                        sm:h-7
+                                        sm:w-7
+                                    "
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="7"
+                                        r="4"
+                                    />
+
+                                    <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
+                                </svg>
+
+                                <span
+                                    className="
+                                        text-[9px]
+                                        font-medium
+                                        leading-none
+                                        sm:text-[10px]
+                                        lg:text-[11px]
+                                    "
+                                >
+                                    Account
+                                </span>
+                            </NavLink>
+
+                        )}
+
                     </div>
                 </div>
             </div>
@@ -415,6 +540,7 @@ const Navbar = () => {
             ====================================================== */}
 
             <MobileBottom />
+
         </nav>
     );
 };

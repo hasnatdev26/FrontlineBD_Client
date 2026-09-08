@@ -1,11 +1,18 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import useUser from "../Hooks/useUser";
 
 import logo from "../../src/assets/Logo/logo.png";
 
 const PRIMARY = "#498520";
 
 const BottomNav = () => {
+    const {
+        user,
+        loading,
+        logout,
+    } = useUser();
+
     const [categoryOpen, setCategoryOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -82,6 +89,23 @@ const BottomNav = () => {
         setMobilePagesOpen(false);
     };
 
+    /* ============================================================
+        LOGOUT
+    ============================================================ */
+
+    const handleLogout = async () => {
+        try {
+            const success = await logout();
+
+            if (success) {
+                closeMobileMenu();
+                window.location.href = "/login";
+            }
+        } catch (error) {
+            console.error("Logout Error:", error);
+        }
+    };
+
     return (
         <>
             {/* =====================================================
@@ -114,9 +138,7 @@ const BottomNav = () => {
                         <button
                             type="button"
                             onClick={() =>
-                                setCategoryOpen(
-                                    !categoryOpen
-                                )
+                                setCategoryOpen(!categoryOpen)
                             }
                             className="
                                 flex
@@ -234,16 +256,10 @@ const BottomNav = () => {
                                 {categories.map(
                                     (category) => (
                                         <NavLink
-                                            key={
-                                                category.path
-                                            }
-                                            to={
-                                                category.path
-                                            }
+                                            key={category.path}
+                                            to={category.path}
                                             onClick={() =>
-                                                setCategoryOpen(
-                                                    false
-                                                )
+                                                setCategoryOpen(false)
                                             }
                                             className="
                                                 block
@@ -254,22 +270,16 @@ const BottomNav = () => {
                                                 transition
                                                 hover:bg-gray-50
                                             "
-                                            onMouseEnter={(
-                                                e
-                                            ) => {
+                                            onMouseEnter={(e) => {
                                                 e.currentTarget.style.color =
                                                     PRIMARY;
                                             }}
-                                            onMouseLeave={(
-                                                e
-                                            ) => {
+                                            onMouseLeave={(e) => {
                                                 e.currentTarget.style.color =
                                                     "";
                                             }}
                                         >
-                                            {
-                                                category.name
-                                            }
+                                            {category.name}
                                         </NavLink>
                                     )
                                 )}
@@ -296,12 +306,8 @@ const BottomNav = () => {
                         {centerLinks.map(
                             (link) => (
                                 <NavLink
-                                    key={
-                                        link.path
-                                    }
-                                    to={
-                                        link.path
-                                    }
+                                    key={link.path}
+                                    to={link.path}
                                     className="
                                         whitespace-nowrap
                                         text-[15px]
@@ -309,14 +315,11 @@ const BottomNav = () => {
                                         transition
                                         xl:text-[18px]
                                     "
-                                    style={({
-                                        isActive,
-                                    }) => ({
+                                    style={({ isActive }) => ({
                                         color: PRIMARY,
-                                        fontWeight:
-                                            isActive
-                                                ? 600
-                                                : 500,
+                                        fontWeight: isActive
+                                            ? 600
+                                            : 500,
                                     })}
                                 >
                                     {link.name}
@@ -455,9 +458,7 @@ const BottomNav = () => {
                     <button
                         type="button"
                         onClick={() =>
-                            setMobileMenuOpen(
-                                true
-                            )
+                            setMobileMenuOpen(true)
                         }
                         className="
                             flex
@@ -510,8 +511,7 @@ const BottomNav = () => {
                                 sm:text-sm
                             "
                             style={{
-                                borderColor:
-                                    PRIMARY,
+                                borderColor: PRIMARY,
                             }}
                         />
 
@@ -600,7 +600,9 @@ const BottomNav = () => {
                     }
                 `}
             >
-                {/* SIDEBAR HEADER */}
+                {/* =================================================
+                    SIDEBAR HEADER
+                ================================================== */}
 
                 <div
                     className="
@@ -616,9 +618,7 @@ const BottomNav = () => {
                 >
                     <NavLink
                         to="/"
-                        onClick={
-                            closeMobileMenu
-                        }
+                        onClick={closeMobileMenu}
                         className="flex items-center"
                     >
                         <img
@@ -637,9 +637,7 @@ const BottomNav = () => {
 
                     <button
                         type="button"
-                        onClick={
-                            closeMobileMenu
-                        }
+                        onClick={closeMobileMenu}
                         className="
                             absolute
                             right-3
@@ -673,16 +671,18 @@ const BottomNav = () => {
                     </button>
                 </div>
 
-                {/* TABS */}
+                {/* =================================================
+                    TABS
+                ================================================== */}
 
                 <div className="flex h-[42px] border-b border-gray-200">
+
+                    {/* PROFILE TAB */}
 
                     <button
                         type="button"
                         onClick={() =>
-                            setSidebarTab(
-                                "profile"
-                            )
+                            setSidebarTab("profile")
                         }
                         className={`
                             relative
@@ -690,8 +690,7 @@ const BottomNav = () => {
                             text-[12px]
                             font-semibold
                             ${
-                                sidebarTab ===
-                                "profile"
+                                sidebarTab === "profile"
                                     ? "text-gray-900"
                                     : "text-gray-500"
                             }
@@ -699,8 +698,7 @@ const BottomNav = () => {
                     >
                         PROFILE
 
-                        {sidebarTab ===
-                            "profile" && (
+                        {sidebarTab === "profile" && (
                             <span
                                 className="
                                     absolute
@@ -710,19 +708,18 @@ const BottomNav = () => {
                                     w-full
                                 "
                                 style={{
-                                    backgroundColor:
-                                        PRIMARY,
+                                    backgroundColor: PRIMARY,
                                 }}
                             />
                         )}
                     </button>
 
+                    {/* FILTER DATA TAB */}
+
                     <button
                         type="button"
                         onClick={() =>
-                            setSidebarTab(
-                                "filter"
-                            )
+                            setSidebarTab("filter")
                         }
                         className={`
                             relative
@@ -730,8 +727,7 @@ const BottomNav = () => {
                             text-[12px]
                             font-semibold
                             ${
-                                sidebarTab ===
-                                "filter"
+                                sidebarTab === "filter"
                                     ? "text-gray-900"
                                     : "text-gray-500"
                             }
@@ -739,8 +735,7 @@ const BottomNav = () => {
                     >
                         FILTER DATA
 
-                        {sidebarTab ===
-                            "filter" && (
+                        {sidebarTab === "filter" && (
                             <span
                                 className="
                                     absolute
@@ -750,90 +745,277 @@ const BottomNav = () => {
                                     w-full
                                 "
                                 style={{
-                                    backgroundColor:
-                                        PRIMARY,
+                                    backgroundColor: PRIMARY,
                                 }}
                             />
                         )}
                     </button>
                 </div>
 
-                {/* SIDEBAR BODY */}
+                {/* =================================================
+                    SIDEBAR BODY
+                ================================================== */}
 
                 <div className="h-[calc(100dvh-100px)] overflow-y-auto">
 
-                    {/* PROFILE */}
+                    {/* =================================================
+                        PROFILE
+                    ================================================== */}
 
-                    {sidebarTab ===
-                        "profile" && (
+                    {sidebarTab === "profile" && (
                         <div className="px-4 pt-4">
 
-                            <NavLink
-                                to="/login"
-                                onClick={
-                                    closeMobileMenu
-                                }
-                                className="
-                                    flex
-                                    min-h-[42px]
-                                    w-full
-                                    items-center
-                                    justify-center
-                                    rounded-md
-                                    border
-                                    px-4
-                                    text-sm
-                                    font-medium
-                                    transition
-                                    hover:bg-gray-50
-                                "
-                                style={{
-                                    borderColor:
-                                        PRIMARY,
-                                    color: PRIMARY,
-                                }}
-                            >
-                                Login
-                            </NavLink>
+                            {loading ? (
+                                <div
+                                    className="
+                                        rounded-lg
+                                        bg-gray-50
+                                        p-4
+                                        text-center
+                                        text-sm
+                                        text-gray-500
+                                    "
+                                >
+                                    Loading profile...
+                                </div>
+                            ) : user ? (
 
-                            <NavLink
-                                to="/register"
-                                onClick={
-                                    closeMobileMenu
-                                }
-                                className="
-                                    mt-3
-                                    flex
-                                    min-h-[42px]
-                                    w-full
-                                    items-center
-                                    justify-center
-                                    rounded-md
-                                    px-4
-                                    text-sm
-                                    font-semibold
-                                    text-white
-                                    transition
-                                    hover:opacity-90
-                                "
-                                style={{
-                                    backgroundColor:
-                                        PRIMARY,
-                                }}
-                            >
-                                Create Account
-                            </NavLink>
+                                /* =================================================
+                                    LOGGED IN USER
+                                ================================================== */
 
+                                <div className="space-y-3">
+
+                                    {/* USER CARD */}
+
+                                    <div
+                                        className="
+                                            rounded-xl
+                                            border
+                                            bg-white
+                                            p-4
+                                            text-center
+                                            shadow-sm
+                                        "
+                                        style={{
+                                            borderColor: "#498520",
+                                        }}
+                                    >
+                                        {/* PROFILE IMAGE */}
+
+                                        <div className="mb-3 flex justify-center">
+                                            <div
+                                                className="
+                                                    flex
+                                                    h-[78px]
+                                                    w-[78px]
+                                                    items-center
+                                                    justify-center
+                                                    overflow-hidden
+                                                    rounded-full
+                                                    border-2
+                                                    bg-white
+                                                "
+                                                style={{
+                                                    borderColor:
+                                                        PRIMARY,
+                                                }}
+                                            >
+                                                <img
+                                                    src={
+                                                        user.photoURL ||
+                                                        user.photo ||
+                                                        user.image ||
+                                                        logo
+                                                    }
+                                                    alt="Profile"
+                                                    className="
+                                                        h-full
+                                                        w-full
+                                                        object-cover
+                                                    "
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* NAME */}
+
+                                        <p className="
+                                            text-[14px]
+                                            font-semibold
+                                            text-gray-800
+                                        ">
+                                            {user.name ||
+                                                "KolyStore User"}
+                                        </p>
+
+                                        {/* EMAIL */}
+
+                                        <p className="
+                                            mt-1
+                                            break-all
+                                            text-[11px]
+                                            text-gray-500
+                                        ">
+                                            {user.email}
+                                        </p>
+                                    </div>
+
+                                    {/* CHANGE PASSWORD */}
+
+                                    <NavLink
+                                        to="/change-password"
+                                        onClick={closeMobileMenu}
+                                        className="
+                                            flex
+                                            h-[34px]
+                                            w-full
+                                            items-center
+                                            justify-center
+                                            rounded-md
+                                            border
+                                            text-[12px]
+                                            font-medium
+                                            transition
+                                            hover:bg-gray-50
+                                        "
+                                        style={{
+                                            borderColor:
+                                                PRIMARY,
+                                            color: PRIMARY,
+                                        }}
+                                    >
+                                        Change Password
+                                    </NavLink>
+
+                                    {/* LOGOUT */}
+
+                                    <button
+                                        type="button"
+                                        onClick={handleLogout}
+                                        className="
+                                            flex
+                                            h-[34px]
+                                            w-full
+                                            items-center
+                                            justify-center
+                                            rounded-md
+                                            border
+                                            border-red-300
+                                            text-[12px]
+                                            font-medium
+                                            text-red-500
+                                            transition
+                                            hover:bg-red-50
+                                        "
+                                    >
+                                        Logout
+                                    </button>
+                                </div>
+
+                            ) : (
+
+                                /* =================================================
+                                    NOT LOGGED IN
+                                ================================================== */
+
+                                <div
+                                    className="
+                                        rounded-lg
+                                        border
+                                        border-gray-100
+                                        bg-gray-50
+                                        p-4
+                                    "
+                                >
+                                    <p className="
+                                        text-base
+                                        font-semibold
+                                        text-gray-900
+                                    ">
+                                        Welcome to KolyStore
+                                    </p>
+
+                                    <p className="
+                                        mt-1
+                                        text-sm
+                                        text-gray-600
+                                    ">
+                                        Sign in to view your
+                                        profile and orders.
+                                    </p>
+
+                                    {/* LOGIN */}
+
+                                    <NavLink
+                                        to="/login"
+                                        onClick={closeMobileMenu}
+                                        className="
+                                            mt-4
+                                            flex
+                                            min-h-[42px]
+                                            w-full
+                                            items-center
+                                            justify-center
+                                            rounded-md
+                                            border
+                                            px-4
+                                            text-sm
+                                            font-medium
+                                            transition
+                                            hover:bg-white
+                                        "
+                                        style={{
+                                            borderColor:
+                                                PRIMARY,
+                                            color: PRIMARY,
+                                        }}
+                                    >
+                                        Login
+                                    </NavLink>
+
+                                    {/* CREATE ACCOUNT */}
+
+                                    <NavLink
+                                        to="/signup"
+                                        onClick={closeMobileMenu}
+                                        className="
+                                            mt-3
+                                            flex
+                                            min-h-[42px]
+                                            w-full
+                                            items-center
+                                            justify-center
+                                            rounded-md
+                                            px-4
+                                            text-sm
+                                            font-semibold
+                                            text-white
+                                            transition
+                                            hover:opacity-90
+                                        "
+                                        style={{
+                                            backgroundColor:
+                                                PRIMARY,
+                                        }}
+                                    >
+                                        Create Account
+                                    </NavLink>
+                                </div>
+                            )}
                         </div>
                     )}
 
-                    {/* FILTER DATA */}
+                    {/* =================================================
+                        FILTER DATA
+                    ================================================== */}
 
-                    {sidebarTab ===
-                        "filter" && (
+                    {sidebarTab === "filter" && (
                         <div>
 
-                            {/* CATEGORIES */}
+                            {/* =================================================
+                                CATEGORIES
+                            ================================================== */}
 
                             <div className="border-b border-gray-100">
 
@@ -887,11 +1069,8 @@ const BottomNav = () => {
 
                                 {mobileCategoriesOpen && (
                                     <div className="pb-2">
-
                                         {categories.map(
-                                            (
-                                                category
-                                            ) => (
+                                            (category) => (
                                                 <NavLink
                                                     key={
                                                         category.path
@@ -942,12 +1121,13 @@ const BottomNav = () => {
                                                 </NavLink>
                                             )
                                         )}
-
                                     </div>
                                 )}
                             </div>
 
-                            {/* PAGES */}
+                            {/* =================================================
+                                PAGES
+                            ================================================== */}
 
                             <div className="border-b border-gray-100">
 
@@ -1001,11 +1181,8 @@ const BottomNav = () => {
 
                                 {mobilePagesOpen && (
                                     <div className="pb-2">
-
                                         {centerLinks.map(
-                                            (
-                                                link
-                                            ) => (
+                                            (link) => (
                                                 <NavLink
                                                     key={
                                                         link.path
@@ -1056,14 +1233,11 @@ const BottomNav = () => {
                                                 </NavLink>
                                             )
                                         )}
-
                                     </div>
                                 )}
                             </div>
-
                         </div>
                     )}
-
                 </div>
             </aside>
         </>

@@ -1,0 +1,2354 @@
+import { useEffect, useState } from "react";
+
+import {
+    FiEdit,
+    FiTrash2,
+    FiPackage,
+    FiX,
+    FiUpload,
+    FiPlus,
+    FiCheckCircle,
+    FiXCircle,
+} from "react-icons/fi";
+
+import axios from "axios";
+import Swal from "sweetalert2";
+
+const Table = ({ products, onRefresh }) => {
+    // =====================================================
+    // EDIT PRODUCT
+    // =====================================================
+
+    const [editProduct, setEditProduct] = useState(null);
+
+    const [saving, setSaving] = useState(false);
+
+    const [stockLoading, setStockLoading] = useState(null);
+
+    // =====================================================
+    // FORM DATA
+    // =====================================================
+
+    const [formData, setFormData] = useState({
+        productName: "",
+        description: "",
+        category: "",
+        quantity: "",
+        price: "",
+        discount: "",
+    });
+
+    // =====================================================
+    // KEY FEATURES
+    // DEFAULT 5
+    // MINIMUM 1
+    // =====================================================
+
+    const [keyFeatures, setKeyFeatures] = useState([
+        "",
+        "",
+        "",
+        "",
+        "",
+    ]);
+
+    // =====================================================
+    // IMAGE CHANGES
+    // =====================================================
+
+    const [imageChanges, setImageChanges] = useState([
+        null,
+        null,
+        null,
+    ]);
+
+    // =====================================================
+    // IMAGE PREVIEWS
+    // =====================================================
+
+    const [imagePreviews, setImagePreviews] = useState([
+        null,
+        null,
+        null,
+    ]);
+
+    // =====================================================
+    // EUR FORMAT
+    // =====================================================
+
+    const formatEUR = (value) => {
+        return new Intl.NumberFormat("de-DE", {
+            style: "currency",
+            currency: "EUR",
+        }).format(Number(value) || 0);
+    };
+
+    // =====================================================
+    // CATEGORIES
+    // =====================================================
+
+    const categories = [
+        "Seeds",
+        "Plants",
+        "Vegetables",
+        "Toys",
+        "Clothes",
+        "Cosmetic",
+    ];
+
+    // =====================================================
+    // UNIT
+    // =====================================================
+
+    const getUnit = () => {
+        return formData.category === "Vegetables"
+            ? "KG"
+            : "PCS";
+    };
+
+    // =====================================================
+    // GET STOCK STATUS
+    // =====================================================
+
+    const isProductOutOfStock = (product) => {
+        /*
+         * If backend has stockStatus,
+         * use it first.
+         *
+         * Otherwise fallback to quantity.
+         */
+
+        if (product.stockStatus) {
+            return (
+                product.stockStatus ===
+                "out-of-stock"
+            );
+        }
+
+        return (
+            Number(product.quantity || 0) <= 0
+        );
+    };
+
+    // =====================================================
+    // DELETE PRODUCT
+    // =====================================================
+
+    const handleDelete = async (product) => {
+        const confirmation =
+            await Swal.fire({
+                title: "Delete Product?",
+
+                text: `Are you sure you want to delete "${product.productName}"?`,
+
+                icon: "warning",
+
+                showCancelButton: true,
+
+                confirmButtonColor:
+                    "#991b1b",
+
+                cancelButtonColor:
+                    "#6b7280",
+
+                confirmButtonText:
+                    "Yes, Delete",
+
+                cancelButtonText:
+                    "Cancel",
+
+                reverseButtons: true,
+            });
+
+        if (!confirmation.isConfirmed) {
+            return;
+        }
+
+        try {
+            const response =
+                await axios.delete(
+                    `http://localhost:5000/admin/products/${product._id}`,
+                    {
+                        withCredentials:
+                            true,
+                    }
+                );
+
+            if (
+                response.data.success
+            ) {
+                await Swal.fire({
+                    icon: "success",
+
+                    title: "Deleted!",
+
+                    text:
+                        "Product deleted successfully.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+
+                if (onRefresh) {
+                    await onRefresh();
+                }
+            } else {
+                await Swal.fire({
+                    icon: "error",
+
+                    title: "Delete Failed",
+
+                    text:
+                        response.data
+                            .message ||
+                        "Failed to delete product.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            }
+        } catch (error) {
+            console.error(
+                "Delete Product Error:",
+                error
+            );
+
+            if (
+                error.response
+                    ?.status === 401
+            ) {
+                await Swal.fire({
+                    icon: "warning",
+
+                    title: "Unauthorized",
+
+                    text:
+                        error.response
+                            .data
+                            ?.message ||
+                        "Please login again.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            } else if (
+                error.response
+                    ?.status === 403
+            ) {
+                await Swal.fire({
+                    icon: "error",
+
+                    title: "Access Denied",
+
+                    text:
+                        error.response
+                            .data
+                            ?.message ||
+                        "Only admin can delete products.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            } else if (
+                error.response
+                    ?.status === 404
+            ) {
+                await Swal.fire({
+                    icon: "error",
+
+                    title: "Product Not Found",
+
+                    text:
+                        error.response
+                            .data
+                            ?.message ||
+                        "Product was not found.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            } else {
+                await Swal.fire({
+                    icon: "error",
+
+                    title: "Delete Failed",
+
+                    text:
+                        error.response
+                            ?.data
+                            ?.message ||
+                        "Failed to delete product.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            }
+        }
+    };
+
+    // =====================================================
+    // OUT OF STOCK / IN STOCK
+    // =====================================================
+
+  // =====================================================
+// OUT OF STOCK / IN STOCK
+// =====================================================
+
+const handleStockToggle = async (product) => {
+    const currentlyOutOfStock =
+        isProductOutOfStock(product);
+
+    const newStockStatus =
+        currentlyOutOfStock
+            ? "in-stock"
+            : "out-of-stock";
+
+    const confirmation =
+        await Swal.fire({
+            title: currentlyOutOfStock
+                ? "Mark In Stock?"
+                : "Mark Out of Stock?",
+
+            text: currentlyOutOfStock
+                ? `Do you want to make "${product.productName}" available again?`
+                : `Do you want to mark "${product.productName}" as out of stock?`,
+
+            icon: "question",
+
+            showCancelButton: true,
+
+            confirmButtonText:
+                currentlyOutOfStock
+                    ? "Yes, In Stock"
+                    : "Yes, Out of Stock",
+
+            cancelButtonText: "Cancel",
+
+            confirmButtonColor:
+                currentlyOutOfStock
+                    ? "#498520"
+                    : "#f97316",
+
+            cancelButtonColor: "#6b7280",
+
+            reverseButtons: true,
+        });
+
+    if (!confirmation.isConfirmed) {
+        return;
+    }
+
+    try {
+        setStockLoading(product._id);
+
+        // =================================================
+        // SEND JSON
+        // =================================================
+
+        const response =
+            await axios.patch(
+                `http://localhost:5000/admin/products/${product._id}/stock-status`,
+                {
+                    stockStatus: newStockStatus,
+                },
+                {
+                    withCredentials: true,
+                }
+            );
+
+        // =================================================
+        // SUCCESS
+        // =================================================
+
+        if (response.data.success) {
+            await Swal.fire({
+                icon: "success",
+
+                title:
+                    newStockStatus === "out-of-stock"
+                        ? "Out of Stock!"
+                        : "In Stock!",
+
+                text:
+                    newStockStatus === "out-of-stock"
+                        ? "Product has been marked as out of stock."
+                        : "Product is available again.",
+
+                confirmButtonColor: "#498520",
+            });
+
+            if (onRefresh) {
+                await onRefresh();
+            }
+        } else {
+            await Swal.fire({
+                icon: "error",
+
+                title: "Stock Update Failed",
+
+                text:
+                    response.data?.message ||
+                    "Failed to update stock status.",
+
+                confirmButtonColor: "#498520",
+            });
+        }
+    } catch (error) {
+        console.error(
+            "Stock Status Error:",
+            error
+        );
+
+        if (
+            error.response?.status === 401
+        ) {
+            await Swal.fire({
+                icon: "warning",
+
+                title: "Unauthorized",
+
+                text:
+                    error.response?.data?.message ||
+                    "Please login again.",
+
+                confirmButtonColor: "#498520",
+            });
+        } else if (
+            error.response?.status === 403
+        ) {
+            await Swal.fire({
+                icon: "error",
+
+                title: "Access Denied",
+
+                text:
+                    error.response?.data?.message ||
+                    "Only admin can change stock status.",
+
+                confirmButtonColor: "#498520",
+            });
+        } else if (
+            error.response?.status === 404
+        ) {
+            await Swal.fire({
+                icon: "error",
+
+                title: "Product Not Found",
+
+                text:
+                    error.response?.data?.message ||
+                    "Product was not found.",
+
+                confirmButtonColor: "#498520",
+            });
+        } else {
+            await Swal.fire({
+                icon: "error",
+
+                title: "Stock Update Failed",
+
+                text:
+                    error.response?.data?.message ||
+                    "Failed to change product stock status.",
+
+                confirmButtonColor: "#498520",
+            });
+        }
+    } finally {
+        setStockLoading(null);
+    }
+};
+
+    // =====================================================
+    // OPEN EDIT MODAL
+    // =====================================================
+
+    const handleEdit = (product) => {
+        setEditProduct(product);
+
+        // =================================================
+        // FEATURES
+        // =================================================
+
+        let features =
+            product.keyFeatures || [];
+
+        if (!Array.isArray(features)) {
+            if (
+                typeof features ===
+                "string"
+            ) {
+                try {
+                    const parsed =
+                        JSON.parse(
+                            features
+                        );
+
+                    if (
+                        Array.isArray(
+                            parsed
+                        )
+                    ) {
+                        features = parsed;
+                    } else {
+                        features =
+                            features
+                                .split(
+                                    "\n"
+                                )
+                                .map(
+                                    (
+                                        item
+                                    ) =>
+                                        item.trim()
+                                )
+                                .filter(
+                                    Boolean
+                                );
+                    }
+                } catch {
+                    features =
+                        features
+                            .split("\n")
+                            .map(
+                                (item) =>
+                                    item.trim()
+                            )
+                            .filter(
+                                Boolean
+                            );
+                }
+            } else {
+                features = [];
+            }
+        }
+
+        // =================================================
+        // KEEP AT LEAST 5 FEATURES
+        // =================================================
+
+        const featureList = [
+            ...features,
+            "",
+            "",
+            "",
+            "",
+            "",
+        ].slice(
+            0,
+            Math.max(
+                5,
+                features.length
+            )
+        );
+
+        setKeyFeatures(
+            featureList
+        );
+
+        // =================================================
+        // FORM
+        // =================================================
+
+        setFormData({
+            productName:
+                product.productName ||
+                "",
+
+            description:
+                product.description ||
+                "",
+
+            category:
+                product.category ||
+                "",
+
+            quantity:
+                product.quantity !==
+                    undefined &&
+                product.quantity !==
+                    null
+                    ? product.quantity
+                    : "",
+
+            price:
+                product.price !==
+                    undefined &&
+                product.price !==
+                    null
+                    ? product.price
+                    : "",
+
+            discount:
+                product.discount !==
+                    undefined &&
+                product.discount !==
+                    null
+                    ? product.discount
+                    : "",
+        });
+
+        // =================================================
+        // RESET IMAGE CHANGES
+        // =================================================
+
+        setImageChanges([
+            null,
+            null,
+            null,
+        ]);
+
+        setImagePreviews([
+            null,
+            null,
+            null,
+        ]);
+    };
+
+    // =====================================================
+    // CLOSE EDIT MODAL
+    // =====================================================
+
+    const closeEditModal = () => {
+        if (saving) {
+            return;
+        }
+
+        setEditProduct(null);
+
+        setFormData({
+            productName: "",
+            description: "",
+            category: "",
+            quantity: "",
+            price: "",
+            discount: "",
+        });
+
+        setKeyFeatures([
+            "",
+            "",
+            "",
+            "",
+            "",
+        ]);
+
+        setImageChanges([
+            null,
+            null,
+            null,
+        ]);
+
+        setImagePreviews([
+            null,
+            null,
+            null,
+        ]);
+    };
+
+    // =====================================================
+    // FORM CHANGE
+    // =====================================================
+
+    const handleChange = (e) => {
+        const {
+            name,
+            value,
+        } = e.target;
+
+        setFormData((prev) => ({
+            ...prev,
+
+            [name]: value,
+        }));
+    };
+
+    // =====================================================
+    // ADD KEY FEATURE
+    // =====================================================
+
+    const addKeyFeature = () => {
+        setKeyFeatures((prev) => [
+            ...prev,
+            "",
+        ]);
+    };
+
+    // =====================================================
+    // CHANGE KEY FEATURE
+    // =====================================================
+
+    const handleFeatureChange = (
+        index,
+        value
+    ) => {
+        setKeyFeatures((prev) => {
+            const updated = [
+                ...prev,
+            ];
+
+            updated[index] =
+                value;
+
+            return updated;
+        });
+    };
+
+    // =====================================================
+    // REMOVE KEY FEATURE
+    // =====================================================
+
+    const removeKeyFeature = (
+        index
+    ) => {
+        if (
+            keyFeatures.length ===
+            1
+        ) {
+            return;
+        }
+
+        setKeyFeatures((prev) =>
+            prev.filter(
+                (_, i) =>
+                    i !== index
+            )
+        );
+    };
+
+    // =====================================================
+    // CHANGE ONE IMAGE
+    // =====================================================
+
+    const handleSingleImageChange = (
+        index,
+        e
+    ) => {
+        const file =
+            e.target.files?.[0];
+
+        if (!file) {
+            return;
+        }
+
+        // =================================================
+        // IMAGE TYPE
+        // =================================================
+
+        if (
+            !file.type.startsWith(
+                "image/"
+            )
+        ) {
+            Swal.fire({
+                icon: "warning",
+
+                title: "Invalid Image",
+
+                text:
+                    "Please select a valid image file.",
+
+                confirmButtonColor:
+                    "#498520",
+            });
+
+            e.target.value = "";
+
+            return;
+        }
+
+        // =================================================
+        // IMAGE SIZE
+        // =================================================
+
+        if (
+            file.size >
+            5 * 1024 * 1024
+        ) {
+            Swal.fire({
+                icon: "warning",
+
+                title:
+                    "Image Too Large",
+
+                text:
+                    "Each image must be less than 5MB.",
+
+                confirmButtonColor:
+                    "#498520",
+            });
+
+            e.target.value = "";
+
+            return;
+        }
+
+        // =================================================
+        // PREVIEW
+        // =================================================
+
+        const preview =
+            URL.createObjectURL(
+                file
+            );
+
+        // =================================================
+        // SAVE FILE
+        // =================================================
+
+        setImageChanges((prev) => {
+            const updated = [
+                ...prev,
+            ];
+
+            updated[index] =
+                file;
+
+            return updated;
+        });
+
+        // =================================================
+        // SAVE PREVIEW
+        // =================================================
+
+        setImagePreviews((prev) => {
+            const updated = [
+                ...prev,
+            ];
+
+            if (
+                updated[index]
+            ) {
+                URL.revokeObjectURL(
+                    updated[index]
+                );
+            }
+
+            updated[index] =
+                preview;
+
+            return updated;
+        });
+
+        e.target.value = "";
+    };
+
+    // =====================================================
+    // GET CURRENT IMAGE
+    // =====================================================
+
+    const getCurrentImage = (
+        index
+    ) => {
+        return (
+            editProduct?.images?.[
+                index
+            ] || null
+        );
+    };
+
+    // =====================================================
+    // UPDATE PRODUCT
+    // =====================================================
+
+    const handleUpdate = async (
+        e
+    ) => {
+        e.preventDefault();
+
+        if (!editProduct) {
+            return;
+        }
+
+        // =================================================
+        // PRODUCT NAME
+        // =================================================
+
+        if (
+            !formData.productName.trim()
+        ) {
+            Swal.fire({
+                icon: "warning",
+
+                title:
+                    "Product Name Required",
+
+                text:
+                    "Please enter product name.",
+
+                confirmButtonColor:
+                    "#498520",
+            });
+
+            return;
+        }
+
+        // =================================================
+        // CATEGORY
+        // =================================================
+
+        if (
+            !formData.category
+        ) {
+            Swal.fire({
+                icon: "warning",
+
+                title:
+                    "Category Required",
+
+                text:
+                    "Please select a category.",
+
+                confirmButtonColor:
+                    "#498520",
+            });
+
+            return;
+        }
+
+        // =================================================
+        // QUANTITY
+        // =================================================
+
+        if (
+            formData.quantity ===
+                "" ||
+            !Number.isFinite(
+                Number(
+                    formData.quantity
+                )
+            ) ||
+            Number(
+                formData.quantity
+            ) < 0
+        ) {
+            Swal.fire({
+                icon: "warning",
+
+                title:
+                    "Invalid Quantity",
+
+                text:
+                    "Please enter a valid quantity.",
+
+                confirmButtonColor:
+                    "#498520",
+            });
+
+            return;
+        }
+
+        // =================================================
+        // PCS WHOLE NUMBER
+        // =================================================
+
+        if (
+            formData.category !==
+                "Vegetables" &&
+            !Number.isInteger(
+                Number(
+                    formData.quantity
+                )
+            )
+        ) {
+            Swal.fire({
+                icon: "warning",
+
+                title:
+                    "Invalid Quantity",
+
+                text:
+                    "PCS products must have a whole number quantity.",
+
+                confirmButtonColor:
+                    "#498520",
+            });
+
+            return;
+        }
+
+        // =================================================
+        // PRICE
+        // =================================================
+
+        if (
+            formData.price ===
+                "" ||
+            !Number.isFinite(
+                Number(
+                    formData.price
+                )
+            ) ||
+            Number(
+                formData.price
+            ) < 0
+        ) {
+            Swal.fire({
+                icon: "warning",
+
+                title:
+                    "Invalid Price",
+
+                text:
+                    "Please enter a valid price.",
+
+                confirmButtonColor:
+                    "#498520",
+            });
+
+            return;
+        }
+
+        // =================================================
+        // DISCOUNT
+        // =================================================
+
+        const discountValue =
+            formData.discount ===
+            ""
+                ? 0
+                : Number(
+                      formData.discount
+                  );
+
+        if (
+            !Number.isFinite(
+                discountValue
+            ) ||
+            discountValue < 0 ||
+            discountValue > 100
+        ) {
+            Swal.fire({
+                icon: "warning",
+
+                title:
+                    "Invalid Discount",
+
+                text:
+                    "Discount must be between 0 and 100%.",
+
+                confirmButtonColor:
+                    "#498520",
+            });
+
+            return;
+        }
+
+        // =================================================
+        // CONFIRMATION
+        // =================================================
+
+        const confirmation =
+            await Swal.fire({
+                title:
+                    "Update Product?",
+
+                text:
+                    "Do you want to update this product?",
+
+                icon: "question",
+
+                showCancelButton:
+                    true,
+
+                confirmButtonText:
+                    "Yes, Update Product",
+
+                cancelButtonText:
+                    "Cancel",
+
+                confirmButtonColor:
+                    "#498520",
+
+                cancelButtonColor:
+                    "#6b7280",
+            });
+
+        if (
+            !confirmation.isConfirmed
+        ) {
+            return;
+        }
+
+        try {
+            setSaving(true);
+
+            // =================================================
+            // FORM DATA
+            // =================================================
+
+            const data =
+                new FormData();
+
+            // =================================================
+            // BASIC DATA
+            // =================================================
+
+            data.append(
+                "productName",
+                formData.productName.trim()
+            );
+
+            data.append(
+                "description",
+                formData.description.trim()
+            );
+
+            data.append(
+                "category",
+                formData.category
+            );
+
+            data.append(
+                "quantity",
+                Number(
+                    formData.quantity
+                )
+            );
+
+            data.append(
+                "price",
+                Number(
+                    formData.price
+                )
+            );
+
+            data.append(
+                "discount",
+                discountValue
+            );
+
+            data.append(
+                "unit",
+                formData.category ===
+                    "Vegetables"
+                    ? "kg"
+                    : "pcs"
+            );
+
+            // =================================================
+            // KEEP STOCK STATUS
+            // =================================================
+
+            data.append(
+                "stockStatus",
+                editProduct.stockStatus ||
+                    (
+                        Number(
+                            editProduct.quantity ||
+                                0
+                        ) <= 0
+                            ? "out-of-stock"
+                            : "in-stock"
+                    )
+            );
+
+            // =================================================
+            // KEY FEATURES
+            // =================================================
+
+            const filteredFeatures =
+                keyFeatures
+                    .map(
+                        (feature) =>
+                            feature.trim()
+                    )
+                    .filter(
+                        Boolean
+                    );
+
+            data.append(
+                "keyFeatures",
+                JSON.stringify(
+                    filteredFeatures
+                )
+            );
+
+            // =================================================
+            // IMAGE UPDATE
+            // =================================================
+
+            if (
+                imageChanges[0]
+            ) {
+                data.append(
+                    "image1",
+                    imageChanges[0]
+                );
+            }
+
+            if (
+                imageChanges[1]
+            ) {
+                data.append(
+                    "image2",
+                    imageChanges[1]
+                );
+            }
+
+            if (
+                imageChanges[2]
+            ) {
+                data.append(
+                    "image3",
+                    imageChanges[2]
+                );
+            }
+
+            // =================================================
+            // UPDATE API
+            // =================================================
+
+            const response =
+                await axios.patch(
+                    `http://localhost:5000/admin/products/${editProduct._id}`,
+                    data,
+                    {
+                        withCredentials:
+                            true,
+
+                        headers: {
+                            "Content-Type":
+                                "multipart/form-data",
+                        },
+                    }
+                );
+
+            // =================================================
+            // SUCCESS
+            // =================================================
+
+            if (
+                response.data.success
+            ) {
+                // Cleanup previews
+                imagePreviews.forEach(
+                    (url) => {
+                        if (url) {
+                            URL.revokeObjectURL(
+                                url
+                            );
+                        }
+                    }
+                );
+
+                setEditProduct(
+                    null
+                );
+
+                setImageChanges([
+                    null,
+                    null,
+                    null,
+                ]);
+
+                setImagePreviews([
+                    null,
+                    null,
+                    null,
+                ]);
+
+                setKeyFeatures([
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                ]);
+
+                setFormData({
+                    productName:
+                        "",
+                    description:
+                        "",
+                    category: "",
+                    quantity: "",
+                    price: "",
+                    discount: "",
+                });
+
+                await Swal.fire({
+                    icon: "success",
+
+                    title: "Updated!",
+
+                    text:
+                        "Product updated successfully.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+
+                if (onRefresh) {
+                    await onRefresh();
+                }
+            } else {
+                await Swal.fire({
+                    icon: "error",
+
+                    title:
+                        "Update Failed",
+
+                    text:
+                        response.data
+                            .message ||
+                        "Failed to update product.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            }
+        } catch (error) {
+            console.error(
+                "Edit Product Error:",
+                error
+            );
+
+            if (
+                error.response
+                    ?.status === 401
+            ) {
+                await Swal.fire({
+                    icon: "warning",
+
+                    title:
+                        "Unauthorized",
+
+                    text:
+                        error.response
+                            .data
+                            ?.message ||
+                        "Please login again.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            } else if (
+                error.response
+                    ?.status === 403
+            ) {
+                await Swal.fire({
+                    icon: "error",
+
+                    title:
+                        "Access Denied",
+
+                    text:
+                        error.response
+                            .data
+                            ?.message ||
+                        "Only admin can edit products.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            } else if (
+                error.response
+                    ?.status === 404
+            ) {
+                await Swal.fire({
+                    icon: "error",
+
+                    title:
+                        "Product Not Found",
+
+                    text:
+                        error.response
+                            .data
+                            ?.message ||
+                        "Product was not found.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            } else {
+                await Swal.fire({
+                    icon: "error",
+
+                    title:
+                        "Update Failed",
+
+                    text:
+                        error.response
+                            ?.data
+                            ?.message ||
+                        "Failed to update product.",
+
+                    confirmButtonColor:
+                        "#498520",
+                });
+            }
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // =====================================================
+    // CLEANUP IMAGE PREVIEWS
+    // =====================================================
+
+    useEffect(() => {
+        return () => {
+            imagePreviews.forEach(
+                (url) => {
+                    if (url) {
+                        URL.revokeObjectURL(
+                            url
+                        );
+                    }
+                }
+            );
+        };
+    }, [imagePreviews]);
+
+    // =====================================================
+    // RENDER
+    // =====================================================
+
+    return (
+        <>
+            {/* =================================================
+                PRODUCT TABLE
+            ================================================= */}
+
+            <div className="w-full bg-white rounded-xl shadow-sm overflow-hidden">
+
+                <div className="w-full overflow-x-auto">
+
+                    <table className="w-full">
+
+                        {/* =================================================
+                            HEADER
+                        ================================================= */}
+
+                        <thead className="bg-[#498520]">
+
+                            <tr>
+
+                                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-white">
+                                    Product
+                                </th>
+
+                                <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
+                                    Category
+                                </th>
+
+                                <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
+                                    Quantity
+                                </th>
+
+                                <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
+                                    Price
+                                </th>
+
+                                <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
+                                    Discount
+                                </th>
+
+                                <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
+                                    Final Price
+                                </th>
+
+                                <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
+                                    Stock
+                                </th>
+
+                                <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
+                                    Action
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        {/* =================================================
+                            BODY
+                        ================================================= */}
+
+                       <tbody className="divide-y divide-gray-200">
+    {products.length === 0 ? (
+        <tr>
+            <td
+                colSpan="8"
+                className="px-6 py-12 text-center text-gray-500"
+            >
+                No products found
+            </td>
+        </tr>
+    ) : (
+        products.map((product) => {
+            const outOfStock =
+                isProductOutOfStock(product);
+
+            const stockChanging =
+                stockLoading === product._id;
+
+            return (
+                <tr
+                    key={product._id}
+                    className={`transition ${
+                        outOfStock
+                            ? "bg-red-50/50"
+                            : "hover:bg-gray-50"
+                    }`}
+                >
+                    {/* PRODUCT */}
+                    <td className="px-6 py-4 text-left">
+                        <div className="flex items-center justify-start gap-3">
+                            {product.images?.[0] ? (
+                                <img
+                                    src={`http://localhost:5000${product.images[0]}`}
+                                    alt={product.productName}
+                                    className={`w-12 h-12 rounded-lg object-cover ${
+                                        outOfStock
+                                            ? "grayscale opacity-60"
+                                            : ""
+                                    }`}
+                                />
+                            ) : (
+                                <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center">
+                                    <FiPackage className="text-gray-400" />
+                                </div>
+                            )}
+
+                            <div>
+                                <p
+                                    className={`font-medium ${
+                                        outOfStock
+                                            ? "text-gray-500"
+                                            : "text-gray-800"
+                                    }`}
+                                >
+                                    {product.productName}
+                                </p>
+
+                                <p className="text-xs text-gray-400">
+                                    {product.productId}
+                                </p>
+                            </div>
+                        </div>
+                    </td>
+
+                    {/* CATEGORY */}
+                    <td className="px-6 py-4 text-center">
+                        <span className="px-3 py-1 rounded-full bg-[#365f18] text-white text-sm font-medium">
+                            {product.category}
+                        </span>
+                    </td>
+
+                    {/* QUANTITY */}
+                    <td className="px-6 py-4 text-center text-gray-700">
+                        {product.quantity}{" "}
+                        {product.unit?.toUpperCase()}
+                    </td>
+
+                    {/* PRICE */}
+                    <td className="px-6 py-4 text-center font-medium text-gray-800">
+                        {formatEUR(product.price)}
+                    </td>
+
+                    {/* DISCOUNT */}
+                    <td className="px-6 py-4 text-center">
+                        {Number(product.discount) > 0 ? (
+                            <span className="text-green-600 font-medium">
+                                {product.discount}%
+                            </span>
+                        ) : (
+                            <span className="text-gray-400">
+                                0%
+                            </span>
+                        )}
+                    </td>
+
+                    {/* FINAL PRICE */}
+                    <td className="px-6 py-4 text-center font-semibold text-gray-800">
+                        {formatEUR(product.discountedPrice)}
+                    </td>
+
+                    {/* STOCK STATUS */}
+                    <td className="px-6 py-4 text-center">
+                        {outOfStock ? (
+                            <span
+                                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-red-100 text-red-700"
+                                title="Out of Stock"
+                            >
+                                <FiXCircle className="text-lg" />
+                            </span>
+                        ) : (
+                            <span
+                                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-green-100 text-green-700"
+                                title="In Stock"
+                            >
+                                <FiCheckCircle className="text-lg" />
+                            </span>
+                        )}
+                    </td>
+
+                    {/* ACTION */}
+                    <td className="px-6 py-4 text-center">
+                        <div className="flex items-center justify-center gap-2">
+
+                            {/* EDIT */}
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    handleEdit(product)
+                                }
+                                disabled={stockChanging}
+                                className="p-2 rounded-lg bg-[#365f18] text-white hover:bg-[#294a12] transition disabled:opacity-50"
+                                title="Edit Product"
+                            >
+                                <FiEdit />
+                            </button>
+
+                            {/* STOCK TOGGLE - ICON ONLY */}
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    handleStockToggle(product)
+                                }
+                                disabled={stockChanging}
+                                className={`p-2.5 rounded-lg text-white transition flex items-center justify-center disabled:opacity-60 ${
+                                    outOfStock
+                                        ? "bg-green-600 hover:bg-green-700"
+                                        : "bg-orange-500 hover:bg-orange-600"
+                                }`}
+                                title={
+                                    outOfStock
+                                        ? "Mark In Stock"
+                                        : "Mark Out of Stock"
+                                }
+                            >
+                                {stockChanging ? (
+                                    <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+                                ) : outOfStock ? (
+                                    <FiCheckCircle className="text-lg" />
+                                ) : (
+                                    <FiXCircle className="text-lg" />
+                                )}
+                            </button>
+
+                            {/* DELETE */}
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    handleDelete(product)
+                                }
+                                disabled={stockChanging}
+                                className="p-2 rounded-lg bg-[#991b1b] text-white hover:bg-[#7f1d1d] transition disabled:opacity-50"
+                                title="Delete Product"
+                            >
+                                <FiTrash2 />
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+            );
+        })
+    )}
+</tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            {/* =========================================================
+                EDIT MODAL
+            ========================================================= */}
+
+            {editProduct && (
+
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+
+                    <div className="w-full max-w-5xl max-h-[95vh] overflow-y-auto bg-white rounded-2xl shadow-2xl">
+
+                        {/* =================================================
+                            HEADER
+                        ================================================= */}
+
+                        <div className="sticky top-0 z-20 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+
+                            <div>
+
+                                <h2 className="text-xl font-bold text-gray-800">
+                                    Edit Product
+                                </h2>
+
+                                <p className="text-sm text-gray-500 mt-1">
+
+                                    Product ID:{" "}
+
+                                    <span className="font-semibold text-[#498520]">
+
+                                        {
+                                            editProduct.productId
+                                        }
+
+                                    </span>
+
+                                </p>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={
+                                    closeEditModal
+                                }
+                                disabled={
+                                    saving
+                                }
+                                className="w-10 h-10 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 flex items-center justify-center transition disabled:opacity-50"
+                            >
+                                <FiX
+                                    size={22}
+                                />
+                            </button>
+
+                        </div>
+
+                        {/* =================================================
+                            FORM
+                        ================================================= */}
+
+                        <form
+                            onSubmit={
+                                handleUpdate
+                            }
+                            className="p-6"
+                        >
+
+                            {/* =================================================
+                                PRODUCT IMAGES
+                            ================================================= */}
+
+                            <div className="mb-6">
+
+                                <label className="block text-sm font-semibold text-gray-700 mb-3">
+                                    Product Images
+                                </label>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                                    {[0, 1, 2].map(
+                                        (
+                                            index
+                                        ) => {
+
+                                            const currentImage =
+                                                getCurrentImage(
+                                                    index
+                                                );
+
+                                            const preview =
+                                                imagePreviews[
+                                                    index
+                                                ];
+
+                                            return (
+                                                <div
+                                                    key={
+                                                        index
+                                                    }
+                                                    className="border border-gray-200 rounded-xl overflow-hidden bg-white"
+                                                >
+
+                                                    {/* IMAGE */}
+
+                                                    <div className="relative h-44 bg-white">
+
+                                                        {preview ? (
+                                                            <img
+                                                                src={
+                                                                    preview
+                                                                }
+                                                                alt={`New Image ${
+                                                                    index +
+                                                                    1
+                                                                }`}
+                                                                className="w-full h-full object-contain"
+                                                            />
+                                                        ) : currentImage ? (
+                                                            <img
+                                                                src={`http://localhost:5000${currentImage}`}
+                                                                alt={`Product ${
+                                                                    index +
+                                                                    1
+                                                                }`}
+                                                                className="w-full h-full object-contain"
+                                                            />
+                                                        ) : (
+                                                            <div className="w-full h-full flex flex-col items-center justify-center">
+
+                                                                <FiPackage
+                                                                    size={
+                                                                        35
+                                                                    }
+                                                                    className="text-gray-300"
+                                                                />
+
+                                                                <span className="text-sm text-gray-400 mt-2">
+                                                                    No Image
+                                                                </span>
+
+                                                            </div>
+                                                        )}
+
+                                                        {/* IMAGE NUMBER */}
+
+                                                        <div className="absolute top-2 left-2 px-3 py-1 rounded-full bg-black/60 text-white text-xs font-semibold">
+                                                            Image{" "}
+                                                            {index +
+                                                                1}
+                                                        </div>
+
+                                                        {/* NEW BADGE */}
+
+                                                        {preview && (
+                                                            <div className="absolute top-2 right-2 px-3 py-1 rounded-full bg-[#498520] text-white text-xs font-semibold">
+                                                                New
+                                                            </div>
+                                                        )}
+
+                                                    </div>
+
+                                                    {/* CHANGE BUTTON */}
+
+                                                    <div className="p-3">
+
+                                                        <label className="w-full px-4 py-2.5 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition cursor-pointer flex items-center justify-center gap-2">
+
+                                                            <FiUpload />
+
+                                                            {preview
+                                                                ? "Change Again"
+                                                                : "Change Image"}
+
+                                                            <input
+                                                                type="file"
+                                                                accept="image/*"
+                                                                className="hidden"
+                                                                onChange={(
+                                                                    e
+                                                                ) =>
+                                                                    handleSingleImageChange(
+                                                                        index,
+                                                                        e
+                                                                    )
+                                                                }
+                                                            />
+
+                                                        </label>
+
+                                                        <p className="text-[11px] text-gray-400 text-center mt-2">
+                                                            JPG, PNG, WEBP • Max 5MB
+                                                        </p>
+
+                                                    </div>
+
+                                                </div>
+                                            );
+                                        }
+                                    )}
+
+                                </div>
+
+                                <div className="mt-3 p-3 rounded-lg bg-green-50 border border-green-100">
+
+                                    <p className="text-xs text-green-700">
+
+                                        <strong>
+                                            Note:
+                                        </strong>{" "}
+
+                                        You can change each image separately. Images you do not change will remain unchanged.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            {/* =================================================
+                                PRODUCT NAME
+                            ================================================= */}
+
+                            <div className="mb-5">
+
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Product Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="productName"
+                                    value={
+                                        formData.productName
+                                    }
+                                    onChange={
+                                        handleChange
+                                    }
+                                    placeholder="Enter product name"
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                />
+
+                            </div>
+
+                            {/* =================================================
+                                DESCRIPTION
+                            ================================================= */}
+
+                            <div className="mb-5">
+
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Description
+                                </label>
+
+                                <textarea
+                                    name="description"
+                                    rows="4"
+                                    value={
+                                        formData.description
+                                    }
+                                    onChange={
+                                        handleChange
+                                    }
+                                    placeholder="Enter product description"
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none resize-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                />
+
+                            </div>
+
+                            {/* =================================================
+                                CATEGORY
+                            ================================================= */}
+
+                            <div className="mb-5">
+
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Category
+                                </label>
+
+                                <select
+                                    name="category"
+                                    value={
+                                        formData.category
+                                    }
+                                    onChange={
+                                        handleChange
+                                    }
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                >
+
+                                    <option value="">
+                                        Select Category
+                                    </option>
+
+                                    {categories.map(
+                                        (
+                                            item
+                                        ) => (
+                                            <option
+                                                key={
+                                                    item
+                                                }
+                                                value={
+                                                    item
+                                                }
+                                            >
+                                                {
+                                                    item
+                                                }
+                                            </option>
+                                        )
+                                    )}
+
+                                </select>
+
+                            </div>
+
+                            {/* =================================================
+                                KEY FEATURES
+                            ================================================= */}
+
+                            <div className="mb-6">
+
+                                <div className="flex items-center justify-between mb-3">
+
+                                    <label className="block text-sm font-semibold text-gray-700">
+                                        Key Features
+                                    </label>
+
+                                    <button
+                                        type="button"
+                                        onClick={
+                                            addKeyFeature
+                                        }
+                                        disabled={
+                                            saving
+                                        }
+                                        className="px-4 py-2 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50 flex items-center gap-2"
+                                    >
+
+                                        <FiPlus />
+
+                                        Add Key Feature
+
+                                    </button>
+
+                                </div>
+
+                                <div className="space-y-3">
+
+                                    {keyFeatures.map(
+                                        (
+                                            feature,
+                                            index
+                                        ) => (
+
+                                            <div
+                                                key={
+                                                    index
+                                                }
+                                                className="flex items-center gap-3"
+                                            >
+
+                                                <div className="w-10 h-10 shrink-0 rounded-lg bg-[#498520] text-white flex items-center justify-center font-semibold">
+
+                                                    {
+                                                        index +
+                                                        1
+                                                    }
+
+                                                </div>
+
+                                                <input
+                                                    type="text"
+                                                    value={
+                                                        feature
+                                                    }
+                                                    onChange={(
+                                                        e
+                                                    ) =>
+                                                        handleFeatureChange(
+                                                            index,
+                                                            e
+                                                                .target
+                                                                .value
+                                                        )
+                                                    }
+                                                    placeholder={`Enter key feature ${
+                                                        index +
+                                                        1
+                                                    }`}
+                                                    className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                                />
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        removeKeyFeature(
+                                                            index
+                                                        )
+                                                    }
+                                                    disabled={
+                                                        keyFeatures.length ===
+                                                            1 ||
+                                                        saving
+                                                    }
+                                                    className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
+                                                        keyFeatures.length ===
+                                                        1
+                                                            ? "bg-gray-300 cursor-not-allowed"
+                                                            : "bg-red-600 hover:bg-red-700"
+                                                    }`}
+                                                    title="Remove feature"
+                                                >
+                                                    ×
+                                                </button>
+
+                                            </div>
+
+                                        )
+                                    )}
+
+                                </div>
+
+                            </div>
+
+                            {/* =================================================
+                                QUANTITY / PRICE / DISCOUNT
+                            ================================================= */}
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                                {/* QUANTITY */}
+
+                                <div>
+
+                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+
+                                        {formData.category ===
+                                        "Vegetables"
+                                            ? "Quantity / Weight"
+                                            : "Quantity"}
+
+                                    </label>
+
+                                    <div className="relative">
+
+                                        <input
+                                            type="number"
+                                            name="quantity"
+                                            min="0"
+                                            step={
+                                                formData.category ===
+                                                "Vegetables"
+                                                    ? "0.01"
+                                                    : "1"
+                                            }
+                                            value={
+                                                formData.quantity
+                                            }
+                                            onChange={
+                                                handleChange
+                                            }
+                                            placeholder={
+                                                formData.category ===
+                                                "Vegetables"
+                                                    ? "0.00"
+                                                    : "0"
+                                            }
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-16 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                        />
+
+                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
+
+                                            {
+                                                getUnit()
+                                            }
+
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                                {/* PRICE */}
+
+                                <div>
+
+                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+
+                                        {formData.category ===
+                                        "Vegetables"
+                                            ? "Price per KG"
+                                            : "Price"}
+
+                                    </label>
+
+                                    <div className="relative">
+
+                                        <input
+                                            type="number"
+                                            name="price"
+                                            min="0"
+                                            step="0.01"
+                                            value={
+                                                formData.price
+                                            }
+                                            onChange={
+                                                handleChange
+                                            }
+                                            placeholder="0.00"
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-16 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                        />
+
+                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
+                                            €
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                                {/* DISCOUNT */}
+
+                                <div>
+
+                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                        Discount %
+                                    </label>
+
+                                    <div className="relative">
+
+                                        <input
+                                            type="number"
+                                            name="discount"
+                                            min="0"
+                                            max="100"
+                                            step="0.01"
+                                            value={
+                                                formData.discount
+                                            }
+                                            onChange={
+                                                handleChange
+                                            }
+                                            placeholder="0"
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-12 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                        />
+
+                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
+                                            %
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            {/* =================================================
+                                LIVE PRODUCT VALUE
+                            ================================================= */}
+
+                            {formData.quantity !==
+                                "" &&
+                                formData.price !==
+                                    "" && (
+
+                                    <div className="mt-5 p-4 rounded-lg bg-[#498520]/10 border border-[#498520]/20">
+
+                                        <div className="flex items-center justify-between">
+
+                                            <div>
+
+                                                <p className="text-sm font-semibold text-gray-700">
+                                                    Product Value
+                                                </p>
+
+                                                <p className="text-xs text-gray-500 mt-1">
+
+                                                    {formData.category ===
+                                                    "Vegetables"
+                                                        ? `${formData.quantity} KG × ${formatEUR(
+                                                              formData.price
+                                                          )}`
+                                                        : `${formData.quantity} PCS × ${formatEUR(
+                                                              formData.price
+                                                          )}`}
+
+                                                </p>
+
+                                                {Number(
+                                                    formData.discount
+                                                ) >
+                                                    0 && (
+
+                                                    <p className="text-xs text-green-600 mt-1 font-medium">
+
+                                                        {
+                                                            formData.discount
+                                                        }
+                                                        % discount applied
+
+                                                    </p>
+
+                                                )}
+
+                                            </div>
+
+                                            <p className="text-xl font-bold text-[#498520]">
+
+                                                {formatEUR(
+                                                    Number(
+                                                        formData.quantity
+                                                    ) *
+                                                        (
+                                                            Number(
+                                                                formData.price
+                                                            ) -
+                                                            (
+                                                                Number(
+                                                                    formData.price
+                                                                ) *
+                                                                (
+                                                                    Number(
+                                                                        formData.discount
+                                                                    ) ||
+                                                                    0
+                                                                )
+                                                            ) /
+                                                                100
+                                                        )
+                                                )}
+
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                )}
+
+                            {/* =================================================
+                                BUTTONS
+                            ================================================= */}
+
+                            <div className="flex justify-end gap-3 mt-8">
+
+                                <button
+                                    type="button"
+                                    onClick={
+                                        closeEditModal
+                                    }
+                                    disabled={
+                                        saving
+                                    }
+                                    className="px-6 py-3 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition disabled:opacity-50"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    disabled={
+                                        saving
+                                    }
+                                    className={`px-8 py-3 rounded-lg text-white font-semibold transition flex items-center gap-2 ${
+                                        saving
+                                            ? "bg-gray-400 cursor-not-allowed"
+                                            : "bg-[#498520] hover:bg-[#3d701b]"
+                                    }`}
+                                >
+
+                                    {saving ? (
+                                        <>
+                                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+
+                                            Updating...
+                                        </>
+                                    ) : (
+                                        "Update Product"
+                                    )}
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            )}
+
+        </>
+    );
+};
+
+export default Table;

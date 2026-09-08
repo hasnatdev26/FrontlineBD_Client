@@ -5,10 +5,13 @@ import {
   RouterProvider,
 } from "react-router-dom";
 import { router } from './Router/Router.jsx';
+import { UserProvider } from './context/UserContext.jsx';
 
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <UserProvider>
+      <RouterProvider router={router} />
+    </UserProvider>
   </StrictMode>,
 )
