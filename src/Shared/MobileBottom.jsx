@@ -1,33 +1,54 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import { NavLink } from "react-router-dom";
+import useCart from "../Hooks/useCart";
 
 const PRIMARY = "#498520";
 
 const MobileBottom = () => {
     const [categoryOpen, setCategoryOpen] = useState(false);
+    const [categories, setCategories] = useState([]);
+    const [categoryLoading, setCategoryLoading] = useState(true);
 
-    const categories = [
-        {
-            name: "Electronics",
-            path: "/category/electronics",
-        },
-        {
-            name: "Fashion",
-            path: "/category/fashion",
-        },
-        {
-            name: "Grocery",
-            path: "/category/grocery",
-        },
-        {
-            name: "Beauty",
-            path: "/category/beauty",
-        },
-        {
-            name: "Home & Living",
-            path: "/category/home-living",
-        },
-    ];
+    // =========================
+    // GET CATEGORIES FROM API
+    // =========================
+    useEffect(() => {
+        const getCategories = async () => {
+            try {
+                setCategoryLoading(true);
+
+                const response = await axios.get(
+                    "http://localhost:5000/categories"
+                );
+
+                setCategories(response.data?.categories || []);
+            } catch (error) {
+                console.error("CATEGORY ERROR:", error);
+                setCategories([]);
+            } finally {
+                setCategoryLoading(false);
+            }
+        };
+
+        getCategories();
+    }, []);
+
+    // =========================
+    // CATEGORY PATH
+    // =========================
+    const getCategoryPath = (category) => {
+        if (!category) return "/all-products";
+
+        const slug = String(category)
+            .toLowerCase()
+            .trim()
+            .replace(/&/g, "and")
+            .replace(/[^a-z0-9\s-]/g, "")
+            .replace(/\s+/g, "-");
+
+        return `/category/${slug}`;
+    };
 
     return (
         <>
@@ -47,9 +68,7 @@ const MobileBottom = () => {
                     border-t
                     border-gray-200
                     bg-white
-
                     sm:h-[64px]
-
                     lg:hidden
                 "
             >
@@ -63,16 +82,11 @@ const MobileBottom = () => {
                         max-w-[700px]
                         items-stretch
                         px-1
-
                         sm:px-2
-
                         md:px-4
                     "
                 >
-                    {/* =================================================
-                        HOME
-                    ================================================== */}
-
+                    {/* HOME */}
                     <NavLink
                         to="/"
                         className="
@@ -85,9 +99,7 @@ const MobileBottom = () => {
                             gap-0.5
                             pt-1
                         "
-                        style={{
-                            color: PRIMARY,
-                        }}
+                        style={{ color: PRIMARY }}
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -97,10 +109,8 @@ const MobileBottom = () => {
                             className="
                                 h-[21px]
                                 w-[21px]
-
                                 sm:h-[22px]
                                 sm:w-[22px]
-
                                 md:h-[24px]
                                 md:w-[24px]
                             "
@@ -122,9 +132,7 @@ const MobileBottom = () => {
                             className="
                                 text-[9px]
                                 font-medium
-
                                 sm:text-[10px]
-
                                 md:text-[11px]
                             "
                         >
@@ -132,10 +140,7 @@ const MobileBottom = () => {
                         </span>
                     </NavLink>
 
-                    {/* =================================================
-                        CATEGORY
-                    ================================================== */}
-
+                    {/* CATEGORY */}
                     <button
                         type="button"
                         onClick={() => setCategoryOpen(true)}
@@ -149,9 +154,7 @@ const MobileBottom = () => {
                             gap-0.5
                             pt-1
                         "
-                        style={{
-                            color: PRIMARY,
-                        }}
+                        style={{ color: PRIMARY }}
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -161,10 +164,8 @@ const MobileBottom = () => {
                             className="
                                 h-[21px]
                                 w-[21px]
-
                                 sm:h-[22px]
                                 sm:w-[22px]
-
                                 md:h-[24px]
                                 md:w-[24px]
                             "
@@ -206,9 +207,7 @@ const MobileBottom = () => {
                             className="
                                 text-[9px]
                                 font-medium
-
                                 sm:text-[10px]
-
                                 md:text-[11px]
                             "
                         >
@@ -216,10 +215,7 @@ const MobileBottom = () => {
                         </span>
                     </button>
 
-                    {/* =================================================
-                        SHOP
-                    ================================================== */}
-
+                    {/* SHOP */}
                     <div
                         className="
                             relative
@@ -229,8 +225,6 @@ const MobileBottom = () => {
                             justify-center
                         "
                     >
-                        {/* ITEM COUNT */}
-
                         <span
                             className="
                                 absolute
@@ -240,20 +234,14 @@ const MobileBottom = () => {
                                 whitespace-nowrap
                                 text-[8px]
                                 font-medium
-
                                 sm:-top-[19px]
                                 sm:text-[9px]
-
                                 md:text-[10px]
                             "
-                            style={{
-                                color: PRIMARY,
-                            }}
+                            style={{ color: PRIMARY }}
                         >
                             1 Item
                         </span>
-
-                        {/* SHOP BUTTON */}
 
                         <NavLink
                             to="/shop"
@@ -271,11 +259,9 @@ const MobileBottom = () => {
                                 border-white
                                 shadow-lg
                                 animate-bounce
-
                                 sm:-top-[10px]
                                 sm:h-[52px]
                                 sm:w-[52px]
-
                                 md:h-[56px]
                                 md:w-[56px]
                             "
@@ -292,10 +278,8 @@ const MobileBottom = () => {
                                 className="
                                     h-[20px]
                                     w-[20px]
-
                                     sm:h-[22px]
                                     sm:w-[22px]
-
                                     md:h-[24px]
                                     md:w-[24px]
                                 "
@@ -317,9 +301,7 @@ const MobileBottom = () => {
                                     mt-0.5
                                     text-[9px]
                                     font-medium
-
                                     sm:text-[10px]
-
                                     md:text-[11px]
                                 "
                             >
@@ -328,10 +310,7 @@ const MobileBottom = () => {
                         </NavLink>
                     </div>
 
-                    {/* =================================================
-                        CART
-                    ================================================== */}
-
+                    {/* CART */}
                     <NavLink
                         to="/cart"
                         className="
@@ -344,9 +323,7 @@ const MobileBottom = () => {
                             gap-0.5
                             pt-1
                         "
-                        style={{
-                            color: PRIMARY,
-                        }}
+                        style={{ color: PRIMARY }}
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -356,10 +333,8 @@ const MobileBottom = () => {
                             className="
                                 h-[21px]
                                 w-[21px]
-
                                 sm:h-[22px]
                                 sm:w-[22px]
-
                                 md:h-[24px]
                                 md:w-[24px]
                             "
@@ -370,26 +345,15 @@ const MobileBottom = () => {
                                 strokeLinejoin="round"
                             />
 
-                            <circle
-                                cx="10"
-                                cy="19.5"
-                                r="1.2"
-                            />
-
-                            <circle
-                                cx="18"
-                                cy="19.5"
-                                r="1.2"
-                            />
+                            <circle cx="10" cy="19.5" r="1.2" />
+                            <circle cx="18" cy="19.5" r="1.2" />
                         </svg>
 
                         <span
                             className="
                                 text-[9px]
                                 font-medium
-
                                 sm:text-[10px]
-
                                 md:text-[11px]
                             "
                         >
@@ -397,10 +361,7 @@ const MobileBottom = () => {
                         </span>
                     </NavLink>
 
-                    {/* =================================================
-                        PURCHASE
-                    ================================================== */}
-
+                    {/* PURCHASE */}
                     <NavLink
                         to="/purchase"
                         className="
@@ -413,9 +374,7 @@ const MobileBottom = () => {
                             gap-0.5
                             pt-1
                         "
-                        style={{
-                            color: PRIMARY,
-                        }}
+                        style={{ color: PRIMARY }}
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -425,10 +384,8 @@ const MobileBottom = () => {
                             className="
                                 h-[21px]
                                 w-[21px]
-
                                 sm:h-[22px]
                                 sm:w-[22px]
-
                                 md:h-[24px]
                                 md:w-[24px]
                             "
@@ -449,9 +406,7 @@ const MobileBottom = () => {
                             className="
                                 text-[9px]
                                 font-medium
-
                                 sm:text-[10px]
-
                                 md:text-[11px]
                             "
                         >
@@ -496,11 +451,8 @@ const MobileBottom = () => {
                     transition-transform
                     duration-300
                     ease-in-out
-
                     sm:w-[320px]
-
                     md:w-[360px]
-
                     lg:hidden
 
                     ${
@@ -511,7 +463,6 @@ const MobileBottom = () => {
                 `}
             >
                 {/* HEADER */}
-
                 <div
                     className="
                         flex
@@ -521,7 +472,6 @@ const MobileBottom = () => {
                         border-b
                         border-gray-200
                         px-4
-
                         sm:h-[60px]
                         sm:px-5
                     "
@@ -530,17 +480,12 @@ const MobileBottom = () => {
                         className="
                             text-[15px]
                             font-semibold
-
                             sm:text-base
                         "
-                        style={{
-                            color: PRIMARY,
-                        }}
+                        style={{ color: PRIMARY }}
                     >
                         Categories
                     </h2>
-
-                    {/* CLOSE BUTTON */}
 
                     <button
                         type="button"
@@ -553,13 +498,10 @@ const MobileBottom = () => {
                             justify-center
                             rounded-full
                             bg-gray-100
-
                             sm:h-9
                             sm:w-9
                         "
-                        style={{
-                            color: PRIMARY,
-                        }}
+                        style={{ color: PRIMARY }}
                         aria-label="Close categories"
                     >
                         <svg
@@ -570,7 +512,6 @@ const MobileBottom = () => {
                             className="
                                 h-4
                                 w-4
-
                                 sm:h-5
                                 sm:w-5
                             "
@@ -584,62 +525,80 @@ const MobileBottom = () => {
                 </div>
 
                 {/* CATEGORY LIST */}
-
                 <div
                     className="
                         h-[calc(100%-58px)]
                         overflow-y-auto
-
                         sm:h-[calc(100%-60px)]
                     "
                 >
-                    {categories.map((category) => (
-                        <NavLink
-                            key={category.path}
-                            to={category.path}
-                            onClick={() =>
-                                setCategoryOpen(false)
-                            }
-                            className="
-                                flex
-                                items-center
-                                justify-between
-                                border-b
-                                border-gray-100
-                                px-4
-                                py-3.5
-                                text-[13px]
-                                text-gray-700
-                                transition
-                                hover:bg-gray-50
-
-                                sm:px-5
-                                sm:py-4
-                                sm:text-sm
-                            "
-                        >
-                            <span>
-                                {category.name}
-                            </span>
-
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                className="h-4 w-4"
-                                style={{
-                                    color: PRIMARY,
-                                }}
+                    {categoryLoading ? (
+                        <div className="flex justify-center py-8">
+                            <span
+                                className="text-sm"
+                                style={{ color: PRIMARY }}
                             >
-                                <path
-                                    d="m9 18 6-6-6-6"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                />
-                            </svg>
-                        </NavLink>
-                    ))}
+                                Loading categories...
+                            </span>
+                        </div>
+                    ) : categories.length > 0 ? (
+                        categories.map((category, index) => {
+                            const categoryName = String(category);
+
+                            return (
+                                <NavLink
+                                    key={`${categoryName}-${index}`}
+                                    to={getCategoryPath(category)}
+                                    onClick={() =>
+                                        setCategoryOpen(false)
+                                    }
+                                    className="
+                                        flex
+                                        items-center
+                                        justify-between
+                                        border-b
+                                        border-gray-100
+                                        px-4
+                                        py-3.5
+                                        text-[13px]
+                                        text-gray-700
+                                        transition
+                                        hover:bg-gray-50
+                                        sm:px-5
+                                        sm:py-4
+                                        sm:text-sm
+                                    "
+                                >
+                                    <span>
+                                        {categoryName}
+                                    </span>
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        className="h-4 w-4"
+                                        style={{
+                                            color: PRIMARY,
+                                        }}
+                                    >
+                                        <path
+                                            d="m9 18 6-6-6-6"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                    </svg>
+                                </NavLink>
+                            );
+                        })
+                    ) : (
+                        <div className="px-5 py-8 text-center">
+                            <p className="text-sm text-gray-500">
+                                No categories found
+                            </p>
+                        </div>
+                    )}
                 </div>
             </aside>
         </>

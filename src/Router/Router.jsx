@@ -11,6 +11,13 @@ import Signup from "../Auth/signup";
 import Dashboard from "../Dashboard/Dashboard_page/Dashboard";
 import AddProduct from "../Dashboard/Add Product/AddProduct";
 import AdminRoute from "./AdminRoute";
+import ProductDetails from "../Components/ProductDetails";
+import WishList from "../Pages/HomePage/WishList/WishList";
+import Cart from "../Pages/HomePage/Cart/Cart";
+import Checkout from "../Components/Checkout";
+import CategoriesProducts from "../Components/CategoriesProducts";
+import AllProducts from "../Pages/AllProducts/AllProducts";
+import SearchResults from "../Pages/SearchResults/SearchResults";
 
 export const router = createBrowserRouter([
     {
@@ -29,6 +36,34 @@ export const router = createBrowserRouter([
                 path: "login",
                 element: <Login />,
             },
+            {
+                path: "/product/:id",
+                element: <ProductDetails />,
+            },
+            {
+                path: "category/:categoryName",
+                element: <CategoriesProducts />,
+            },
+            {
+                path: "search",
+                element: <SearchResults />,
+            },
+            {
+                path: "wishlist",
+                element: <WishList />,
+            },
+            {
+                path:'/cart',
+                element:<Cart></Cart>
+            },
+            {
+                path: "checkout",
+                element: <Checkout />,
+            },
+            {
+                path:'/all-products',
+                element:<AllProducts></AllProducts>
+            }
         ],
     },
 

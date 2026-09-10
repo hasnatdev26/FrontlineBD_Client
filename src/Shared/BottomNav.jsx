@@ -1,59 +1,170 @@
-import { useState } from "react";
-import { NavLink } from "react-router-dom";
-import useUser from "../Hooks/useUser";
 
-import logo from "../../src/assets/Logo/logo.png";
+import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import { NavLink, useNavigate } from "react-router-dom";
+
+import useUser from "../Hooks/useUser";
+import useWishlist from "../Hooks/useWishlist";
+import useCart from "../Hooks/useCart";
+
+import logo from "../assets/Logo/logo.png";
 
 const PRIMARY = "#498520";
 
 const BottomNav = () => {
-    const {
-        user,
-        loading,
-        logout,
-    } = useUser();
+    const navigate = useNavigate();
+    const [searchTerm, setSearchTerm] = useState("");
+    const [searchProducts, setSearchProducts] = useState([]);
+    const [searchFocused, setSearchFocused] = useState(false);
+    const { user, loading, logout } = useUser();
+    const { wishlistCount } = useWishlist();
+    const { cartCount } = useCart();
 
+    /* =========================================================
+       CATEGORY
+    ========================================================= */
+
+    const [categories, setCategories] = useState([]);
+    const [categoryLoading, setCategoryLoading] = useState(true);
     const [categoryOpen, setCategoryOpen] = useState(false);
+
+    /* =========================================================
+       MOBILE MENU
+    ========================================================= */
+
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
     const [sidebarTab, setSidebarTab] = useState("profile");
-
     const [mobileCategoriesOpen, setMobileCategoriesOpen] =
         useState(false);
-
     const [mobilePagesOpen, setMobilePagesOpen] =
         useState(false);
 
-    /* ============================================================
-        CATEGORIES
-    ============================================================ */
+    /* =========================================================
+       GET CATEGORIES
+    ========================================================= */
 
-    const categories = [
-        {
-            name: "Electronics",
-            path: "/category/electronics",
-        },
-        {
-            name: "Fashion",
-            path: "/category/fashion",
-        },
-        {
-            name: "Grocery",
-            path: "/category/grocery",
-        },
-        {
-            name: "Beauty",
-            path: "/category/beauty",
-        },
-        {
-            name: "Home & Living",
-            path: "/category/home-living",
-        },
-    ];
+    useEffect(() => {
+        const getCategories = async () => {
+            try {
+                setCategoryLoading(true);
 
-    /* ============================================================
-        PAGES
-    ============================================================ */
+                const response = await axios.get(
+                    "http://localhost:5000/categories"
+                );
+
+                setCategories(
+                    response.data?.categories || []
+                );
+            } catch (error) {
+                console.error("CATEGORY ERROR:", error);
+                setCategories([]);
+            } finally {
+                setCategoryLoading(false);
+            }
+        };
+
+        getCategories();
+    }, []);
+
+    useEffect(() => {
+        axios.get("http://localhost:5000/products")
+            .then((response) => setSearchProducts(response.data?.products || []))
+            .catch((error) => console.error("Search suggestions error:", error));
+    }, []);
+
+    const suggestions = useMemo(() => {
+        const keyword = searchTerm.trim().toLowerCase();
+        if (keyword.length < 2) return [];
+
+        return searchProducts
+            .filter((product) => [product.productName, product.category, product.description, product.productId, product.sku].some((value) => String(value || "").toLowerCase().includes(keyword)))
+            .slice(0, 5);
+    }, [searchProducts, searchTerm]);
+
+    /* =========================================================
+       CATEGORY PATH
+    ========================================================= */
+
+    const getCategoryPath = (category) => {
+        if (!category) {
+            return "/all-products";
+        }
+
+        const slug = String(category)
+            .toLowerCase()
+            .trim()
+            .replace(/&/g, "and")
+            .replace(/[^a-z0-9\s-]/g, "")
+            .replace(/\s+/g, "-");
+
+        return `/category/${slug}`;
+    };
+
+    const handleSearch = (event) => {
+        event.preventDefault();
+        const query = searchTerm.trim();
+
+        if (query) {
+            navigate(`/search?q=${encodeURIComponent(query)}`);
+        }
+    };
+
+    const openProductFromSuggestion = (product) => {
+        setSearchTerm("");
+        setSearchFocused(false);
+        navigate(`/product/${product._id}`);
+    };
+
+    /* =========================================================
+       OUTSIDE CLICK
+    ========================================================= */
+
+    useEffect(() => {
+        const handleOutsideClick = (event) => {
+            const dropdown = document.getElementById(
+                "desktop-category-dropdown"
+            );
+
+            if (
+                dropdown &&
+                !dropdown.contains(event.target)
+            ) {
+                setCategoryOpen(false);
+            }
+        };
+
+        const handleEscape = (event) => {
+            if (event.key === "Escape") {
+                setCategoryOpen(false);
+            }
+        };
+
+        document.addEventListener(
+            "mousedown",
+            handleOutsideClick
+        );
+
+        document.addEventListener(
+            "keydown",
+            handleEscape
+        );
+
+        return () => {
+            document.removeEventListener(
+                "mousedown",
+                handleOutsideClick
+            );
+
+            document.removeEventListener(
+                "keydown",
+                handleEscape
+            );
+        };
+    }, []);
+
+    /* =========================================================
+       CENTER LINKS
+    ========================================================= */
 
     const centerLinks = [
         {
@@ -72,15 +183,11 @@ const BottomNav = () => {
             name: "About",
             path: "/about",
         },
-        {
-            name: "Outlets",
-            path: "/outlets",
-        },
     ];
 
-    /* ============================================================
-        CLOSE MOBILE MENU
-    ============================================================ */
+    /* =========================================================
+       CLOSE MOBILE MENU
+    ========================================================= */
 
     const closeMobileMenu = () => {
         setMobileMenuOpen(false);
@@ -89,83 +196,98 @@ const BottomNav = () => {
         setMobilePagesOpen(false);
     };
 
-    /* ============================================================
-        LOGOUT
-    ============================================================ */
+    /* =========================================================
+       LOGOUT
+    ========================================================= */
 
     const handleLogout = async () => {
         try {
-            const success = await logout();
-
-            if (success) {
-                closeMobileMenu();
-                window.location.href = "/login";
-            }
+            await logout();
+            closeMobileMenu();
         } catch (error) {
-            console.error("Logout Error:", error);
+            console.error("LOGOUT ERROR:", error);
         }
     };
 
     return (
         <>
             {/* =====================================================
-                DESKTOP NAV
-                1024px+
-            ====================================================== */}
+                DESKTOP NAVIGATION
+                lg and above
+            ===================================================== */}
 
-            <div className="hidden bg-white lg:block">
+            <nav className="hidden w-full bg-white lg:block">
                 <div
                     className="
                         mx-auto
                         flex
-                        h-[54px]
+                        min-h-[54px]
                         w-full
-                        max-w-[1880px]
+                        max-w-7xl
                         items-center
                         justify-between
-                        gap-6
-                        px-7
-                        pb-2
+                        gap-4
+                        px-4
+                        sm:px-5
+                        md:px-6
                         lg:px-8
                         xl:px-10
+                        2xl:px-0
+                        py-2
                     "
                 >
                     {/* =================================================
                         ALL CATEGORIES
                     ================================================== */}
 
-                    <div className="relative shrink-0">
+                    <div
+                        id="desktop-category-dropdown"
+                        className="
+                            relative
+                            shrink-0
+                        "
+                        onMouseEnter={() =>
+                            setCategoryOpen(true)
+                        }
+                        onMouseLeave={() =>
+                            setCategoryOpen(false)
+                        }
+                    >
                         <button
                             type="button"
                             onClick={() =>
-                                setCategoryOpen(!categoryOpen)
+                                setCategoryOpen(
+                                    (previous) =>
+                                        !previous
+                                )
                             }
                             className="
                                 flex
                                 items-center
-                                gap-2
+                                gap-1.5
                                 whitespace-nowrap
-                                text-[16px]
+                                text-sm
                                 font-medium
                                 transition
-                                xl:gap-3
-                                xl:text-[18px]
+                                xl:gap-2
+                                xl:text-base
+                                2xl:text-lg
                             "
                             style={{
                                 color: PRIMARY,
                             }}
                         >
-                            {/* 4 SQUARE ICON */}
+                            {/* CATEGORY ICON */}
 
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="currentColor"
                                 className="
-                                    h-[21px]
-                                    w-[21px]
+                                    h-5
+                                    w-5
                                     shrink-0
-                                    xl:h-[23px]
-                                    xl:w-[23px]
+                                    xl:h-[22px]
+                                    xl:w-[22px]
                                 "
                             >
                                 <rect
@@ -201,9 +323,7 @@ const BottomNav = () => {
                                 />
                             </svg>
 
-                            <span>
-                                All Categories
-                            </span>
+                            <span>All Categories</span>
 
                             {/* ARROW */}
 
@@ -213,10 +333,12 @@ const BottomNav = () => {
                                 stroke="currentColor"
                                 strokeWidth="3"
                                 className={`
-                                    h-4
-                                    w-4
+                                    h-3.5
+                                    w-3.5
                                     shrink-0
                                     transition-transform
+                                    xl:h-4
+                                    xl:w-4
                                     ${
                                         categoryOpen
                                             ? "rotate-180"
@@ -232,9 +354,7 @@ const BottomNav = () => {
                             </svg>
                         </button>
 
-                        {/* =================================================
-                            CATEGORY DROPDOWN
-                        ================================================== */}
+                        {/* CATEGORY DROPDOWN */}
 
                         {categoryOpen && (
                             <div
@@ -243,89 +363,145 @@ const BottomNav = () => {
                                     left-0
                                     top-full
                                     z-[100]
-                                    mt-2
-                                    w-[230px]
-                                    overflow-hidden
-                                    rounded-md
-                                    border
-                                    border-gray-100
-                                    bg-white
-                                    shadow-xl
+                                    w-[220px]
+                                    pt-2
+                                    sm:w-[230px]
                                 "
                             >
-                                {categories.map(
-                                    (category) => (
-                                        <NavLink
-                                            key={category.path}
-                                            to={category.path}
-                                            onClick={() =>
-                                                setCategoryOpen(false)
-                                            }
+                                <div
+                                    className="
+                                        w-full
+                                        overflow-hidden
+                                        rounded-md
+                                        border
+                                        border-gray-100
+                                        bg-white
+                                        shadow-xl
+                                    "
+                                >
+                                    {categoryLoading ? (
+                                        <div
                                             className="
-                                                block
                                                 px-5
-                                                py-3
-                                                text-[15px]
-                                                text-gray-700
-                                                transition
-                                                hover:bg-gray-50
+                                                py-4
+                                                text-sm
+                                                text-gray-500
                                             "
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.color =
-                                                    PRIMARY;
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.color =
-                                                    "";
-                                            }}
                                         >
-                                            {category.name}
-                                        </NavLink>
-                                    )
-                                )}
+                                            Loading categories...
+                                        </div>
+                                    ) : categories.length > 0 ? (
+                                        categories.map(
+                                            (
+                                                category,
+                                                index
+                                            ) => {
+                                                const categoryName =
+                                                    String(
+                                                        category
+                                                    );
+
+                                                return (
+                                                    <NavLink
+                                                        key={`${categoryName}-${index}`}
+                                                        to={getCategoryPath(
+                                                            category
+                                                        )}
+                                                        onClick={() =>
+                                                            setCategoryOpen(
+                                                                false
+                                                            )
+                                                        }
+                                                        className="
+                                                            block
+                                                            border-b
+                                                            border-gray-50
+                                                            px-5
+                                                            py-3
+                                                            text-sm
+                                                            text-gray-700
+                                                            transition
+                                                            last:border-b-0
+                                                            hover:bg-gray-50
+                                                        "
+                                                        onMouseEnter={(
+                                                            event
+                                                        ) => {
+                                                            event.currentTarget.style.color =
+                                                                PRIMARY;
+                                                        }}
+                                                        onMouseLeave={(
+                                                            event
+                                                        ) => {
+                                                            event.currentTarget.style.color =
+                                                                "";
+                                                        }}
+                                                    >
+                                                        {
+                                                            categoryName
+                                                        }
+                                                    </NavLink>
+                                                );
+                                            }
+                                        )
+                                    ) : (
+                                        <div
+                                            className="
+                                                px-5
+                                                py-4
+                                                text-sm
+                                                text-gray-500
+                                            "
+                                        >
+                                            No categories found
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         )}
                     </div>
 
                     {/* =================================================
-                        CENTER MENU
+                        CENTER LINKS
                     ================================================== */}
 
                     <div
                         className="
-                            mx-4
                             flex
                             min-w-0
+                            flex-1
                             items-center
                             justify-center
-                            gap-5
-                            xl:gap-8
+                            gap-3
+                            px-2
+                            lg:gap-4
+                            xl:gap-7
                             2xl:gap-9
                         "
                     >
-                        {centerLinks.map(
-                            (link) => (
-                                <NavLink
-                                    key={link.path}
-                                    to={link.path}
-                                    className="
-                                        whitespace-nowrap
-                                        text-[15px]
-                                        font-medium
-                                        transition
-                                        xl:text-[18px]
-                                    "
-                                    style={({ isActive }) => ({
-                                        color: PRIMARY,
-                                        fontWeight: isActive
-                                            ? 600
-                                            : 500,
-                                    })}
-                                >
-                                    {link.name}
-                                </NavLink>
-                            )
-                        )}
+                        {centerLinks.map((link) => (
+                            <NavLink
+                                key={link.path}
+                                to={link.path}
+                                className="
+                                    whitespace-nowrap
+                                    text-xs
+                                    font-medium
+                                    transition
+                                    lg:text-sm
+                                    xl:text-base
+                                    2xl:text-lg
+                                "
+                                style={({ isActive }) => ({
+                                    color: PRIMARY,
+                                    fontWeight: isActive
+                                        ? 600
+                                        : 500,
+                                })}
+                            >
+                                {link.name}
+                            </NavLink>
+                        ))}
                     </div>
 
                     {/* =================================================
@@ -337,120 +513,195 @@ const BottomNav = () => {
                             flex
                             shrink-0
                             items-center
-                            gap-4
-                            xl:gap-7
+                            gap-3
+                            lg:gap-4
+                            xl:gap-6
+                            2xl:gap-7
                         "
                     >
-                        {/* ================= WISHLIST ================= */}
+                        {/* WISHLIST */}
 
                         <NavLink
                             to="/wishlist"
                             className="
                                 flex
                                 items-center
-                                gap-2
+                                gap-1.5
                                 whitespace-nowrap
-                                text-[15px]
+                                text-sm
                                 font-medium
                                 transition
-                                xl:gap-3
-                                xl:text-[18px]
+                                xl:gap-2
+                                xl:text-base
+                                2xl:text-lg
                             "
                             style={{
                                 color: PRIMARY,
                             }}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                className="
-                                    h-6
-                                    w-6
-                                    shrink-0
-                                    xl:h-[29px]
-                                    xl:w-[29px]
-                                "
-                            >
-                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" />
-                            </svg>
+                            <span className="relative inline-flex shrink-0">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                    className="
+                                        h-5
+                                        w-5
+                                        lg:h-6
+                                        lg:w-6
+                                        xl:h-7
+                                        xl:w-7
+                                    "
+                                >
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" />
+                                </svg>
 
-                            <span>
-                                Wishlist
+                                {wishlistCount > 0 && (
+                                    <span
+                                        className="
+                                            absolute
+                                            -right-2
+                                            -top-2
+                                            flex
+                                            min-h-[16px]
+                                            min-w-[16px]
+                                            items-center
+                                            justify-center
+                                            rounded-full
+                                            px-1
+                                            text-[9px]
+                                            font-semibold
+                                            leading-none
+                                            text-white
+                                            lg:-right-2.5
+                                            lg:-top-2.5
+                                            lg:min-h-[18px]
+                                            lg:min-w-[18px]
+                                            lg:text-[10px]
+                                        "
+                                        style={{
+                                            backgroundColor:
+                                                "#e11d48",
+                                        }}
+                                    >
+                                        {wishlistCount > 99
+                                            ? "99+"
+                                            : wishlistCount}
+                                    </span>
+                                )}
                             </span>
+
+                            <span>Wishlist</span>
                         </NavLink>
 
-                        {/* ================= CART ================= */}
+                        {/* CART */}
 
                         <NavLink
                             to="/cart"
                             className="
                                 flex
                                 items-center
-                                gap-2
+                                gap-1.5
                                 whitespace-nowrap
-                                text-[15px]
+                                text-sm
                                 font-medium
                                 transition
-                                xl:gap-3
-                                xl:text-[18px]
+                                xl:gap-2
+                                xl:text-base
+                                2xl:text-lg
                             "
                             style={{
                                 color: PRIMARY,
                             }}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                className="
-                                    h-6
-                                    w-6
-                                    shrink-0
-                                    xl:h-[30px]
-                                    xl:w-[30px]
-                                "
-                            >
-                                <path d="M7 4H5L4 6h2l2.4 10.2a2 2 0 0 0 2 1.5h7.8a2 2 0 0 0 1.9-1.4L22 8H7.4L7 6h13V4H7Z" />
+                            <span className="relative inline-flex shrink-0">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                    className="
+                                        h-5
+                                        w-5
+                                        lg:h-6
+                                        lg:w-6
+                                        xl:h-7
+                                        xl:w-7
+                                    "
+                                >
+                                    <path d="M7 4H5L4 6h2l2.4 10.2a2 2 0 0 0 2 1.5h7.8a2 2 0 0 0 1.9-1.4L22 8H7.4L7 6h13V4H7Z" />
 
-                                <circle
-                                    cx="10"
-                                    cy="21"
-                                    r="1.5"
-                                />
+                                    <circle
+                                        cx="10"
+                                        cy="21"
+                                        r="1.5"
+                                    />
 
-                                <circle
-                                    cx="18"
-                                    cy="21"
-                                    r="1.5"
-                                />
-                            </svg>
+                                    <circle
+                                        cx="18"
+                                        cy="21"
+                                        r="1.5"
+                                    />
+                                </svg>
 
-                            <span>
-                                Cart
+                                {cartCount > 0 && (
+                                    <span
+                                        className="
+                                            absolute
+                                            -right-2
+                                            -top-2
+                                            flex
+                                            min-h-[16px]
+                                            min-w-[16px]
+                                            items-center
+                                            justify-center
+                                            rounded-full
+                                            px-1
+                                            text-[9px]
+                                            font-semibold
+                                            leading-none
+                                            text-white
+                                            lg:-right-2.5
+                                            lg:-top-2.5
+                                            lg:min-h-[18px]
+                                            lg:min-w-[18px]
+                                            lg:text-[10px]
+                                        "
+                                        style={{
+                                            backgroundColor:
+                                                "#e11d48",
+                                        }}
+                                    >
+                                        {cartCount > 99
+                                            ? "99+"
+                                            : cartCount}
+                                    </span>
+                                )}
                             </span>
+
+                            <span>Cart</span>
                         </NavLink>
                     </div>
                 </div>
-            </div>
+            </nav>
 
             {/* =====================================================
-                MOBILE / TABLET NAV
-                BELOW 1024px
-            ====================================================== */}
+                MOBILE / TABLET NAVIGATION
+                below lg
+            ===================================================== */}
 
-            <div className="block border-t border-gray-100 bg-white lg:hidden">
+            <div className="block w-full border-t border-gray-100 bg-white lg:hidden">
                 <div
                     className="
                         mx-auto
                         flex
-                        h-[50px]
+                        min-h-[50px]
                         w-full
-                        max-w-[768px]
                         items-center
                         gap-1
                         px-2
-                        sm:h-[54px]
+                        py-1.5
+                        sm:min-h-[54px]
                         sm:gap-2
                         sm:px-4
+                        md:px-5
                     "
                 >
                     {/* MENU BUTTON */}
@@ -462,13 +713,15 @@ const BottomNav = () => {
                         }
                         className="
                             flex
-                            h-10
+                            h-9
                             w-9
                             shrink-0
                             items-center
                             justify-center
-                            sm:h-11
-                            sm:w-11
+                            sm:h-10
+                            sm:w-10
+                            md:h-11
+                            md:w-11
                         "
                         style={{
                             color: PRIMARY,
@@ -480,7 +733,12 @@ const BottomNav = () => {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2"
-                            className="h-6 w-6"
+                            className="
+                                h-5
+                                w-5
+                                sm:h-6
+                                sm:w-6
+                            "
                         >
                             <path
                                 d="M4 6h16M4 12h16M4 18h16"
@@ -491,14 +749,27 @@ const BottomNav = () => {
 
                     {/* SEARCH */}
 
-                    <div className="relative flex-1">
+                    <form
+                        onSubmit={handleSearch}
+                        className="relative min-w-0 flex-1"
+                    >
                         <input
                             type="text"
+                            value={searchTerm}
+                            onChange={(event) =>
+                                setSearchTerm(event.target.value)
+                            }
+                            onFocus={() => setSearchFocused(true)}
+                            onBlur={() =>
+                                window.setTimeout(
+                                    () => setSearchFocused(false),
+                                    150
+                                )
+                            }
                             placeholder="Search products..."
                             className="
                                 h-[34px]
                                 w-full
-                                rounded-md
                                 border
                                 bg-white
                                 px-3
@@ -509,6 +780,7 @@ const BottomNav = () => {
                                 placeholder:text-gray-400
                                 sm:h-[38px]
                                 sm:text-sm
+                                md:h-[40px]
                             "
                             style={{
                                 borderColor: PRIMARY,
@@ -516,7 +788,7 @@ const BottomNav = () => {
                         />
 
                         <button
-                            type="button"
+                            type="submit"
                             className="
                                 absolute
                                 right-1
@@ -527,7 +799,6 @@ const BottomNav = () => {
                                 -translate-y-1/2
                                 items-center
                                 justify-center
-                                sm:right-1.5
                                 sm:h-8
                                 sm:w-8
                             "
@@ -541,7 +812,12 @@ const BottomNav = () => {
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="2.5"
-                                className="h-5 w-5"
+                                className="
+                                    h-4
+                                    w-4
+                                    sm:h-5
+                                    sm:w-5
+                                "
                             >
                                 <circle
                                     cx="11"
@@ -555,13 +831,24 @@ const BottomNav = () => {
                                 />
                             </svg>
                         </button>
-                    </div>
+
+                        {searchFocused && suggestions.length > 0 && (
+                            <div className="absolute left-0 right-0 top-[calc(100%+5px)] z-50 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-xl">
+                                {suggestions.map((product) => (
+                                    <button key={product._id} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => openProductFromSuggestion(product)} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#498520]/5">
+                                        <div className="h-8 w-8 shrink-0 overflow-hidden rounded bg-gray-50">{product.images?.[0] && <img src={`http://localhost:5000${product.images[0]}`} alt="" className="h-full w-full object-contain" />}</div>
+                                        <span className="min-w-0"><span className="block truncate text-xs font-medium text-gray-800">{product.productName}</span><span className="block truncate text-[11px] text-gray-500">{product.category}</span></span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </form>
                 </div>
             </div>
 
             {/* =====================================================
-                MOBILE SIDEBAR OVERLAY
-            ====================================================== */}
+                MOBILE OVERLAY
+            ===================================================== */}
 
             {mobileMenuOpen && (
                 <div
@@ -577,7 +864,7 @@ const BottomNav = () => {
 
             {/* =====================================================
                 MOBILE SIDEBAR
-            ====================================================== */}
+            ===================================================== */}
 
             <aside
                 className={`
@@ -586,13 +873,15 @@ const BottomNav = () => {
                     top-0
                     z-[99999]
                     h-dvh
-                    w-[320px]
-                    max-w-[88vw]
+                    w-[280px]
+                    max-w-[86vw]
                     bg-white
                     shadow-2xl
                     transition-transform
                     duration-300
                     ease-in-out
+                    sm:w-[320px]
+                    md:w-[350px]
                     ${
                         mobileMenuOpen
                             ? "translate-x-0"
@@ -600,56 +889,59 @@ const BottomNav = () => {
                     }
                 `}
             >
-                {/* =================================================
-                    SIDEBAR HEADER
-                ================================================== */}
+                {/* SIDEBAR HEADER */}
 
                 <div
                     className="
                         relative
                         flex
-                        h-[58px]
+                        h-[56px]
                         items-center
                         justify-center
                         border-b
                         border-gray-200
                         px-4
+                        sm:h-[60px]
                     "
                 >
                     <NavLink
                         to="/"
                         onClick={closeMobileMenu}
-                        className="flex items-center"
                     >
                         <img
                             src={logo}
                             alt="KolyStore Logo"
                             className="
-                                h-10
+                                h-9
                                 w-auto
-                                max-w-[180px]
+                                max-w-[160px]
                                 object-contain
+                                sm:h-10
+                                sm:max-w-[180px]
                             "
                         />
                     </NavLink>
 
-                    {/* CLOSE BUTTON */}
+                    {/* CLOSE */}
 
                     <button
                         type="button"
                         onClick={closeMobileMenu}
                         className="
                             absolute
-                            right-3
+                            right-2
                             top-1/2
                             flex
-                            h-9
-                            w-9
+                            h-8
+                            w-8
                             -translate-y-1/2
                             items-center
                             justify-center
                             rounded-full
                             bg-gray-50
+                            sm:right-3
+                            sm:h-9
+                            sm:w-9
                         "
                         style={{
                             color: PRIMARY,
@@ -661,7 +953,12 @@ const BottomNav = () => {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2.5"
-                            className="h-5 w-5"
+                            className="
+                                h-4
+                                w-4
+                                sm:h-5
+                                sm:w-5
+                            "
                         >
                             <path
                                 d="M6 6l12 12M18 6 6 18"
@@ -671,13 +968,10 @@ const BottomNav = () => {
                     </button>
                 </div>
 
-                {/* =================================================
-                    TABS
-                ================================================== */}
+                {/* TABS */}
 
                 <div className="flex h-[42px] border-b border-gray-200">
-
-                    {/* PROFILE TAB */}
+                    {/* PROFILE */}
 
                     <button
                         type="button"
@@ -687,8 +981,9 @@ const BottomNav = () => {
                         className={`
                             relative
                             flex-1
-                            text-[12px]
+                            text-[11px]
                             font-semibold
+                            sm:text-xs
                             ${
                                 sidebarTab === "profile"
                                     ? "text-gray-900"
@@ -708,13 +1003,14 @@ const BottomNav = () => {
                                     w-full
                                 "
                                 style={{
-                                    backgroundColor: PRIMARY,
+                                    backgroundColor:
+                                        PRIMARY,
                                 }}
                             />
                         )}
                     </button>
 
-                    {/* FILTER DATA TAB */}
+                    {/* FILTER DATA */}
 
                     <button
                         type="button"
@@ -724,8 +1020,9 @@ const BottomNav = () => {
                         className={`
                             relative
                             flex-1
-                            text-[12px]
+                            text-[11px]
                             font-semibold
+                            sm:text-xs
                             ${
                                 sidebarTab === "filter"
                                     ? "text-gray-900"
@@ -745,30 +1042,32 @@ const BottomNav = () => {
                                     w-full
                                 "
                                 style={{
-                                    backgroundColor: PRIMARY,
+                                    backgroundColor:
+                                        PRIMARY,
                                 }}
                             />
                         )}
                     </button>
                 </div>
 
-                {/* =================================================
-                    SIDEBAR BODY
-                ================================================== */}
+                {/* SIDEBAR BODY */}
 
-                <div className="h-[calc(100dvh-100px)] overflow-y-auto">
-
+                <div className="h-[calc(100dvh-98px)] overflow-y-auto">
                     {/* =================================================
                         PROFILE
                     ================================================== */}
 
                     {sidebarTab === "profile" && (
-                        <div className="px-4 pt-4">
-
+                        <div
+                            className="
+                                px-3
+                                pt-4
+                                sm:px-4
+                            "
+                        >
                             {loading ? (
                                 <div
                                     className="
-                                        rounded-lg
                                         bg-gray-50
                                         p-4
                                         text-center
@@ -779,26 +1078,21 @@ const BottomNav = () => {
                                     Loading profile...
                                 </div>
                             ) : user ? (
-
-                                /* =================================================
-                                    LOGGED IN USER
-                                ================================================== */
-
                                 <div className="space-y-3">
-
                                     {/* USER CARD */}
 
                                     <div
                                         className="
-                                            rounded-xl
                                             border
                                             bg-white
                                             p-4
                                             text-center
                                             shadow-sm
+                                            sm:p-5
                                         "
                                         style={{
-                                            borderColor: "#498520",
+                                            borderColor:
+                                                PRIMARY,
                                         }}
                                     >
                                         {/* PROFILE IMAGE */}
@@ -807,14 +1101,16 @@ const BottomNav = () => {
                                             <div
                                                 className="
                                                     flex
-                                                    h-[78px]
-                                                    w-[78px]
+                                                    h-[70px]
+                                                    w-[70px]
                                                     items-center
                                                     justify-center
                                                     overflow-hidden
                                                     rounded-full
                                                     border-2
                                                     bg-white
+                                                    sm:h-[78px]
+                                                    sm:w-[78px]
                                                 "
                                                 style={{
                                                     borderColor:
@@ -838,46 +1134,48 @@ const BottomNav = () => {
                                             </div>
                                         </div>
 
-                                        {/* NAME */}
-
-                                        <p className="
-                                            text-[14px]
-                                            font-semibold
-                                            text-gray-800
-                                        ">
+                                        <p
+                                            className="
+                                                break-words
+                                                text-sm
+                                                font-semibold
+                                                text-gray-800
+                                            "
+                                        >
                                             {user.name ||
                                                 "KolyStore User"}
                                         </p>
 
-                                        {/* EMAIL */}
-
-                                        <p className="
-                                            mt-1
-                                            break-all
-                                            text-[11px]
-                                            text-gray-500
-                                        ">
+                                        <p
+                                            className="
+                                                mt-1
+                                                break-all
+                                                text-[11px]
+                                                text-gray-500
+                                            "
+                                        >
                                             {user.email}
                                         </p>
                                     </div>
 
-                                    {/* CHANGE PASSWORD */}
+                                    {/* MY PROFILE */}
 
                                     <NavLink
-                                        to="/change-password"
-                                        onClick={closeMobileMenu}
+                                        to="/profile"
+                                        onClick={
+                                            closeMobileMenu
+                                        }
                                         className="
                                             flex
-                                            h-[34px]
+                                            min-h-[40px]
                                             w-full
                                             items-center
                                             justify-center
-                                            rounded-md
                                             border
-                                            text-[12px]
+                                            px-3
+                                            text-xs
                                             font-medium
-                                            transition
-                                            hover:bg-gray-50
+                                            sm:min-h-[42px]
                                         "
                                         style={{
                                             borderColor:
@@ -885,71 +1183,96 @@ const BottomNav = () => {
                                             color: PRIMARY,
                                         }}
                                     >
-                                        Change Password
+                                        My Profile
+                                    </NavLink>
+
+                                    {/* MY ORDERS */}
+
+                                    <NavLink
+                                        to="/orders"
+                                        onClick={
+                                            closeMobileMenu
+                                        }
+                                        className="
+                                            flex
+                                            min-h-[40px]
+                                            w-full
+                                            items-center
+                                            justify-center
+                                            border
+                                            border-gray-200
+                                            px-3
+                                            text-xs
+                                            font-medium
+                                            text-gray-700
+                                            sm:min-h-[42px]
+                                        "
+                                    >
+                                        My Orders
                                     </NavLink>
 
                                     {/* LOGOUT */}
 
                                     <button
                                         type="button"
-                                        onClick={handleLogout}
+                                        onClick={
+                                            handleLogout
+                                        }
                                         className="
                                             flex
-                                            h-[34px]
+                                            min-h-[40px]
                                             w-full
                                             items-center
                                             justify-center
-                                            rounded-md
                                             border
                                             border-red-300
-                                            text-[12px]
+                                            px-3
+                                            text-xs
                                             font-medium
                                             text-red-500
-                                            transition
                                             hover:bg-red-50
+                                            sm:min-h-[42px]
                                         "
                                     >
                                         Logout
                                     </button>
                                 </div>
-
                             ) : (
-
-                                /* =================================================
-                                    NOT LOGGED IN
-                                ================================================== */
-
                                 <div
                                     className="
-                                        rounded-lg
                                         border
                                         border-gray-100
                                         bg-gray-50
                                         p-4
+                                        sm:p-5
                                     "
                                 >
-                                    <p className="
-                                        text-base
-                                        font-semibold
-                                        text-gray-900
-                                    ">
+                                    <p
+                                        className="
+                                            text-base
+                                            font-semibold
+                                            text-gray-900
+                                        "
+                                    >
                                         Welcome to KolyStore
                                     </p>
 
-                                    <p className="
-                                        mt-1
-                                        text-sm
-                                        text-gray-600
-                                    ">
+                                    <p
+                                        className="
+                                            mt-1
+                                            text-sm
+                                            text-gray-600
+                                        "
+                                    >
                                         Sign in to view your
                                         profile and orders.
                                     </p>
 
-                                    {/* LOGIN */}
-
                                     <NavLink
                                         to="/login"
-                                        onClick={closeMobileMenu}
+                                        onClick={
+                                            closeMobileMenu
+                                        }
                                         className="
                                             mt-4
                                             flex
@@ -957,13 +1280,9 @@ const BottomNav = () => {
                                             w-full
                                             items-center
                                             justify-center
-                                            rounded-md
                                             border
-                                            px-4
                                             text-sm
                                             font-medium
-                                            transition
-                                            hover:bg-white
                                         "
                                         style={{
                                             borderColor:
@@ -974,11 +1293,11 @@ const BottomNav = () => {
                                         Login
                                     </NavLink>
 
-                                    {/* CREATE ACCOUNT */}
-
                                     <NavLink
                                         to="/signup"
-                                        onClick={closeMobileMenu}
+                                        onClick={
+                                            closeMobileMenu
+                                        }
                                         className="
                                             mt-3
                                             flex
@@ -986,13 +1305,10 @@ const BottomNav = () => {
                                             w-full
                                             items-center
                                             justify-center
-                                            rounded-md
-                                            px-4
+                                            px-3
                                             text-sm
                                             font-semibold
                                             text-white
-                                            transition
-                                            hover:opacity-90
                                         "
                                         style={{
                                             backgroundColor:
@@ -1012,36 +1328,33 @@ const BottomNav = () => {
 
                     {sidebarTab === "filter" && (
                         <div>
-
-                            {/* =================================================
-                                CATEGORIES
-                            ================================================== */}
+                            {/* CATEGORIES */}
 
                             <div className="border-b border-gray-100">
-
                                 <button
                                     type="button"
                                     onClick={() =>
                                         setMobileCategoriesOpen(
-                                            !mobileCategoriesOpen
+                                            (previous) =>
+                                                !previous
                                         )
                                     }
                                     className="
                                         flex
-                                        min-h-[52px]
+                                        min-h-[50px]
                                         w-full
                                         items-center
                                         justify-between
-                                        px-5
+                                        px-4
                                         text-left
                                         text-sm
                                         font-medium
                                         text-gray-800
+                                        sm:px-5
+                                        sm:min-h-[52px]
                                     "
                                 >
-                                    <span>
-                                        Categories
-                                    </span>
+                                    <span>Categories</span>
 
                                     <svg
                                         viewBox="0 0 24 24"
@@ -1069,91 +1382,124 @@ const BottomNav = () => {
 
                                 {mobileCategoriesOpen && (
                                     <div className="pb-2">
-                                        {categories.map(
-                                            (category) => (
-                                                <NavLink
-                                                    key={
-                                                        category.path
-                                                    }
-                                                    to={
-                                                        category.path
-                                                    }
-                                                    onClick={
-                                                        closeMobileMenu
-                                                    }
-                                                    className="
-                                                        flex
-                                                        min-h-[42px]
-                                                        items-center
-                                                        justify-between
-                                                        px-8
-                                                        text-sm
-                                                        text-gray-600
-                                                        transition
-                                                        hover:bg-gray-50
-                                                    "
-                                                >
-                                                    <span>
-                                                        {
-                                                            category.name
-                                                        }
-                                                    </span>
+                                        {categoryLoading ? (
+                                            <div
+                                                className="
+                                                    px-7
+                                                    py-3
+                                                    text-sm
+                                                    text-gray-500
+                                                "
+                                            >
+                                                Loading categories...
+                                            </div>
+                                        ) : categories.length >
+                                          0 ? (
+                                            categories.map(
+                                                (
+                                                    category,
+                                                    index
+                                                ) => {
+                                                    const categoryName =
+                                                        String(
+                                                            category
+                                                        );
 
-                                                    <svg
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="2"
-                                                        className="
-                                                            h-4
-                                                            w-4
-                                                        "
-                                                        style={{
-                                                            color: PRIMARY,
-                                                        }}
-                                                    >
-                                                        <path
-                                                            d="m9 18 6-6-6-6"
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                        />
-                                                    </svg>
-                                                </NavLink>
+                                                    return (
+                                                        <NavLink
+                                                            key={`${categoryName}-${index}`}
+                                                            to={getCategoryPath(
+                                                                category
+                                                            )}
+                                                            onClick={
+                                                                closeMobileMenu
+                                                            }
+                                                            className="
+                                                                flex
+                                                                min-h-[40px]
+                                                                items-center
+                                                                justify-between
+                                                                px-7
+                                                                text-sm
+                                                                text-gray-600
+                                                                transition
+                                                                hover:bg-gray-50
+                                                                sm:px-8
+                                                            "
+                                                        >
+                                                            <span className="min-w-0 truncate pr-3">
+                                                                {
+                                                                    categoryName
+                                                                }
+                                                            </span>
+
+                                                            <svg
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                className="
+                                                                    h-4
+                                                                    w-4
+                                                                    shrink-0
+                                                                "
+                                                                style={{
+                                                                    color: PRIMARY,
+                                                                }}
+                                                            >
+                                                                <path
+                                                                    d="m9 18 6-6-6-6"
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                />
+                                                            </svg>
+                                                        </NavLink>
+                                                    );
+                                                }
                                             )
+                                        ) : (
+                                            <div
+                                                className="
+                                                    px-7
+                                                    py-3
+                                                    text-sm
+                                                    text-gray-500
+                                                "
+                                            >
+                                                No categories found
+                                            </div>
                                         )}
                                     </div>
                                 )}
                             </div>
 
-                            {/* =================================================
-                                PAGES
-                            ================================================== */}
+                            {/* PAGES */}
 
                             <div className="border-b border-gray-100">
-
                                 <button
                                     type="button"
                                     onClick={() =>
                                         setMobilePagesOpen(
-                                            !mobilePagesOpen
+                                            (previous) =>
+                                                !previous
                                         )
                                     }
                                     className="
                                         flex
-                                        min-h-[52px]
+                                        min-h-[50px]
                                         w-full
                                         items-center
                                         justify-between
-                                        px-5
+                                        px-4
                                         text-left
                                         text-sm
                                         font-medium
                                         text-gray-800
+                                        sm:px-5
+                                        sm:min-h-[52px]
                                     "
                                 >
-                                    <span>
-                                        Pages
-                                    </span>
+                                    <span>Pages</span>
 
                                     <svg
                                         viewBox="0 0 24 24"
@@ -1195,14 +1541,15 @@ const BottomNav = () => {
                                                     }
                                                     className="
                                                         flex
-                                                        min-h-[42px]
+                                                        min-h-[40px]
                                                         items-center
                                                         justify-between
-                                                        px-8
+                                                        px-7
                                                         text-sm
                                                         text-gray-600
                                                         transition
                                                         hover:bg-gray-50
+                                                        sm:px-8
                                                     "
                                                 >
                                                     <span>
@@ -1219,6 +1566,7 @@ const BottomNav = () => {
                                                         className="
                                                             h-4
                                                             w-4
+                                                            shrink-0
                                                         "
                                                         style={{
                                                             color: PRIMARY,
@@ -1245,3 +1593,4 @@ const BottomNav = () => {
 };
 
 export default BottomNav;
+

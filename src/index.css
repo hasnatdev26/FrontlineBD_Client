@@ -1,1 +1,542 @@
 @import "tailwindcss";
+
+/* =========================================================
+   DESCRIPTION EDITOR
+========================================================= */
+
+/* Toolbar */
+.description-editor .ql-toolbar.ql-snow {
+    border: 1px solid #d1d5db;
+    border-top-left-radius: 0.75rem;
+    border-top-right-radius: 0.75rem;
+    background: #f9fafb;
+    padding: 10px 12px;
+}
+
+/* Toolbar buttons */
+.description-editor .ql-toolbar.ql-snow button,
+.description-editor .ql-toolbar.ql-snow .ql-picker {
+    transition: all 0.2s ease;
+}
+
+.description-editor .ql-toolbar.ql-snow button:hover,
+.description-editor .ql-toolbar.ql-snow .ql-picker:hover {
+    color: #498520;
+}
+
+/* Editor container */
+.description-editor .ql-container.ql-snow {
+    border: 1px solid #d1d5db;
+    border-bottom-left-radius: 0.75rem;
+    border-bottom-right-radius: 0.75rem;
+    min-height: 180px;
+    font-size: 1rem;
+    background: #ffffff;
+}
+
+/* Editor area */
+.description-editor .ql-editor {
+    min-height: 180px;
+    padding: 16px;
+    line-height: 1.7;
+    color: #374151;
+
+    /* Prevent unwanted word splitting */
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+/* Placeholder */
+.description-editor .ql-editor.ql-blank::before {
+    color: #9ca3af;
+    font-style: normal;
+    left: 16px;
+    right: 16px;
+}
+
+/* Editor focus */
+.description-editor:focus-within .ql-toolbar.ql-snow,
+.description-editor:focus-within .ql-container.ql-snow {
+    border-color: #498520;
+}
+
+/* Editor focus shadow */
+.description-editor:focus-within .ql-container.ql-snow {
+    box-shadow: 0 0 0 3px rgba(73, 133, 32, 0.08);
+}
+
+
+/* =========================================================
+   DESCRIPTION PREVIEW - MAIN
+========================================================= */
+
+.description-preview {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    color: #4b5563;
+}
+
+/* Hide toolbar in preview */
+.description-preview .ql-toolbar {
+    display: none !important;
+}
+
+/* Preview container */
+.description-preview .ql-container.ql-snow {
+    border: none !important;
+    min-height: 0;
+    height: auto;
+    background: transparent;
+}
+
+/* Preview editor */
+.description-preview .ql-editor {
+    min-height: 0;
+    height: auto;
+    padding: 0 !important;
+    overflow: visible;
+    cursor: default;
+
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #4b5563;
+
+    /* IMPORTANT
+       Prevent words like healthy from becoming:
+       health
+       y
+    */
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+
+    max-width: 100%;
+}
+
+
+/* =========================================================
+   PARAGRAPH
+========================================================= */
+
+.description-preview .ql-editor p {
+    margin: 0 0 1rem;
+    color: #4b5563;
+    font-size: 1rem;
+    line-height: 1.8;
+
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+.description-preview .ql-editor p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =========================================================
+   HEADINGS
+========================================================= */
+
+.description-preview .ql-editor h1 {
+    margin: 0 0 1rem;
+    font-size: 1.875rem;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.02em;
+}
+
+.description-preview .ql-editor h2 {
+    margin: 1.75rem 0 0.75rem;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.015em;
+}
+
+.description-preview .ql-editor h3 {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    font-weight: 700;
+    color: #111827;
+}
+
+.description-preview .ql-editor h4 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+
+/* =========================================================
+   LIST
+========================================================= */
+
+.description-preview .ql-editor ul {
+    margin: 0 0 1rem;
+    padding-left: 1.5rem;
+}
+
+.description-preview .ql-editor ol {
+    margin: 0 0 1rem;
+    padding-left: 1.5rem;
+}
+
+.description-preview .ql-editor li {
+    margin-bottom: 0.5rem;
+    padding-left: 0.25rem;
+
+    color: #4b5563;
+    font-size: 1rem;
+    line-height: 1.75;
+
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+.description-preview .ql-editor li:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =========================================================
+   BOLD / ITALIC / UNDERLINE
+========================================================= */
+
+.description-preview .ql-editor strong {
+    color: #1f2937;
+    font-weight: 700;
+}
+
+.description-preview .ql-editor em {
+    font-style: italic;
+}
+
+.description-preview .ql-editor u {
+    text-underline-offset: 2px;
+}
+
+
+/* =========================================================
+   LINKS
+========================================================= */
+
+.description-preview .ql-editor a {
+    color: #498520;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    transition: color 0.2s ease;
+}
+
+.description-preview .ql-editor a:hover {
+    color: #3d701b;
+}
+
+
+/* =========================================================
+   IMAGES
+========================================================= */
+
+.description-preview .ql-editor img {
+    display: block;
+    width: auto;
+    max-width: 100% !important;
+    height: auto !important;
+
+    margin: 1.25rem 0;
+
+    border-radius: 0.75rem;
+
+    object-fit: contain;
+}
+
+
+/* =========================================================
+   VIDEO / IFRAME
+========================================================= */
+
+.description-preview .ql-editor iframe,
+.description-preview .ql-editor video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+
+    margin: 1.25rem 0;
+
+    border: none;
+    border-radius: 0.75rem;
+}
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.description-preview .ql-editor table {
+    width: 100%;
+    max-width: 100%;
+
+    margin: 1.25rem 0;
+
+    border-collapse: collapse;
+    border-spacing: 0;
+
+    overflow: hidden;
+
+    font-size: 0.95rem;
+}
+
+.description-preview .ql-editor th,
+.description-preview .ql-editor td {
+    padding: 0.75rem 1rem;
+
+    border: 1px solid #e5e7eb;
+
+    text-align: left;
+    vertical-align: top;
+
+    color: #4b5563;
+
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+.description-preview .ql-editor th {
+    background: #f9fafb;
+    color: #111827;
+    font-weight: 600;
+}
+
+.description-preview .ql-editor tr:nth-child(even) {
+    background: #fcfcfc;
+}
+
+
+/* =========================================================
+   BLOCKQUOTE
+========================================================= */
+
+.description-preview .ql-editor blockquote {
+    margin: 1.25rem 0;
+
+    padding: 1rem 1.25rem;
+
+    border-left: 4px solid #498520;
+    border-radius: 0 0.5rem 0.5rem 0;
+
+    background: #f7faf5;
+
+    color: #4b5563;
+
+    font-size: 1rem;
+    line-height: 1.75;
+}
+
+
+/* =========================================================
+   CODE
+========================================================= */
+
+.description-preview .ql-editor pre {
+    max-width: 100%;
+
+    margin: 1rem 0;
+    padding: 1rem;
+
+    overflow-x: auto;
+
+    border-radius: 0.75rem;
+
+    background: #111827;
+    color: #f9fafb;
+
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   QUILL ALIGNMENT
+========================================================= */
+
+.description-preview .ql-editor .ql-align-center {
+    text-align: center;
+}
+
+.description-preview .ql-editor .ql-align-right {
+    text-align: right;
+}
+
+.description-preview .ql-editor .ql-align-justify {
+    text-align: justify;
+}
+
+
+/* =========================================================
+   QUILL INDENT
+========================================================= */
+
+.description-preview .ql-editor .ql-indent-1 {
+    padding-left: 3rem;
+}
+
+.description-preview .ql-editor .ql-indent-2 {
+    padding-left: 6rem;
+}
+
+.description-preview .ql-editor .ql-indent-3 {
+    padding-left: 9rem;
+}
+
+.description-preview .ql-editor .ql-indent-4 {
+    padding-left: 12rem;
+}
+
+
+/* =========================================================
+   HORIZONTAL RULE / DIVIDER
+========================================================= */
+
+.description-preview .ql-editor hr {
+    margin: 1.5rem 0;
+    border: 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+
+/* =========================================================
+   MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .description-preview .ql-editor {
+        font-size: 0.95rem;
+        line-height: 1.75;
+    }
+
+    .description-preview .ql-editor p {
+        font-size: 0.95rem;
+        line-height: 1.75;
+    }
+
+    .description-preview .ql-editor h1 {
+        font-size: 1.5rem;
+        line-height: 1.35;
+    }
+
+    .description-preview .ql-editor h2 {
+        font-size: 1.3rem;
+        line-height: 1.4;
+    }
+
+    .description-preview .ql-editor h3 {
+        font-size: 1.15rem;
+        line-height: 1.45;
+    }
+
+    .description-preview .ql-editor li {
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+
+    .description-preview .ql-editor img {
+        margin: 1rem 0;
+        border-radius: 0.625rem;
+    }
+
+    .description-preview .ql-editor blockquote {
+        padding: 0.875rem 1rem;
+    }
+
+    /* Table becomes horizontally scrollable */
+    .description-preview .ql-editor table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .description-preview .ql-editor {
+        font-size: 0.9rem;
+        line-height: 1.7;
+    }
+
+    .description-preview .ql-editor p {
+        font-size: 0.9rem;
+        line-height: 1.7;
+    }
+
+    .description-preview .ql-editor h1 {
+        font-size: 1.35rem;
+    }
+
+    .description-preview .ql-editor h2 {
+        font-size: 1.2rem;
+    }
+
+    .description-preview .ql-editor h3 {
+        font-size: 1.05rem;
+    }
+
+    .description-preview .ql-editor ul,
+    .description-preview .ql-editor ol {
+        padding-left: 1.25rem;
+    }
+
+    .description-preview .ql-editor th,
+    .description-preview .ql-editor td {
+        padding: 0.6rem 0.75rem;
+    }
+}
+
+
+/* =========================================================
+   ACCESSIBILITY / SELECTION
+========================================================= */
+
+.description-preview .ql-editor ::selection {
+    background: rgba(73, 133, 32, 0.18);
+}
+
+
+/* =========================================================
+   IMPORTANT OVERFLOW PROTECTION
+========================================================= */
+
+.description-preview,
+.description-preview .ql-container,
+.description-preview .ql-editor {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.description-preview .ql-editor * {
+    max-width: 100%;
+}
+
+
+/* Prevent long URLs / unusual strings from breaking layout */
+.description-preview .ql-editor a,
+.description-preview .ql-editor span,
+.description-preview .ql-editor div {
+    overflow-wrap: break-word;
+}

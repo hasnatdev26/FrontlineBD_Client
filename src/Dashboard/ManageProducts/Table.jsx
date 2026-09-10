@@ -14,6 +14,10 @@ import {
 import axios from "axios";
 import Swal from "sweetalert2";
 
+import DescriptionEditor, {
+    getCleanDescription,
+} from "../Add Product/DescriptionEditor";
+
 const Table = ({ products, onRefresh }) => {
     // =====================================================
     // EDIT PRODUCT
@@ -37,6 +41,12 @@ const Table = ({ products, onRefresh }) => {
         price: "",
         discount: "",
     });
+
+    const [hasSizes, setHasSizes] = useState(false);
+    const [sizes, setSizes] = useState([""]);
+
+    const [hasColors, setHasColors] = useState(false);
+    const [colors, setColors] = useState([""]);
 
     // =====================================================
     // KEY FEATURES
@@ -588,6 +598,26 @@ const handleStockToggle = async (product) => {
                     : "",
         });
 
+        const productSizes = Array.isArray(product.sizes)
+            ? product.sizes
+            : [];
+        const productColors = Array.isArray(product.colors)
+            ? product.colors
+            : [];
+
+        const sizeEnabled =
+            product.hasSizes === true || productSizes.length > 0;
+        const colorEnabled =
+            product.hasColors === true || productColors.length > 0;
+
+        setHasSizes(sizeEnabled);
+        setSizes(sizeEnabled ? (productSizes.length ? productSizes : [""]) : [""]);
+
+        setHasColors(colorEnabled);
+        setColors(
+            colorEnabled ? (productColors.length ? productColors : [""]) : [""]
+        );
+
         // =================================================
         // RESET IMAGE CHANGES
         // =================================================
@@ -625,6 +655,11 @@ const handleStockToggle = async (product) => {
             discount: "",
         });
 
+        setHasSizes(false);
+        setSizes([""]);
+        setHasColors(false);
+        setColors([""]);
+
         setKeyFeatures([
             "",
             "",
@@ -661,6 +696,26 @@ const handleStockToggle = async (product) => {
 
             [name]: value,
         }));
+    };
+
+    const addListItem = (setter) => {
+        setter((prev) => [...prev, ""]);
+    };
+
+    const handleListItemChange = (index, value, setter) => {
+        setter((prev) => {
+            const updated = [...prev];
+            updated[index] = value;
+            return updated;
+        });
+    };
+
+    const removeListItem = (index, list, setter) => {
+        if (list.length === 1) {
+            return;
+        }
+
+        setter((prev) => prev.filter((_, i) => i !== index));
     };
 
     // =====================================================
@@ -1034,6 +1089,36 @@ const handleStockToggle = async (product) => {
             return;
         }
 
+        const filteredSizes = sizes
+            .map((size) => size.trim())
+            .filter(Boolean);
+
+        const filteredColors = colors
+            .map((color) => color.trim())
+            .filter(Boolean);
+
+        if (hasSizes && filteredSizes.length === 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Size Required",
+                text: "This product has sizes. Please type at least one size.",
+                confirmButtonColor: "#498520",
+            });
+
+            return;
+        }
+
+        if (hasColors && filteredColors.length === 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Color Required",
+                text: "This product has colors. Please type at least one color.",
+                confirmButtonColor: "#498520",
+            });
+
+            return;
+        }
+
         // =================================================
         // CONFIRMATION
         // =================================================
@@ -1091,7 +1176,7 @@ const handleStockToggle = async (product) => {
 
             data.append(
                 "description",
-                formData.description.trim()
+                getCleanDescription(formData.description)
             );
 
             data.append(
@@ -1116,6 +1201,26 @@ const handleStockToggle = async (product) => {
             data.append(
                 "discount",
                 discountValue
+            );
+
+            data.append(
+                "hasSizes",
+                hasSizes ? "true" : "false"
+            );
+
+            data.append(
+                "sizes",
+                JSON.stringify(hasSizes ? filteredSizes : [])
+            );
+
+            data.append(
+                "hasColors",
+                hasColors ? "true" : "false"
+            );
+
+            data.append(
+                "colors",
+                JSON.stringify(hasColors ? filteredColors : [])
             );
 
             data.append(
@@ -1266,6 +1371,11 @@ const handleStockToggle = async (product) => {
                     price: "",
                     discount: "",
                 });
+
+                setHasSizes(false);
+                setSizes([""]);
+                setHasColors(false);
+                setColors([""]);
 
                 await Swal.fire({
                     icon: "success",
@@ -1525,6 +1635,30 @@ const handleStockToggle = async (product) => {
                                 <p className="text-xs text-gray-400">
                                     {product.productId}
                                 </p>
+                                {(product.hasSizes ||
+                                    product.sizes?.length > 0 ||
+                                    product.hasColors ||
+                                    product.colors?.length > 0) && (
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        {product.hasSizes ||
+                                        product.sizes?.length > 0
+                                            ? `Size: ${
+                                                  product.sizes?.length
+                                                      ? product.sizes.join(", ")
+                                                      : "Yes"
+                                              }`
+                                            : "No size"}
+                                        {" · "}
+                                        {product.hasColors ||
+                                        product.colors?.length > 0
+                                            ? `Color: ${
+                                                  product.colors?.length
+                                                      ? product.colors.join(", ")
+                                                      : "Yes"
+                                              }`
+                                            : "No color"}
+                                    </p>
+                                )}
                             </div>
                         </div>
                     </td>
@@ -1907,17 +2041,17 @@ const handleStockToggle = async (product) => {
                                     Description
                                 </label>
 
-                                <textarea
-                                    name="description"
-                                    rows="4"
+                                <DescriptionEditor
                                     value={
                                         formData.description
                                     }
-                                    onChange={
-                                        handleChange
+                                    onChange={(html) =>
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            description: html,
+                                        }))
                                     }
                                     placeholder="Enter product description"
-                                    className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none resize-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
                                 />
 
                             </div>
@@ -1967,6 +2101,192 @@ const handleStockToggle = async (product) => {
                                     )}
 
                                 </select>
+
+                            </div>
+
+                            <div className="mb-6 p-4 rounded-xl border border-gray-200 bg-gray-50">
+
+                                <label className="flex items-start gap-3 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={hasSizes}
+                                        onChange={(e) => {
+                                            setHasSizes(e.target.checked);
+                                            setSizes([""]);
+                                        }}
+                                        className="mt-1 w-4 h-4 accent-[#498520]"
+                                    />
+                                    <div>
+                                        <p className="text-sm font-semibold text-gray-700">
+                                            This product has sizes
+                                        </p>
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            Turn this on only if the product needs size. Then type each size like key features.
+                                        </p>
+                                    </div>
+                                </label>
+
+                                {hasSizes && (
+                                    <div className="mt-4">
+                                        <div className="flex items-center justify-between mb-3">
+                                            <label className="block text-sm font-semibold text-gray-700">
+                                                Sizes
+                                            </label>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    addListItem(setSizes)
+                                                }
+                                                disabled={saving}
+                                                className="px-4 py-2 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50 flex items-center gap-2"
+                                            >
+                                                <FiPlus />
+                                                Add Size
+                                            </button>
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            {sizes.map((size, index) => (
+                                                <div
+                                                    key={index}
+                                                    className="flex items-center gap-3"
+                                                >
+                                                    <div className="w-10 h-10 shrink-0 rounded-lg bg-[#498520] text-white flex items-center justify-center font-semibold">
+                                                        {index + 1}
+                                                    </div>
+                                                    <input
+                                                        type="text"
+                                                        value={size}
+                                                        onChange={(e) =>
+                                                            handleListItemChange(
+                                                                index,
+                                                                e.target.value,
+                                                                setSizes
+                                                            )
+                                                        }
+                                                        placeholder={`Enter size ${index + 1}`}
+                                                        className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            removeListItem(
+                                                                index,
+                                                                sizes,
+                                                                setSizes
+                                                            )
+                                                        }
+                                                        disabled={
+                                                            sizes.length ===
+                                                                1 || saving
+                                                        }
+                                                        className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
+                                                            sizes.length === 1
+                                                                ? "bg-gray-300 cursor-not-allowed"
+                                                                : "bg-red-600 hover:bg-red-700"
+                                                        }`}
+                                                        title="Remove size"
+                                                    >
+                                                        ×
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                            </div>
+
+                            <div className="mb-6 p-4 rounded-xl border border-gray-200 bg-gray-50">
+
+                                <label className="flex items-start gap-3 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={hasColors}
+                                        onChange={(e) => {
+                                            setHasColors(e.target.checked);
+                                            setColors([""]);
+                                        }}
+                                        className="mt-1 w-4 h-4 accent-[#498520]"
+                                    />
+                                    <div>
+                                        <p className="text-sm font-semibold text-gray-700">
+                                            This product has colors
+                                        </p>
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            Turn this on only if the product needs color. Then type each color like key features.
+                                        </p>
+                                    </div>
+                                </label>
+
+                                {hasColors && (
+                                    <div className="mt-4">
+                                        <div className="flex items-center justify-between mb-3">
+                                            <label className="block text-sm font-semibold text-gray-700">
+                                                Colors
+                                            </label>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    addListItem(setColors)
+                                                }
+                                                disabled={saving}
+                                                className="px-4 py-2 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50 flex items-center gap-2"
+                                            >
+                                                <FiPlus />
+                                                Add Color
+                                            </button>
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            {colors.map((color, index) => (
+                                                <div
+                                                    key={index}
+                                                    className="flex items-center gap-3"
+                                                >
+                                                    <div className="w-10 h-10 shrink-0 rounded-lg bg-[#498520] text-white flex items-center justify-center font-semibold">
+                                                        {index + 1}
+                                                    </div>
+                                                    <input
+                                                        type="text"
+                                                        value={color}
+                                                        onChange={(e) =>
+                                                            handleListItemChange(
+                                                                index,
+                                                                e.target.value,
+                                                                setColors
+                                                            )
+                                                        }
+                                                        placeholder={`Enter color ${index + 1}`}
+                                                        className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            removeListItem(
+                                                                index,
+                                                                colors,
+                                                                setColors
+                                                            )
+                                                        }
+                                                        disabled={
+                                                            colors.length ===
+                                                                1 || saving
+                                                        }
+                                                        className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
+                                                            colors.length === 1
+                                                                ? "bg-gray-300 cursor-not-allowed"
+                                                                : "bg-red-600 hover:bg-red-700"
+                                                        }`}
+                                                        title="Remove color"
+                                                    >
+                                                        ×
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
 
                             </div>
 

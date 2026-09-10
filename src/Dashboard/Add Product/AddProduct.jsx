@@ -17,6 +17,9 @@ import clothes from "../../assets/Category Images/clothes.png";
 import cosmetic from "../../assets/Category Images/cosmetic.png";
 
 import ManageProducts from "../ManageProducts/ManageProducts";
+import DescriptionEditor, {
+    getCleanDescription,
+} from "./DescriptionEditor";
 
 const AddProduct = () => {
     // =====================================================
@@ -79,6 +82,12 @@ const AddProduct = () => {
     const [quantity, setQuantity] = useState("");
     const [price, setPrice] = useState("");
     const [discount, setDiscount] = useState("");
+
+    const [hasSizes, setHasSizes] = useState(false);
+    const [sizes, setSizes] = useState([""]);
+
+    const [hasColors, setHasColors] = useState(false);
+    const [colors, setColors] = useState([""]);
 
     // =====================================================
     // ALL PRODUCTS
@@ -335,6 +344,26 @@ const AddProduct = () => {
         );
     };
 
+    const addListItem = (setter) => {
+        setter((prev) => [...prev, ""]);
+    };
+
+    const handleListItemChange = (index, value, setter) => {
+        setter((prev) => {
+            const updated = [...prev];
+            updated[index] = value;
+            return updated;
+        });
+    };
+
+    const removeListItem = (index, list, setter) => {
+        if (list.length === 1) {
+            return;
+        }
+
+        setter((prev) => prev.filter((_, i) => i !== index));
+    };
+
     // =====================================================
     // RESET FORM
     // =====================================================
@@ -361,6 +390,12 @@ const AddProduct = () => {
         setQuantity("");
         setPrice("");
         setDiscount("");
+
+        setHasSizes(false);
+        setSizes([""]);
+
+        setHasColors(false);
+        setColors([""]);
 
         setImages([
             null,
@@ -497,6 +532,36 @@ const AddProduct = () => {
             return;
         }
 
+        const filteredSizes = sizes
+            .map((size) => size.trim())
+            .filter(Boolean);
+
+        const filteredColors = colors
+            .map((color) => color.trim())
+            .filter(Boolean);
+
+        if (hasSizes && filteredSizes.length === 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Size Required",
+                text: "This product has sizes. Please type at least one size.",
+                confirmButtonColor: "#498520",
+            });
+
+            return;
+        }
+
+        if (hasColors && filteredColors.length === 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Color Required",
+                text: "This product has colors. Please type at least one color.",
+                confirmButtonColor: "#498520",
+            });
+
+            return;
+        }
+
         // =================================================
         // CONFIRMATION
         // =================================================
@@ -549,7 +614,7 @@ const AddProduct = () => {
 
             formData.append(
                 "description",
-                description.trim()
+                getCleanDescription(description)
             );
 
             formData.append(
@@ -570,6 +635,26 @@ const AddProduct = () => {
             formData.append(
                 "discount",
                 productDiscount
+            );
+
+            formData.append(
+                "hasSizes",
+                hasSizes ? "true" : "false"
+            );
+
+            formData.append(
+                "sizes",
+                JSON.stringify(hasSizes ? filteredSizes : [])
+            );
+
+            formData.append(
+                "hasColors",
+                hasColors ? "true" : "false"
+            );
+
+            formData.append(
+                "colors",
+                JSON.stringify(hasColors ? filteredColors : [])
             );
 
             // =================================================
@@ -1192,18 +1277,10 @@ const AddProduct = () => {
                         Description
                     </label>
 
-                    <textarea
-                        rows="4"
-                        value={
-                            description
-                        }
-                        onChange={(e) =>
-                            setDescription(
-                                e.target.value
-                            )
-                        }
+                    <DescriptionEditor
+                        value={description}
+                        onChange={setDescription}
                         placeholder="Enter product description"
-                        className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none resize-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
                     />
 
                 </div>
@@ -1252,6 +1329,200 @@ const AddProduct = () => {
                         )}
 
                     </select>
+
+                </div>
+
+                {/* =================================================
+                    OPTIONAL SIZE
+                ================================================= */}
+
+                <div className="mb-6 p-4 rounded-xl border border-gray-200 bg-gray-50">
+
+                    <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={hasSizes}
+                            onChange={(e) => {
+                                setHasSizes(e.target.checked);
+                                setSizes([""]);
+                            }}
+                            className="mt-1 w-4 h-4 accent-[#498520]"
+                        />
+
+                        <div>
+                            <p className="text-sm font-semibold text-gray-700">
+                                This product has sizes
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                                Turn this on only if the product needs size. Then type each size like key features.
+                            </p>
+                        </div>
+                    </label>
+
+                    {hasSizes && (
+                        <div className="mt-4">
+                            <div className="flex items-center justify-between mb-3">
+                                <label className="block text-sm font-semibold text-gray-700">
+                                    Sizes
+                                </label>
+
+                                <button
+                                    type="button"
+                                    onClick={() => addListItem(setSizes)}
+                                    disabled={loading}
+                                    className="px-4 py-2 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50"
+                                >
+                                    + Add Size
+                                </button>
+                            </div>
+
+                            <div className="space-y-3">
+                                {sizes.map((size, index) => (
+                                    <div
+                                        key={index}
+                                        className="flex items-center gap-3"
+                                    >
+                                        <div className="w-10 h-10 shrink-0 rounded-lg bg-[#498520] text-white flex items-center justify-center font-semibold">
+                                            {index + 1}
+                                        </div>
+
+                                        <input
+                                            type="text"
+                                            value={size}
+                                            onChange={(event) =>
+                                                handleListItemChange(
+                                                    index,
+                                                    event.target.value,
+                                                    setSizes
+                                                )
+                                            }
+                                            placeholder={`Enter size ${index + 1}`}
+                                            className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                        />
+
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                removeListItem(
+                                                    index,
+                                                    sizes,
+                                                    setSizes
+                                                )
+                                            }
+                                            disabled={
+                                                sizes.length === 1 || loading
+                                            }
+                                            className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
+                                                sizes.length === 1
+                                                    ? "bg-gray-300 cursor-not-allowed"
+                                                    : "bg-red-600 hover:bg-red-700"
+                                            }`}
+                                            title="Remove size"
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                </div>
+
+                {/* =================================================
+                    OPTIONAL COLOR
+                ================================================= */}
+
+                <div className="mb-6 p-4 rounded-xl border border-gray-200 bg-gray-50">
+
+                    <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={hasColors}
+                            onChange={(e) => {
+                                setHasColors(e.target.checked);
+                                setColors([""]);
+                            }}
+                            className="mt-1 w-4 h-4 accent-[#498520]"
+                        />
+
+                        <div>
+                            <p className="text-sm font-semibold text-gray-700">
+                                This product has colors
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                                Turn this on only if the product needs color. Then type each color like key features.
+                            </p>
+                        </div>
+                    </label>
+
+                    {hasColors && (
+                        <div className="mt-4">
+                            <div className="flex items-center justify-between mb-3">
+                                <label className="block text-sm font-semibold text-gray-700">
+                                    Colors
+                                </label>
+
+                                <button
+                                    type="button"
+                                    onClick={() => addListItem(setColors)}
+                                    disabled={loading}
+                                    className="px-4 py-2 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50"
+                                >
+                                    + Add Color
+                                </button>
+                            </div>
+
+                            <div className="space-y-3">
+                                {colors.map((color, index) => (
+                                    <div
+                                        key={index}
+                                        className="flex items-center gap-3"
+                                    >
+                                        <div className="w-10 h-10 shrink-0 rounded-lg bg-[#498520] text-white flex items-center justify-center font-semibold">
+                                            {index + 1}
+                                        </div>
+
+                                        <input
+                                            type="text"
+                                            value={color}
+                                            onChange={(event) =>
+                                                handleListItemChange(
+                                                    index,
+                                                    event.target.value,
+                                                    setColors
+                                                )
+                                            }
+                                            placeholder={`Enter color ${index + 1}`}
+                                            className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                        />
+
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                removeListItem(
+                                                    index,
+                                                    colors,
+                                                    setColors
+                                                )
+                                            }
+                                            disabled={
+                                                colors.length === 1 || loading
+                                            }
+                                            className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
+                                                colors.length === 1
+                                                    ? "bg-gray-300 cursor-not-allowed"
+                                                    : "bg-red-600 hover:bg-red-700"
+                                            }`}
+                                            title="Remove color"
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
                 </div>
 
