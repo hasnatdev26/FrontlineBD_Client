@@ -10,7 +10,10 @@ import Signup from "../Auth/signup";
 
 import Dashboard from "../Dashboard/Dashboard_page/Dashboard";
 import AddProduct from "../Dashboard/Add Product/AddProduct";
+import MangeUsers from "../Dashboard/MangeUsers/MangeUsers";
+
 import AdminRoute from "./AdminRoute";
+
 import ProductDetails from "../Components/ProductDetails";
 import WishList from "../Pages/HomePage/WishList/WishList";
 import Cart from "../Pages/HomePage/Cart/Cart";
@@ -18,6 +21,8 @@ import Checkout from "../Components/Checkout";
 import CategoriesProducts from "../Components/CategoriesProducts";
 import AllProducts from "../Pages/AllProducts/AllProducts";
 import SearchResults from "../Pages/SearchResults/SearchResults";
+import ManageOrder from "../Dashboard/ManageOrder/ManageOrder";
+import Profile from "../Pages/Profile/Profile";
 
 export const router = createBrowserRouter([
     {
@@ -37,7 +42,7 @@ export const router = createBrowserRouter([
                 element: <Login />,
             },
             {
-                path: "/product/:id",
+                path: "product/:id",
                 element: <ProductDetails />,
             },
             {
@@ -53,16 +58,20 @@ export const router = createBrowserRouter([
                 element: <WishList />,
             },
             {
-                path:'/cart',
-                element:<Cart></Cart>
+                path: "cart",
+                element: <Cart />,
             },
             {
                 path: "checkout",
                 element: <Checkout />,
             },
             {
-                path:'/all-products',
-                element:<AllProducts></AllProducts>
+                path: "all-products",
+                element: <AllProducts />,
+            },
+            {
+                path:"/profile",
+                element:<Profile></Profile>
             }
         ],
     },
@@ -79,6 +88,14 @@ export const router = createBrowserRouter([
                 path: "add-product",
                 element: <AddProduct />,
             },
+            {
+                path: "manage-users",
+                element: <MangeUsers />,
+            },
+            {
+                path:"manage-order",
+                element:<ManageOrder></ManageOrder>
+            }
         ],
     },
 ]);

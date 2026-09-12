@@ -13,9 +13,11 @@ const PRIMARY = "#498520";
 
 const BottomNav = () => {
     const navigate = useNavigate();
+
     const [searchTerm, setSearchTerm] = useState("");
     const [searchProducts, setSearchProducts] = useState([]);
     const [searchFocused, setSearchFocused] = useState(false);
+
     const { user, loading, logout } = useUser();
     const { wishlistCount } = useWishlist();
     const { cartCount } = useCart();
@@ -34,10 +36,38 @@ const BottomNav = () => {
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [sidebarTab, setSidebarTab] = useState("profile");
+
     const [mobileCategoriesOpen, setMobileCategoriesOpen] =
         useState(false);
+
     const [mobilePagesOpen, setMobilePagesOpen] =
         useState(false);
+
+    /* =========================================================
+       LANGUAGE
+    ========================================================= */
+
+    // English is the default language.
+    const [language, setLanguage] = useState("English");
+    const [languageOpen, setLanguageOpen] = useState(false);
+
+    /* =========================================================
+       PROFILE PHOTO
+    ========================================================= */
+
+    const [profilePreview, setProfilePreview] = useState("");
+    const [profileUploading, setProfileUploading] = useState(false);
+
+    /* =========================================================
+       USER PHONE
+    ========================================================= */
+
+    const userPhone =
+        user?.phone ||
+        user?.phoneNumber ||
+        user?.mobile ||
+        user?.mobileNumber ||
+        "";
 
     /* =========================================================
        GET CATEGORIES
@@ -66,18 +96,67 @@ const BottomNav = () => {
         getCategories();
     }, []);
 
+    /* =========================================================
+       GET PRODUCTS FOR SEARCH
+    ========================================================= */
+
     useEffect(() => {
-        axios.get("http://localhost:5000/products")
-            .then((response) => setSearchProducts(response.data?.products || []))
-            .catch((error) => console.error("Search suggestions error:", error));
+        axios
+            .get("http://localhost:5000/products")
+            .then((response) =>
+                setSearchProducts(
+                    response.data?.products || []
+                )
+            )
+            .catch((error) =>
+                console.error(
+                    "Search suggestions error:",
+                    error
+                )
+            );
     }, []);
+
+    /* =========================================================
+       PROFILE IMAGE INITIAL VALUE
+    ========================================================= */
+
+    useEffect(() => {
+        if (!user) {
+            setProfilePreview("");
+            return;
+        }
+
+        setProfilePreview(
+            user.photoURL ||
+                user.photo ||
+                user.image ||
+                logo
+        );
+    }, [user]);
+
+    /* =========================================================
+       SEARCH SUGGESTIONS
+    ========================================================= */
 
     const suggestions = useMemo(() => {
         const keyword = searchTerm.trim().toLowerCase();
+
         if (keyword.length < 2) return [];
 
         return searchProducts
-            .filter((product) => [product.productName, product.category, product.description, product.productId, product.sku].some((value) => String(value || "").toLowerCase().includes(keyword)))
+            .filter((product) =>
+                [
+                    product.productName,
+                    product.category,
+                    product.description,
+                    product.productId,
+                    product.sku,
+                ].some((value) =>
+                    String(value || "")
+                        .toLowerCase()
+                        .includes(keyword)
+                )
+            )
             .slice(0, 5);
     }, [searchProducts, searchTerm]);
 
@@ -100,18 +179,26 @@ const BottomNav = () => {
         return `/category/${slug}`;
     };
 
+    /* =========================================================
+       SEARCH
+    ========================================================= */
+
     const handleSearch = (event) => {
         event.preventDefault();
+
         const query = searchTerm.trim();
 
         if (query) {
-            navigate(`/search?q=${encodeURIComponent(query)}`);
+            navigate(
+                `/search?q=${encodeURIComponent(query)}`
+            );
         }
     };
 
     const openProductFromSuggestion = (product) => {
         setSearchTerm("");
         setSearchFocused(false);
+
         navigate(`/product/${product._id}`);
     };
 
@@ -194,6 +281,7 @@ const BottomNav = () => {
         setSidebarTab("profile");
         setMobileCategoriesOpen(false);
         setMobilePagesOpen(false);
+        setLanguageOpen(false);
     };
 
     /* =========================================================
@@ -209,11 +297,82 @@ const BottomNav = () => {
         }
     };
 
+    /* =========================================================
+       PROFILE PHOTO UPLOAD
+       Instant preview is supported here.
+    ========================================================= */
+
+    const handleProfilePhotoChange = (event) => {
+        const file = event.target.files?.[0];
+
+        if (!file) return;
+
+        /* File validation */
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image file.");
+            event.target.value = "";
+            return;
+        }
+
+        /* 5 MB limit */
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Image size must be less than 5 MB.");
+            event.target.value = "";
+            return;
+        }
+
+        setProfileUploading(true);
+
+        const reader = new FileReader();
+
+        reader.onloadend = () => {
+            setProfilePreview(reader.result);
+            setProfileUploading(false);
+        };
+
+        reader.onerror = () => {
+            console.error(
+                "Profile image preview error"
+            );
+
+            setProfileUploading(false);
+        };
+
+        reader.readAsDataURL(file);
+
+        /*
+         * =====================================================
+         * IMPORTANT
+         * =====================================================
+         *
+         * If you have a backend upload endpoint, call it here.
+         *
+         * Example:
+         *
+         * const formData = new FormData();
+         * formData.append("photo", file);
+         *
+         * await axios.post(
+         *     "http://localhost:5000/users/profile-photo",
+         *     formData,
+         *     {
+         *         headers: {
+         *             "Content-Type":
+         *                 "multipart/form-data",
+         *         },
+         *     }
+         * );
+         *
+         * =====================================================
+         */
+    };
+
     return (
         <>
             {/* =====================================================
                 DESKTOP NAVIGATION
-                lg and above
             ===================================================== */}
 
             <nav className="hidden w-full bg-white lg:block">
@@ -228,24 +387,19 @@ const BottomNav = () => {
                         justify-between
                         gap-4
                         px-4
+                        py-2
                         sm:px-5
                         md:px-6
                         lg:px-8
                         xl:px-10
                         2xl:px-0
-                        py-2
                     "
                 >
-                    {/* =================================================
-                        ALL CATEGORIES
-                    ================================================== */}
+                    {/* ALL CATEGORIES */}
 
                     <div
                         id="desktop-category-dropdown"
-                        className="
-                            relative
-                            shrink-0
-                        "
+                        className="relative shrink-0"
                         onMouseEnter={() =>
                             setCategoryOpen(true)
                         }
@@ -277,8 +431,6 @@ const BottomNav = () => {
                                 color: PRIMARY,
                             }}
                         >
-                            {/* CATEGORY ICON */}
-
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="currentColor"
@@ -325,8 +477,6 @@ const BottomNav = () => {
 
                             <span>All Categories</span>
 
-                            {/* ARROW */}
-
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
@@ -372,7 +522,6 @@ const BottomNav = () => {
                                     className="
                                         w-full
                                         overflow-hidden
-                                        rounded-md
                                         border
                                         border-gray-100
                                         bg-white
@@ -380,14 +529,7 @@ const BottomNav = () => {
                                     "
                                 >
                                     {categoryLoading ? (
-                                        <div
-                                            className="
-                                                px-5
-                                                py-4
-                                                text-sm
-                                                text-gray-500
-                                            "
-                                        >
+                                        <div className="px-5 py-4 text-sm text-gray-500">
                                             Loading categories...
                                         </div>
                                     ) : categories.length > 0 ? (
@@ -445,14 +587,7 @@ const BottomNav = () => {
                                             }
                                         )
                                     ) : (
-                                        <div
-                                            className="
-                                                px-5
-                                                py-4
-                                                text-sm
-                                                text-gray-500
-                                            "
-                                        >
+                                        <div className="px-5 py-4 text-sm text-gray-500">
                                             No categories found
                                         </div>
                                     )}
@@ -461,9 +596,7 @@ const BottomNav = () => {
                         )}
                     </div>
 
-                    {/* =================================================
-                        CENTER LINKS
-                    ================================================== */}
+                    {/* CENTER LINKS */}
 
                     <div
                         className="
@@ -504,9 +637,7 @@ const BottomNav = () => {
                         ))}
                     </div>
 
-                    {/* =================================================
-                        RIGHT SIDE
-                    ================================================== */}
+                    {/* RIGHT SIDE */}
 
                     <div
                         className="
@@ -566,7 +697,6 @@ const BottomNav = () => {
                                             min-w-[16px]
                                             items-center
                                             justify-center
-                                            rounded-full
                                             px-1
                                             text-[9px]
                                             font-semibold
@@ -652,7 +782,6 @@ const BottomNav = () => {
                                             min-w-[16px]
                                             items-center
                                             justify-center
-                                            rounded-full
                                             px-1
                                             text-[9px]
                                             font-semibold
@@ -678,13 +807,157 @@ const BottomNav = () => {
 
                             <span>Cart</span>
                         </NavLink>
+
+                        {/* LANGUAGE */}
+                        <div className="relative">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setLanguageOpen(
+                                        (previous) => !previous
+                                    )
+                                }
+                                className="
+                                    flex
+                                    items-center
+                                    gap-1.5
+                                    whitespace-nowrap
+                                    text-sm
+                                    font-medium
+                                    transition
+                                    xl:gap-2
+                                    xl:text-base
+                                    2xl:text-lg
+                                "
+                                style={{ color: PRIMARY }}
+                                aria-label="Select language"
+                                aria-expanded={languageOpen}
+                            >
+                                {/* Globe Icon */}
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    className="
+                                        h-5
+                                        w-5
+                                        shrink-0
+                                        xl:h-6
+                                        xl:w-6
+                                    "
+                                >
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M3 12h18" />
+                                    <path d="M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9" />
+                                    <path d="M12 3c-2.5 2.7-3.5 5.7-3.5 9s1 6.3 3.5 9" />
+                                </svg>
+
+                                <span>{language}</span>
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    className={`
+                                        h-3.5
+                                        w-3.5
+                                        transition-transform
+                                        xl:h-4
+                                        xl:w-4
+                                        ${
+                                            languageOpen
+                                                ? "rotate-180"
+                                                : ""
+                                        }
+                                    `}
+                                >
+                                    <path
+                                        d="m7 10 5 5 5-5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    />
+                                </svg>
+                            </button>
+
+                            {/* DESKTOP LANGUAGE DROPDOWN */}
+                            {languageOpen && (
+                                <div
+                                    className="
+                                        absolute
+                                        right-0
+                                        top-[calc(100%+10px)]
+                                        z-[200]
+                                        w-[170px]
+                                        overflow-hidden
+                                        border
+                                        border-gray-100
+                                        bg-white
+                                        shadow-xl
+                                    "
+                                >
+                                    {["English", "German"].map(
+                                        (item) => (
+                                            <button
+                                                key={item}
+                                                type="button"
+                                                onClick={() => {
+                                                    setLanguage(item);
+                                                    setLanguageOpen(false);
+                                                }}
+                                                className="
+                                                    flex
+                                                    min-h-[44px]
+                                                    w-full
+                                                    items-center
+                                                    justify-between
+                                                    px-4
+                                                    text-left
+                                                    text-sm
+                                                    transition
+                                                    hover:bg-gray-50
+                                                "
+                                                style={
+                                                    language === item
+                                                        ? {
+                                                              color: PRIMARY,
+                                                              fontWeight: 600,
+                                                          }
+                                                        : {
+                                                              color: "#4b5563",
+                                                          }
+                                                }
+                                            >
+                                                <span>{item}</span>
+
+                                                {language === item && (
+                                                    <svg
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2.5"
+                                                        className="h-4 w-4"
+                                                    >
+                                                        <path
+                                                            d="m5 12 4 4L19 6"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        />
+                                                    </svg>
+                                                )}
+                                            </button>
+                                        )
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
             </nav>
 
             {/* =====================================================
                 MOBILE / TABLET NAVIGATION
-                below lg
             ===================================================== */}
 
             <div className="block w-full border-t border-gray-100 bg-white lg:hidden">
@@ -757,12 +1030,19 @@ const BottomNav = () => {
                             type="text"
                             value={searchTerm}
                             onChange={(event) =>
-                                setSearchTerm(event.target.value)
+                                setSearchTerm(
+                                    event.target.value
+                                )
                             }
-                            onFocus={() => setSearchFocused(true)}
+                            onFocus={() =>
+                                setSearchFocused(true)
+                            }
                             onBlur={() =>
                                 window.setTimeout(
-                                    () => setSearchFocused(false),
+                                    () =>
+                                        setSearchFocused(
+                                            false
+                                        ),
                                     150
                                 )
                             }
@@ -832,16 +1112,68 @@ const BottomNav = () => {
                             </svg>
                         </button>
 
-                        {searchFocused && suggestions.length > 0 && (
-                            <div className="absolute left-0 right-0 top-[calc(100%+5px)] z-50 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-xl">
-                                {suggestions.map((product) => (
-                                    <button key={product._id} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => openProductFromSuggestion(product)} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#498520]/5">
-                                        <div className="h-8 w-8 shrink-0 overflow-hidden rounded bg-gray-50">{product.images?.[0] && <img src={`http://localhost:5000${product.images[0]}`} alt="" className="h-full w-full object-contain" />}</div>
-                                        <span className="min-w-0"><span className="block truncate text-xs font-medium text-gray-800">{product.productName}</span><span className="block truncate text-[11px] text-gray-500">{product.category}</span></span>
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                        {/* SEARCH SUGGESTIONS */}
+
+                        {searchFocused &&
+                            suggestions.length > 0 && (
+                                <div className="absolute left-0 right-0 top-[calc(100%+5px)] z-50 overflow-hidden border border-gray-200 bg-white py-1 shadow-xl">
+                                    {suggestions.map(
+                                        (product) => (
+                                            <button
+                                                key={
+                                                    product._id
+                                                }
+                                                type="button"
+                                                onMouseDown={(
+                                                    event
+                                                ) =>
+                                                    event.preventDefault()
+                                                }
+                                                onClick={() =>
+                                                    openProductFromSuggestion(
+                                                        product
+                                                    )
+                                                }
+                                                className="
+                                                    flex
+                                                    w-full
+                                                    items-center
+                                                    gap-2
+                                                    px-3
+                                                    py-2
+                                                    text-left
+                                                    hover:bg-[#498520]/5
+                                                "
+                                            >
+                                                <div className="h-8 w-8 shrink-0 overflow-hidden bg-gray-50">
+                                                    {product
+                                                        .images?.[0] && (
+                                                        <img
+                                                            src={`http://localhost:5000${product.images[0]}`}
+                                                            alt=""
+                                                            className="h-full w-full object-contain"
+                                                        />
+                                                    )}
+                                                </div>
+
+                                                <span className="min-w-0">
+                                                    <span className="block truncate text-xs font-medium text-gray-800">
+                                                        {
+                                                            product.productName
+                                                        }
+                                                    </span>
+
+                                                    <span className="block truncate text-[11px] text-gray-500">
+                                                        {
+                                                            product.category
+                                                        }
+                                                    </span>
+                                                </span>
+                                            </button>
+                                        )
+                                    )}
+                                </div>
+                            )}
                     </form>
                 </div>
             </div>
@@ -937,7 +1269,6 @@ const BottomNav = () => {
                             -translate-y-1/2
                             items-center
                             justify-center
-                            rounded-full
                             bg-gray-50
                             sm:right-3
                             sm:h-9
@@ -1058,13 +1389,7 @@ const BottomNav = () => {
                     ================================================== */}
 
                     {sidebarTab === "profile" && (
-                        <div
-                            className="
-                                px-3
-                                pt-4
-                                sm:px-4
-                            "
-                        >
+                        <div className="px-3 pt-4 sm:px-4">
                             {loading ? (
                                 <div
                                     className="
@@ -1095,44 +1420,144 @@ const BottomNav = () => {
                                                 PRIMARY,
                                         }}
                                     >
-                                        {/* PROFILE IMAGE */}
+                                        {/* PROFILE IMAGE + UPLOAD */}
 
-                                        <div className="mb-3 flex justify-center">
+                                        <div className="mb-3 flex flex-col items-center">
                                             <div
                                                 className="
+                                                    relative
                                                     flex
-                                                    h-[70px]
-                                                    w-[70px]
+                                                    h-[78px]
+                                                    w-[78px]
                                                     items-center
                                                     justify-center
                                                     overflow-hidden
-                                                    rounded-full
                                                     border-2
                                                     bg-white
-                                                    sm:h-[78px]
-                                                    sm:w-[78px]
+                                                    sm:h-[86px]
+                                                    sm:w-[86px]
                                                 "
                                                 style={{
                                                     borderColor:
                                                         PRIMARY,
                                                 }}
                                             >
-                                                <img
-                                                    src={
-                                                        user.photoURL ||
-                                                        user.photo ||
-                                                        user.image ||
-                                                        logo
-                                                    }
-                                                    alt="Profile"
+                                                {profilePreview ? (
+                                                    <img
+                                                        src={
+                                                            profilePreview
+                                                        }
+                                                        alt="Profile"
+                                                        className="
+                                                            h-full
+                                                            w-full
+                                                            object-cover
+                                                        "
+                                                    />
+                                                ) : (
+                                                    <img
+                                                        src={logo}
+                                                        alt="Profile"
+                                                        className="
+                                                            h-full
+                                                            w-full
+                                                            object-contain
+                                                            p-2
+                                                        "
+                                                    />
+                                                )}
+
+                                                {/* UPLOAD OVERLAY */}
+
+                                                <label
+                                                    htmlFor="profile-photo-upload"
                                                     className="
-                                                        h-full
-                                                        w-full
-                                                        object-cover
+                                                        absolute
+                                                        bottom-0
+                                                        right-0
+                                                        flex
+                                                        h-7
+                                                        w-7
+                                                        cursor-pointer
+                                                        items-center
+                                                        justify-center
+                                                        bg-[#498520]
+                                                        text-white
+                                                        shadow-md
+                                                        transition
+                                                        hover:bg-[#3d701b]
                                                     "
+                                                    title="Change profile photo"
+                                                >
+                                                    {profileUploading ? (
+                                                        <svg
+                                                            className="h-4 w-4 animate-spin"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                        >
+                                                            <circle
+                                                                cx="12"
+                                                                cy="12"
+                                                                r="9"
+                                                                stroke="currentColor"
+                                                                strokeWidth="3"
+                                                                opacity="0.3"
+                                                            />
+
+                                                            <path
+                                                                d="M21 12a9 9 0 0 1-9 9"
+                                                                stroke="currentColor"
+                                                                strokeWidth="3"
+                                                                strokeLinecap="round"
+                                                            />
+                                                        </svg>
+                                                    ) : (
+                                                        <svg
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2"
+                                                            className="h-4 w-4"
+                                                        >
+                                                            <path
+                                                                d="M12 16V4"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            />
+
+                                                            <path
+                                                                d="m7 9 5-5 5 5"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            />
+
+                                                            <path
+                                                                d="M5 20h14"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            />
+                                                        </svg>
+                                                    )}
+                                                </label>
+
+                                                <input
+                                                    id="profile-photo-upload"
+                                                    type="file"
+                                                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                                                    className="hidden"
+                                                    onChange={
+                                                        handleProfilePhotoChange
+                                                    }
                                                 />
                                             </div>
+
+                                            <p className="mt-2 text-[10px] text-gray-400">
+                                                Click the upload icon
+                                                to change photo
+                                            </p>
                                         </div>
+
+                                        {/* USER NAME */}
 
                                         <p
                                             className="
@@ -1146,6 +1571,8 @@ const BottomNav = () => {
                                                 "KolyStore User"}
                                         </p>
 
+                                        {/* EMAIL */}
+
                                         <p
                                             className="
                                                 mt-1
@@ -1156,60 +1583,32 @@ const BottomNav = () => {
                                         >
                                             {user.email}
                                         </p>
+
+                                        {/* PHONE NUMBER */}
+                                        <div className="mt-2 flex items-center justify-center gap-1.5">
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                className="h-3.5 w-3.5 shrink-0 text-gray-400"
+                                            >
+                                                <path
+                                                    d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.08 5.18 2 2 0 0 1 5.06 3h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L9 10.73a16 16 0 0 0 4.27 4.27l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 21 15.9l1 .02Z"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                />
+                                            </svg>
+
+                                            <span className="break-all text-[11px] text-gray-500">
+                                                {userPhone || "Phone number not added"}
+                                            </span>
+                                        </div>
                                     </div>
 
                                     {/* MY PROFILE */}
 
-                                    <NavLink
-                                        to="/profile"
-                                        onClick={
-                                            closeMobileMenu
-                                        }
-                                        className="
-                                            flex
-                                            min-h-[40px]
-                                            w-full
-                                            items-center
-                                            justify-center
-                                            border
-                                            px-3
-                                            text-xs
-                                            font-medium
-                                            sm:min-h-[42px]
-                                        "
-                                        style={{
-                                            borderColor:
-                                                PRIMARY,
-                                            color: PRIMARY,
-                                        }}
-                                    >
-                                        My Profile
-                                    </NavLink>
-
-                                    {/* MY ORDERS */}
-
-                                    <NavLink
-                                        to="/orders"
-                                        onClick={
-                                            closeMobileMenu
-                                        }
-                                        className="
-                                            flex
-                                            min-h-[40px]
-                                            w-full
-                                            items-center
-                                            justify-center
-                                            border
-                                            border-gray-200
-                                            px-3
-                                            text-xs
-                                            font-medium
-                                            text-gray-700
-                                            sm:min-h-[42px]
-                                        "
-                                    >
-                                        My Orders
-                                    </NavLink>
+                                
 
                                     {/* LOGOUT */}
 
@@ -1354,7 +1753,9 @@ const BottomNav = () => {
                                         sm:min-h-[52px]
                                     "
                                 >
-                                    <span>Categories</span>
+                                    <span>
+                                        Categories
+                                    </span>
 
                                     <svg
                                         viewBox="0 0 24 24"
@@ -1579,6 +1980,142 @@ const BottomNav = () => {
                                                         />
                                                     </svg>
                                                 </NavLink>
+                                            )
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* =================================================
+                                LANGUAGE
+                            ================================================== */}
+
+                            <div className="border-b border-gray-100">
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setLanguageOpen(
+                                            (previous) => !previous
+                                        )
+                                    }
+                                    className="
+                                        flex
+                                        min-h-[50px]
+                                        w-full
+                                        items-center
+                                        justify-between
+                                        px-4
+                                        text-left
+                                        text-sm
+                                        font-medium
+                                        text-gray-800
+                                        sm:px-5
+                                        sm:min-h-[52px]
+                                    "
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            className="h-5 w-5"
+                                            style={{ color: PRIMARY }}
+                                        >
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path d="M3 12h18" />
+                                            <path d="M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9" />
+                                            <path d="M12 3c-2.5 2.7-3.5 5.7-3.5 9s1 6.3 3.5 9" />
+                                        </svg>
+
+                                        <span>Language</span>
+                                    </div>
+
+                                    <div className="flex items-center gap-2">
+                                        <span
+                                            className="text-xs font-medium"
+                                            style={{ color: PRIMARY }}
+                                        >
+                                            {language}
+                                        </span>
+
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            className={`
+                                                h-4
+                                                w-4
+                                                transition-transform
+                                                ${
+                                                    languageOpen
+                                                        ? "rotate-180"
+                                                        : ""
+                                                }
+                                            `}
+                                        >
+                                            <path
+                                                d="m6 9 6 6 6-6"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            />
+                                        </svg>
+                                    </div>
+                                </button>
+
+                                {languageOpen && (
+                                    <div className="pb-2">
+                                        {["English", "German"].map(
+                                            (item) => (
+                                                <button
+                                                    key={item}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setLanguage(item);
+                                                        setLanguageOpen(false);
+                                                    }}
+                                                    className="
+                                                        flex
+                                                        min-h-[42px]
+                                                        w-full
+                                                        items-center
+                                                        justify-between
+                                                        px-7
+                                                        text-sm
+                                                        transition
+                                                        hover:bg-gray-50
+                                                        sm:px-8
+                                                    "
+                                                    style={
+                                                        language === item
+                                                            ? {
+                                                                  color: PRIMARY,
+                                                                  fontWeight: 600,
+                                                              }
+                                                            : {
+                                                                  color: "#4b5563",
+                                                              }
+                                                    }
+                                                >
+                                                    <span>{item}</span>
+
+                                                    {language === item && (
+                                                        <svg
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2.5"
+                                                            className="h-4 w-4"
+                                                        >
+                                                            <path
+                                                                d="m5 12 4 4L19 6"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            />
+                                                        </svg>
+                                                    )}
+                                                </button>
                                             )
                                         )}
                                     </div>

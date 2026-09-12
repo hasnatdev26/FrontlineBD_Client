@@ -1521,7 +1521,7 @@ const handleStockToggle = async (product) => {
                 PRODUCT TABLE
             ================================================= */}
 
-            <div className="w-full bg-white rounded-xl shadow-sm overflow-hidden">
+            <div className="w-full bg-white  shadow-sm overflow-hidden">
 
                 <div className="w-full overflow-x-auto">
 
@@ -1621,51 +1621,63 @@ const handleStockToggle = async (product) => {
                                 </div>
                             )}
 
-                            <div>
-                                <p
-                                    className={`font-medium ${
-                                        outOfStock
-                                            ? "text-gray-500"
-                                            : "text-gray-800"
-                                    }`}
-                                >
-                                    {product.productName}
-                                </p>
+                          <div>
+    <p
+        className={`font-medium ${
+            outOfStock
+                ? "text-gray-500"
+                : "text-gray-800"
+        }`}
+    >
+        {(() => {
+            const words =
+                product.productName?.trim().split(/\s+/) || [];
 
-                                <p className="text-xs text-gray-400">
-                                    {product.productId}
-                                </p>
-                                {(product.hasSizes ||
-                                    product.sizes?.length > 0 ||
-                                    product.hasColors ||
-                                    product.colors?.length > 0) && (
-                                    <p className="text-xs text-gray-500 mt-1">
-                                        {product.hasSizes ||
-                                        product.sizes?.length > 0
-                                            ? `Size: ${
-                                                  product.sizes?.length
-                                                      ? product.sizes.join(", ")
-                                                      : "Yes"
-                                              }`
-                                            : "No size"}
-                                        {" · "}
-                                        {product.hasColors ||
-                                        product.colors?.length > 0
-                                            ? `Color: ${
-                                                  product.colors?.length
-                                                      ? product.colors.join(", ")
-                                                      : "Yes"
-                                              }`
-                                            : "No color"}
-                                    </p>
-                                )}
-                            </div>
+            if (words.length <= 2) {
+                return product.productName;
+            }
+
+            return words.slice(0, 2).join(" ") + "...";
+        })()}
+    </p>
+
+    <p className="text-xs text-gray-400">
+        {product.productId}
+    </p>
+
+    {(product.hasSizes ||
+        product.sizes?.length > 0 ||
+        product.hasColors ||
+        product.colors?.length > 0) && (
+        <p className="text-xs text-gray-500 mt-1">
+            {product.hasSizes ||
+            product.sizes?.length > 0
+                ? `Size: ${
+                      product.sizes?.length
+                          ? product.sizes.join(", ")
+                          : "Yes"
+                  }`
+                : "No size"}
+
+            {" · "}
+
+            {product.hasColors ||
+            product.colors?.length > 0
+                ? `Color: ${
+                      product.colors?.length
+                          ? product.colors.join(", ")
+                          : "Yes"
+                  }`
+                : "No color"}
+        </p>
+    )}
+</div>
                         </div>
                     </td>
 
                     {/* CATEGORY */}
                     <td className="px-6 py-4 text-center">
-                        <span className="px-3 py-1 rounded-full bg-[#365f18] text-white text-sm font-medium">
+                        <span className="px-3 py-1  bg-[#365f18] text-white text-sm font-medium">
                             {product.category}
                         </span>
                     </td>
@@ -1703,14 +1715,14 @@ const handleStockToggle = async (product) => {
                     <td className="px-6 py-4 text-center">
                         {outOfStock ? (
                             <span
-                                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-red-100 text-red-700"
+                                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-red-600 text-white"
                                 title="Out of Stock"
                             >
                                 <FiXCircle className="text-lg" />
                             </span>
                         ) : (
                             <span
-                                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-green-100 text-green-700"
+                                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-blue-600 text-white"
                                 title="In Stock"
                             >
                                 <FiCheckCircle className="text-lg" />

@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 /* =========================================================
@@ -7,11 +8,11 @@
 /* Toolbar */
 .description-editor .ql-toolbar.ql-snow {
     border: 1px solid #d1d5db;
-    border-top-left-radius: 0.75rem;
-    border-top-right-radius: 0.75rem;
+    border-radius: 0;
     background: #f9fafb;
     padding: 10px 12px;
 }
+
 
 /* Toolbar buttons */
 .description-editor .ql-toolbar.ql-snow button,
@@ -19,20 +20,23 @@
     transition: all 0.2s ease;
 }
 
+
+/* Toolbar hover */
 .description-editor .ql-toolbar.ql-snow button:hover,
 .description-editor .ql-toolbar.ql-snow .ql-picker:hover {
     color: #498520;
 }
 
+
 /* Editor container */
 .description-editor .ql-container.ql-snow {
     border: 1px solid #d1d5db;
-    border-bottom-left-radius: 0.75rem;
-    border-bottom-right-radius: 0.75rem;
+    border-radius: 0;
     min-height: 180px;
     font-size: 1rem;
     background: #ffffff;
 }
+
 
 /* Editor area */
 .description-editor .ql-editor {
@@ -47,6 +51,7 @@
     overflow-wrap: break-word;
 }
 
+
 /* Placeholder */
 .description-editor .ql-editor.ql-blank::before {
     color: #9ca3af;
@@ -55,11 +60,13 @@
     right: 16px;
 }
 
+
 /* Editor focus */
 .description-editor:focus-within .ql-toolbar.ql-snow,
 .description-editor:focus-within .ql-container.ql-snow {
     border-color: #498520;
 }
+
 
 /* Editor focus shadow */
 .description-editor:focus-within .ql-container.ql-snow {
@@ -78,18 +85,22 @@
     color: #4b5563;
 }
 
+
 /* Hide toolbar in preview */
 .description-preview .ql-toolbar {
     display: none !important;
 }
 
+
 /* Preview container */
 .description-preview .ql-container.ql-snow {
     border: none !important;
+    border-radius: 0;
     min-height: 0;
     height: auto;
     background: transparent;
 }
+
 
 /* Preview editor */
 .description-preview .ql-editor {
@@ -103,11 +114,7 @@
     line-height: 1.8;
     color: #4b5563;
 
-    /* IMPORTANT
-       Prevent words like healthy from becoming:
-       health
-       y
-    */
+    /* Prevent words from breaking unexpectedly */
     white-space: normal !important;
     word-break: normal !important;
     overflow-wrap: break-word !important;
@@ -131,6 +138,7 @@
     overflow-wrap: break-word !important;
 }
 
+
 .description-preview .ql-editor p:last-child {
     margin-bottom: 0;
 }
@@ -149,6 +157,7 @@
     letter-spacing: -0.02em;
 }
 
+
 .description-preview .ql-editor h2 {
     margin: 1.75rem 0 0.75rem;
     font-size: 1.5rem;
@@ -158,6 +167,7 @@
     letter-spacing: -0.015em;
 }
 
+
 .description-preview .ql-editor h3 {
     margin: 1.5rem 0 0.75rem;
     font-size: 1.25rem;
@@ -165,6 +175,7 @@
     font-weight: 700;
     color: #111827;
 }
+
 
 .description-preview .ql-editor h4 {
     margin: 1.25rem 0 0.5rem;
@@ -184,10 +195,12 @@
     padding-left: 1.5rem;
 }
 
+
 .description-preview .ql-editor ol {
     margin: 0 0 1rem;
     padding-left: 1.5rem;
 }
+
 
 .description-preview .ql-editor li {
     margin-bottom: 0.5rem;
@@ -201,6 +214,7 @@
     word-break: normal !important;
     overflow-wrap: break-word !important;
 }
+
 
 .description-preview .ql-editor li:last-child {
     margin-bottom: 0;
@@ -216,9 +230,11 @@
     font-weight: 700;
 }
 
+
 .description-preview .ql-editor em {
     font-style: italic;
 }
+
 
 .description-preview .ql-editor u {
     text-underline-offset: 2px;
@@ -237,6 +253,7 @@
     transition: color 0.2s ease;
 }
 
+
 .description-preview .ql-editor a:hover {
     color: #3d701b;
 }
@@ -254,7 +271,7 @@
 
     margin: 1.25rem 0;
 
-    border-radius: 0.75rem;
+    border-radius: 0;
 
     object-fit: contain;
 }
@@ -273,7 +290,7 @@
     margin: 1.25rem 0;
 
     border: none;
-    border-radius: 0.75rem;
+    border-radius: 0;
 }
 
 
@@ -295,6 +312,7 @@
     font-size: 0.95rem;
 }
 
+
 .description-preview .ql-editor th,
 .description-preview .ql-editor td {
     padding: 0.75rem 1rem;
@@ -311,11 +329,13 @@
     overflow-wrap: break-word !important;
 }
 
+
 .description-preview .ql-editor th {
     background: #f9fafb;
     color: #111827;
     font-weight: 600;
 }
+
 
 .description-preview .ql-editor tr:nth-child(even) {
     background: #fcfcfc;
@@ -332,7 +352,7 @@
     padding: 1rem 1.25rem;
 
     border-left: 4px solid #498520;
-    border-radius: 0 0.5rem 0.5rem 0;
+    border-radius: 0;
 
     background: #f7faf5;
 
@@ -355,7 +375,7 @@
 
     overflow-x: auto;
 
-    border-radius: 0.75rem;
+    border-radius: 0;
 
     background: #111827;
     color: #f9fafb;
@@ -373,9 +393,11 @@
     text-align: center;
 }
 
+
 .description-preview .ql-editor .ql-align-right {
     text-align: right;
 }
+
 
 .description-preview .ql-editor .ql-align-justify {
     text-align: justify;
@@ -390,13 +412,16 @@
     padding-left: 3rem;
 }
 
+
 .description-preview .ql-editor .ql-indent-2 {
     padding-left: 6rem;
 }
 
+
 .description-preview .ql-editor .ql-indent-3 {
     padding-left: 9rem;
 }
+
 
 .description-preview .ql-editor .ql-indent-4 {
     padding-left: 12rem;
@@ -425,39 +450,47 @@
         line-height: 1.75;
     }
 
+
     .description-preview .ql-editor p {
         font-size: 0.95rem;
         line-height: 1.75;
     }
+
 
     .description-preview .ql-editor h1 {
         font-size: 1.5rem;
         line-height: 1.35;
     }
 
+
     .description-preview .ql-editor h2 {
         font-size: 1.3rem;
         line-height: 1.4;
     }
+
 
     .description-preview .ql-editor h3 {
         font-size: 1.15rem;
         line-height: 1.45;
     }
 
+
     .description-preview .ql-editor li {
         font-size: 0.95rem;
         line-height: 1.7;
     }
 
+
     .description-preview .ql-editor img {
         margin: 1rem 0;
-        border-radius: 0.625rem;
+        border-radius: 0;
     }
+
 
     .description-preview .ql-editor blockquote {
         padding: 0.875rem 1rem;
     }
+
 
     /* Table becomes horizontally scrollable */
     .description-preview .ql-editor table {
@@ -480,27 +513,33 @@
         line-height: 1.7;
     }
 
+
     .description-preview .ql-editor p {
         font-size: 0.9rem;
         line-height: 1.7;
     }
 
+
     .description-preview .ql-editor h1 {
         font-size: 1.35rem;
     }
+
 
     .description-preview .ql-editor h2 {
         font-size: 1.2rem;
     }
 
+
     .description-preview .ql-editor h3 {
         font-size: 1.05rem;
     }
+
 
     .description-preview .ql-editor ul,
     .description-preview .ql-editor ol {
         padding-left: 1.25rem;
     }
+
 
     .description-preview .ql-editor th,
     .description-preview .ql-editor td {
@@ -529,14 +568,19 @@
     max-width: 100%;
 }
 
+
 .description-preview .ql-editor * {
     max-width: 100%;
 }
 
 
-/* Prevent long URLs / unusual strings from breaking layout */
+/* =========================================================
+   LONG URL / UNUSUAL STRING PROTECTION
+========================================================= */
+
 .description-preview .ql-editor a,
 .description-preview .ql-editor span,
 .description-preview .ql-editor div {
     overflow-wrap: break-word;
 }
+

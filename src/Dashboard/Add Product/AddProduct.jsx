@@ -1164,7 +1164,7 @@ const AddProduct = () => {
                 onSubmit={
                     handleAddProduct
                 }
-                className="w-full bg-white rounded-2xl shadow-md border border-gray-100 p-6"
+                className="w-full bg-white shadow-md border border-gray-100 p-6"
             >
 
                 {/* =================================================
@@ -1183,7 +1183,7 @@ const AddProduct = () => {
                             (index) => (
                                 <label
                                     key={index}
-                                    className="h-40 bg-white border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-[#498520] transition overflow-hidden"
+                                    className="h-40 bg-white border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-[#498520] transition overflow-hidden"
                                 >
 
                                     {images[
@@ -1262,7 +1262,7 @@ const AddProduct = () => {
                             )
                         }
                         placeholder="Enter product name"
-                        className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                        className="w-full border border-gray-300  px-4 py-3 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
                     />
 
                 </div>
@@ -1304,7 +1304,7 @@ const AddProduct = () => {
                                 e.target.value
                             )
                         }
-                        className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                        className="w-full border border-gray-300  px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
                     >
 
                         <option value="">
@@ -1336,7 +1336,7 @@ const AddProduct = () => {
                     OPTIONAL SIZE
                 ================================================= */}
 
-                <div className="mb-6 p-4 rounded-xl border border-gray-200 bg-gray-50">
+                <div className="mb-6 p-4  border border-gray-200 bg-gray-50">
 
                     <label className="flex items-start gap-3 cursor-pointer">
                         <input
@@ -1370,7 +1370,7 @@ const AddProduct = () => {
                                     type="button"
                                     onClick={() => addListItem(setSizes)}
                                     disabled={loading}
-                                    className="px-4 py-2 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50"
+                                    className="px-4 py-2  bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50"
                                 >
                                     + Add Size
                                 </button>
@@ -1382,7 +1382,7 @@ const AddProduct = () => {
                                         key={index}
                                         className="flex items-center gap-3"
                                     >
-                                        <div className="w-10 h-10 shrink-0 rounded-lg bg-[#498520] text-white flex items-center justify-center font-semibold">
+                                        <div className="w-10 h-10 shrink-0  bg-[#498520] text-white flex items-center justify-center font-semibold">
                                             {index + 1}
                                         </div>
 
@@ -1397,7 +1397,7 @@ const AddProduct = () => {
                                                 )
                                             }
                                             placeholder={`Enter size ${index + 1}`}
-                                            className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                            className="flex-1 border border-gray-300  px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
                                         />
 
                                         <button
@@ -1412,7 +1412,7 @@ const AddProduct = () => {
                                             disabled={
                                                 sizes.length === 1 || loading
                                             }
-                                            className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
+                                            className={`w-10 h-10 shrink-0  text-white transition flex items-center justify-center text-lg font-semibold ${
                                                 sizes.length === 1
                                                     ? "bg-gray-300 cursor-not-allowed"
                                                     : "bg-red-600 hover:bg-red-700"
@@ -1433,7 +1433,7 @@ const AddProduct = () => {
                     OPTIONAL COLOR
                 ================================================= */}
 
-                <div className="mb-6 p-4 rounded-xl border border-gray-200 bg-gray-50">
+                <div className="mb-6 p-4  border border-gray-200 bg-gray-50">
 
                     <label className="flex items-start gap-3 cursor-pointer">
                         <input
@@ -1467,7 +1467,7 @@ const AddProduct = () => {
                                     type="button"
                                     onClick={() => addListItem(setColors)}
                                     disabled={loading}
-                                    className="px-4 py-2 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50"
+                                    className="px-4 py-2  bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50"
                                 >
                                     + Add Color
                                 </button>
@@ -1479,7 +1479,7 @@ const AddProduct = () => {
                                         key={index}
                                         className="flex items-center gap-3"
                                     >
-                                        <div className="w-10 h-10 shrink-0 rounded-lg bg-[#498520] text-white flex items-center justify-center font-semibold">
+                                        <div className="w-10 h-10 shrink-0  bg-[#498520] text-white flex items-center justify-center font-semibold">
                                             {index + 1}
                                         </div>
 
@@ -1494,7 +1494,7 @@ const AddProduct = () => {
                                                 )
                                             }
                                             placeholder={`Enter color ${index + 1}`}
-                                            className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                            className="flex-1 border border-gray-300  px-4 py-3 outline-none bg-white focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
                                         />
 
                                         <button
@@ -1509,7 +1509,7 @@ const AddProduct = () => {
                                             disabled={
                                                 colors.length === 1 || loading
                                             }
-                                            className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
+                                            className={`w-10 h-10 shrink-0 text-white transition flex items-center justify-center text-lg font-semibold ${
                                                 colors.length === 1
                                                     ? "bg-gray-300 cursor-not-allowed"
                                                     : "bg-red-600 hover:bg-red-700"
@@ -1546,7 +1546,7 @@ const AddProduct = () => {
                             disabled={
                                 loading
                             }
-                            className="px-4 py-2 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50"
+                            className="px-4 py-2  bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition shadow-sm disabled:opacity-50"
                         >
                             + Add Key Feature
                         </button>
@@ -1567,7 +1567,7 @@ const AddProduct = () => {
                                     className="flex items-center gap-3"
                                 >
 
-                                    <div className="w-10 h-10 shrink-0 rounded-lg bg-[#498520] text-white flex items-center justify-center font-semibold">
+                                    <div className="w-10 h-10 shrink-0  bg-[#498520] text-white flex items-center justify-center font-semibold">
                                         {
                                             index +
                                             1
@@ -1608,7 +1608,7 @@ const AddProduct = () => {
                                                 1 ||
                                             loading
                                         }
-                                        className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
+                                        className={`w-10 h-10 shrink-0  text-white transition flex items-center justify-center text-lg font-semibold ${
                                             keyFeatures.length ===
                                             1
                                                 ? "bg-gray-300 cursor-not-allowed"
@@ -1672,7 +1672,7 @@ const AddProduct = () => {
                                         ? "0.00"
                                         : "0"
                                 }
-                                className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-16 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                className="w-full border border-gray-300  px-4 py-3 pr-16 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
                             />
 
                             <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
@@ -1717,7 +1717,7 @@ const AddProduct = () => {
                                     )
                                 }
                                 placeholder="0.00"
-                                className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-20 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                className="w-full border border-gray-300  px-4 py-3 pr-20 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
                             />
 
                             <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
@@ -1751,7 +1751,7 @@ const AddProduct = () => {
                                 )
                             }
                             placeholder="0%"
-                            className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                            className="w-full border border-gray-300  px-4 py-3 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
                         />
 
                     </div>
@@ -1764,7 +1764,7 @@ const AddProduct = () => {
 
                 {quantity &&
                     price && (
-                        <div className="mt-5 p-4 rounded-lg bg-[#498520]/10 border border-[#498520]/20">
+                        <div className="mt-5 p-4  bg-[#498520]/10 border border-[#498520]/20">
 
                             <div className="flex items-center justify-between">
 
@@ -1848,7 +1848,7 @@ const AddProduct = () => {
                         disabled={
                             loading
                         }
-                        className="px-6 py-3 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition disabled:opacity-50"
+                        className="px-6 py-3 border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition disabled:opacity-50"
                     >
                         Cancel
                     </button>
@@ -1860,7 +1860,7 @@ const AddProduct = () => {
                         disabled={
                             loading
                         }
-                        className={`px-8 py-3 rounded-lg text-white font-semibold transition ${
+                        className={`px-8 py-3  text-white font-semibold transition ${
                             loading
                                 ? "bg-gray-400 cursor-not-allowed"
                                 : "bg-[#498520] hover:bg-[#3d701b]"

@@ -607,12 +607,11 @@ const Navbar = () => {
                             </div>
                         ) : user ? (
                             // =================================================
-                            // USER EXISTS → LOGOUT
+                            // USER EXISTS → PROFILE
                             // =================================================
 
-                            <button
-                                type="button"
-                                onClick={handleLogout}
+                            <NavLink
+                                to="/profile"
                                 className="
                                     flex
                                     shrink-0
@@ -621,10 +620,13 @@ const Navbar = () => {
                                     items-center
                                     justify-center
                                     gap-0
+                                    transition
+                                    hover:opacity-80
                                 "
                                 style={{
                                     color: PRIMARY,
                                 }}
+                                aria-label="Profile"
                             >
                                 <svg
                                     viewBox="0 0 24 24"
@@ -662,9 +664,9 @@ const Navbar = () => {
                                         lg:text-[10px]
                                     "
                                 >
-                                    Logout
+                                    Profile
                                 </span>
-                            </button>
+                            </NavLink>
                         ) : (
                             // =================================================
                             // USER DOES NOT EXIST → ACCOUNT
