@@ -9,6 +9,7 @@ import { router } from './Router/Router.jsx';
 import { UserProvider } from './context/UserContext.jsx';
 import { WishlistProvider } from './context/WishlistContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
+import { LanguageProvider } from './context/LanguageContext.jsx';
 
 
 createRoot(document.getElementById('root')).render(
@@ -16,7 +17,9 @@ createRoot(document.getElementById('root')).render(
     <UserProvider>
       <WishlistProvider>
         <CartProvider>
-          <RouterProvider router={router} />
+          <LanguageProvider>
+            <RouterProvider router={router} />
+          </LanguageProvider>
         </CartProvider>
       </WishlistProvider>
     </UserProvider>

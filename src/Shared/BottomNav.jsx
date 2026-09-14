@@ -6,6 +6,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
 import useCart from "../Hooks/useCart";
+import { useLanguage } from "../context/LanguageContext";
 
 import logo from "../assets/Logo/logo.png";
 
@@ -47,8 +48,7 @@ const BottomNav = () => {
        LANGUAGE
     ========================================================= */
 
-    // English is the default language.
-    const [language, setLanguage] = useState("English");
+    const { language, setLanguage } = useLanguage();
     const [languageOpen, setLanguageOpen] = useState(false);
 
     /* =========================================================
@@ -126,11 +126,19 @@ const BottomNav = () => {
             return;
         }
 
-        setProfilePreview(
+        const savedImage =
+            user.profileImage ||
             user.photoURL ||
-                user.photo ||
-                user.image ||
-                logo
+            user.photo ||
+            user.image ||
+            "";
+
+        setProfilePreview(
+            savedImage
+                ? savedImage.startsWith("http")
+                    ? savedImage
+                    : `http://localhost:5000${savedImage}`
+                : logo
         );
     }, [user]);
 
@@ -262,14 +270,15 @@ const BottomNav = () => {
             name: "All Products",
             path: "/all-products",
         },
+          {
+            name: "About",
+            path: "/about",
+        },
         {
             name: "Contact Us",
             path: "/contact-us",
         },
-        {
-            name: "About",
-            path: "/about",
-        },
+      
     ];
 
     /* =========================================================
@@ -696,6 +705,7 @@ const BottomNav = () => {
                                             min-h-[16px]
                                             min-w-[16px]
                                             items-center
+                                            rounded-full
                                             justify-center
                                             px-1
                                             text-[9px]
@@ -782,6 +792,7 @@ const BottomNav = () => {
                                             min-w-[16px]
                                             items-center
                                             justify-center
+                                            rounded-full
                                             px-1
                                             text-[9px]
                                             font-semibold
@@ -809,7 +820,7 @@ const BottomNav = () => {
                         </NavLink>
 
                         {/* LANGUAGE */}
-                        <div className="relative">
+                        <div className="relative" data-no-translate>
                             <button
                                 type="button"
                                 onClick={() =>
@@ -1422,140 +1433,49 @@ const BottomNav = () => {
                                     >
                                         {/* PROFILE IMAGE + UPLOAD */}
 
-                                        <div className="mb-3 flex flex-col items-center">
-                                            <div
-                                                className="
-                                                    relative
-                                                    flex
-                                                    h-[78px]
-                                                    w-[78px]
-                                                    items-center
-                                                    justify-center
-                                                    overflow-hidden
-                                                    border-2
-                                                    bg-white
-                                                    sm:h-[86px]
-                                                    sm:w-[86px]
-                                                "
-                                                style={{
-                                                    borderColor:
-                                                        PRIMARY,
-                                                }}
-                                            >
-                                                {profilePreview ? (
-                                                    <img
-                                                        src={
-                                                            profilePreview
-                                                        }
-                                                        alt="Profile"
-                                                        className="
-                                                            h-full
-                                                            w-full
-                                                            object-cover
-                                                        "
-                                                    />
-                                                ) : (
-                                                    <img
-                                                        src={logo}
-                                                        alt="Profile"
-                                                        className="
-                                                            h-full
-                                                            w-full
-                                                            object-contain
-                                                            p-2
-                                                        "
-                                                    />
-                                                )}
+                                    
+{/* PROFILE IMAGE */}
 
-                                                {/* UPLOAD OVERLAY */}
+<div className="mb-4 flex flex-col items-center">
+    <label
+        htmlFor="profile-photo-upload"
+        className="cursor-pointer"
+        title="Change profile photo"
+    >
+        <div
+            className="
+                h-[90px]
+                w-[90px]
+                overflow-hidden
+                rounded-full
+                bg-gray-100
+                sm:h-[100px]
+                sm:w-[100px]
+            "
+        >
+            <img
+                src={profilePreview || logo}
+                alt="Profile"
+                className="h-full w-full object-cover"
+                onError={(event) => {
+                    event.currentTarget.src = logo;
+                }}
+            />
+        </div>
+    </label>
 
-                                                <label
-                                                    htmlFor="profile-photo-upload"
-                                                    className="
-                                                        absolute
-                                                        bottom-0
-                                                        right-0
-                                                        flex
-                                                        h-7
-                                                        w-7
-                                                        cursor-pointer
-                                                        items-center
-                                                        justify-center
-                                                        bg-[#498520]
-                                                        text-white
-                                                        shadow-md
-                                                        transition
-                                                        hover:bg-[#3d701b]
-                                                    "
-                                                    title="Change profile photo"
-                                                >
-                                                    {profileUploading ? (
-                                                        <svg
-                                                            className="h-4 w-4 animate-spin"
-                                                            viewBox="0 0 24 24"
-                                                            fill="none"
-                                                        >
-                                                            <circle
-                                                                cx="12"
-                                                                cy="12"
-                                                                r="9"
-                                                                stroke="currentColor"
-                                                                strokeWidth="3"
-                                                                opacity="0.3"
-                                                            />
+    {/* Hidden upload input */}
 
-                                                            <path
-                                                                d="M21 12a9 9 0 0 1-9 9"
-                                                                stroke="currentColor"
-                                                                strokeWidth="3"
-                                                                strokeLinecap="round"
-                                                            />
-                                                        </svg>
-                                                    ) : (
-                                                        <svg
-                                                            viewBox="0 0 24 24"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            strokeWidth="2"
-                                                            className="h-4 w-4"
-                                                        >
-                                                            <path
-                                                                d="M12 16V4"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                            />
+    <input
+        id="profile-photo-upload"
+        type="file"
+        accept="image/png,image/jpeg,image/jpg,image/webp"
+        className="hidden"
+        onChange={handleProfilePhotoChange}
+    />
+</div>
 
-                                                            <path
-                                                                d="m7 9 5-5 5 5"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                            />
 
-                                                            <path
-                                                                d="M5 20h14"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                            />
-                                                        </svg>
-                                                    )}
-                                                </label>
-
-                                                <input
-                                                    id="profile-photo-upload"
-                                                    type="file"
-                                                    accept="image/png,image/jpeg,image/jpg,image/webp"
-                                                    className="hidden"
-                                                    onChange={
-                                                        handleProfilePhotoChange
-                                                    }
-                                                />
-                                            </div>
-
-                                            <p className="mt-2 text-[10px] text-gray-400">
-                                                Click the upload icon
-                                                to change photo
-                                            </p>
-                                        </div>
 
                                         {/* USER NAME */}
 
@@ -1729,7 +1649,7 @@ const BottomNav = () => {
                         <div>
                             {/* CATEGORIES */}
 
-                            <div className="border-b border-gray-100">
+                            <div className="border-b border-gray-100" data-no-translate>
                                 <button
                                     type="button"
                                     onClick={() =>

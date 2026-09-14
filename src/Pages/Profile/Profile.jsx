@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import {
     FaUser,
@@ -16,11 +17,15 @@ import {
     FaHistory,
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import useUser from "../../Hooks/useUser";
 
 const Profile = () => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [loggingOut, setLoggingOut] = useState(false);
+
+    const { logout, setUser: setAuthUser } = useUser();
 
     // Image
     const [profileImage, setProfileImage] = useState("");
@@ -29,6 +34,9 @@ const Profile = () => {
     // Address
     const [address, setAddress] = useState("");
     const [editingAddress, setEditingAddress] = useState(false);
+    const [savingAddress, setSavingAddress] = useState(false);
+    const [uploadingPhoto, setUploadingPhoto] = useState(false);
+    const [profileNotice, setProfileNotice] = useState("");
 
     // Password
     const [passwordModal, setPasswordModal] = useState(false);
@@ -42,6 +50,47 @@ const Profile = () => {
         newPassword: "",
         confirmPassword: "",
     });
+
+    // =====================================================
+    // LOGOUT
+    // =====================================================
+    const handleLogout = async () => {
+        if (loggingOut) return;
+
+        try {
+            setLoggingOut(true);
+
+            // Call logout function from useUser
+            await logout();
+
+            // Clear local profile state
+            setUser(null);
+
+            // Redirect to login page
+            window.location.replace("/login");
+        } catch (error) {
+            console.error("Logout Error:", error);
+
+            setLoggingOut(false);
+
+            // Even if local logout function fails,
+            // try backend logout directly.
+            try {
+                await fetch("http://localhost:5000/logout", {
+                    method: "POST",
+                    credentials: "include",
+                });
+            } catch (backendError) {
+                console.error(
+                    "Backend Logout Error:",
+                    backendError
+                );
+            }
+
+            // Redirect to login
+            window.location.replace("/login");
+        }
+    };
 
     // =====================================================
     // GET PROFILE
@@ -71,12 +120,16 @@ const Profile = () => {
                 setUser(data.user);
 
                 // Existing image
-                setProfileImage(
+                const savedImage =
                     data.user?.profileImage ||
                         data.user?.photoURL ||
                         data.user?.photo ||
                         data.user?.image ||
-                        ""
+                        "";
+                setProfileImage(
+                    savedImage && !savedImage.startsWith("http")
+                        ? `http://localhost:5000${savedImage}`
+                        : savedImage
                 );
 
                 // Existing address
@@ -136,18 +189,43 @@ const Profile = () => {
     // =====================================================
     // IMAGE CHANGE
     // =====================================================
-    const handleImageChange = (event) => {
+    const handleImageChange = async (event) => {
         const file = event.target.files?.[0];
 
         if (!file) return;
 
-        if (!file.type.startsWith("image/")) {
+        if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+            setProfileNotice("Please choose an image smaller than 5 MB.");
             return;
         }
 
-        const imageUrl = URL.createObjectURL(file);
+        const previewUrl = URL.createObjectURL(file);
+        setProfileImage(previewUrl);
+        setUploadingPhoto(true);
+        setProfileNotice("");
 
-        setProfileImage(imageUrl);
+        try {
+            const formData = new FormData();
+            formData.append("profileImage", file);
+            const response = await fetch("http://localhost:5000/profile/photo", {
+                method: "POST", credentials: "include", body: formData,
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || "Unable to save profile photo");
+
+            setProfileImage(`http://localhost:5000${data.user.profileImage}`);
+            setUser(data.user);
+            setAuthUser(data.user);
+            setProfileNotice("Profile photo saved.");
+        } catch (uploadError) {
+            console.error("Profile image upload error:", uploadError);
+            setProfileImage(user?.profileImage ? `http://localhost:5000${user.profileImage}` : "");
+            setProfileNotice(uploadError.message || "Unable to save profile photo.");
+        } finally {
+            URL.revokeObjectURL(previewUrl);
+            setUploadingPhoto(false);
+            event.target.value = "";
+        }
     };
 
     // =====================================================
@@ -155,6 +233,38 @@ const Profile = () => {
     // =====================================================
     const handleAddressChange = (event) => {
         setAddress(event.target.value);
+    };
+
+    const saveAddress = async () => {
+        const cleanAddress = address.trim();
+        if (!cleanAddress) {
+            setProfileNotice("Please enter your delivery address.");
+            return;
+        }
+
+        setSavingAddress(true);
+        setProfileNotice("");
+        try {
+            const response = await fetch("http://localhost:5000/profile", {
+                method: "PATCH",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ address: cleanAddress }),
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || "Unable to save address");
+
+            setAddress(data.user.address);
+            setUser(data.user);
+            setAuthUser(data.user);
+            setEditingAddress(false);
+            setProfileNotice("Address saved. It will be used automatically at checkout.");
+        } catch (saveError) {
+            console.error("Profile address save error:", saveError);
+            setProfileNotice(saveError.message || "Unable to save address.");
+        } finally {
+            setSavingAddress(false);
+        }
     };
 
     // =====================================================
@@ -233,6 +343,12 @@ const Profile = () => {
                     </p>
                 </div>
 
+                {profileNotice && (
+                    <div className="mb-5 border border-[#498520]/30 bg-[#498520]/5 px-4 py-3 text-sm text-[#315d16]">
+                        {profileNotice}
+                    </div>
+                )}
+
                 {/* =================================================
                     MAIN CARD
                 ================================================== */}
@@ -289,8 +405,9 @@ const Profile = () => {
                                         fileInputRef.current?.click()
                                     }
                                     className="mt-3 text-xs font-semibold text-[#498520] hover:underline"
+                                    disabled={uploadingPhoto}
                                 >
-                                    Change Photo
+                                    {uploadingPhoto ? "Uploading..." : "Change Photo"}
                                 </button>
 
                                 {/* NAME */}
@@ -502,9 +619,11 @@ const Profile = () => {
 
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    setEditingAddress(false)
-                                                }
+                                                onClick={() => {
+                                                    setAddress(String(user?.address || ""));
+                                                    setEditingAddress(false);
+                                                    setProfileNotice("");
+                                                }}
                                                 className="h-10 border border-gray-200 px-5 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
                                             >
                                                 Cancel
@@ -512,12 +631,11 @@ const Profile = () => {
 
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    setEditingAddress(false)
-                                                }
+                                                onClick={saveAddress}
+                                                disabled={savingAddress}
                                                 className="h-10 bg-[#498520] px-5 text-sm font-semibold text-white transition hover:bg-[#3d711b]"
                                             >
-                                                Save Address
+                                                {savingAddress ? "Saving..." : "Save Address"}
                                             </button>
 
                                         </div>
@@ -685,10 +803,19 @@ const Profile = () => {
                                     {/* LOGOUT */}
                                     <button
                                         type="button"
-                                        className="flex h-10 items-center justify-center gap-2 border border-red-200 px-5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                                        onClick={handleLogout}
+                                        disabled={loggingOut}
+                                        className={`flex h-10 items-center justify-center gap-2 border px-5 text-sm font-semibold transition ${
+                                            loggingOut
+                                                ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400"
+                                                : "border-red-200 text-red-600 hover:bg-red-50"
+                                        }`}
                                     >
                                         <FaSignOutAlt size={14} />
-                                        Logout
+
+                                        {loggingOut
+                                            ? "Logging out..."
+                                            : "Logout"}
                                     </button>
 
                                 </div>
@@ -895,3 +1022,4 @@ const Profile = () => {
 };
 
 export default Profile;
+

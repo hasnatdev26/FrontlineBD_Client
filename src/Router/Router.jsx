@@ -23,6 +23,9 @@ import AllProducts from "../Pages/AllProducts/AllProducts";
 import SearchResults from "../Pages/SearchResults/SearchResults";
 import ManageOrder from "../Dashboard/ManageOrder/ManageOrder";
 import Profile from "../Pages/Profile/Profile";
+import PurchaseHistory from "../Pages/purchaseHistory/PurchaseHistory";
+import ContactUs from "../Pages/ContactUs/ContactUs";
+import About from "../Pages/About/About";
 
 export const router = createBrowserRouter([
     {
@@ -70,8 +73,20 @@ export const router = createBrowserRouter([
                 element: <AllProducts />,
             },
             {
+               path:'/contact-us',
+               element:<ContactUs></ContactUs>
+            },
+            {
+              path:'/about',
+              element:<About></About>
+            },
+            {
                 path:"/profile",
                 element:<Profile></Profile>
+            },
+            {
+                path:'/purchase-history',
+                element:<PurchaseHistory></PurchaseHistory>
             }
         ],
     },

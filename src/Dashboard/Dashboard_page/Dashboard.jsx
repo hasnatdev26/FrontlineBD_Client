@@ -8,7 +8,7 @@ const Dashboard = () => {
     const [menuOpen, setMenuOpen] = useState(false);
 
     return (
-        <div className="min-h-screen bg-white flex">
+        <div className="min-h-screen bg-white flex" data-no-translate>
 
             {/* Sidebar */}
             <Sidebar

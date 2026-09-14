@@ -9,6 +9,7 @@ import MobileBottom from "./MobileBottom";
 
 import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
+import { useLanguage } from "../context/LanguageContext";
 
 const PRIMARY = "#498520";
 
@@ -30,6 +31,7 @@ const Navbar = () => {
     } = useUser();
 
     const { wishlistCount } = useWishlist();
+    const { language } = useLanguage();
 
     // =====================================================
     // SCROLL
@@ -626,7 +628,7 @@ const Navbar = () => {
                                 style={{
                                     color: PRIMARY,
                                 }}
-                                aria-label="Profile"
+                                aria-label={language === "German" ? "Profil" : "Profile"}
                             >
                                 <svg
                                     viewBox="0 0 24 24"
@@ -664,7 +666,7 @@ const Navbar = () => {
                                         lg:text-[10px]
                                     "
                                 >
-                                    Profile
+                                    {language === "German" ? "Profil" : "Profile"}
                                 </span>
                             </NavLink>
                         ) : (
