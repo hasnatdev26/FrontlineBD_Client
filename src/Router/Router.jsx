@@ -26,6 +26,7 @@ import Profile from "../Pages/Profile/Profile";
 import PurchaseHistory from "../Pages/purchaseHistory/PurchaseHistory";
 import ContactUs from "../Pages/ContactUs/ContactUs";
 import About from "../Pages/About/About";
+import DashboardPage from "../Dashboard/Dashboard/DashboardPage";
 
 export const router = createBrowserRouter([
     {
@@ -99,6 +100,10 @@ export const router = createBrowserRouter([
             </AdminRoute>
         ),
         children: [
+            {
+            path:'/Control_Panel/0398736',
+            element:<DashboardPage></DashboardPage>
+            },
             {
                 path: "add-product",
                 element: <AddProduct />,

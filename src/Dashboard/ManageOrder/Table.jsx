@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 
 import OrderDetailsModal from "./OrderDetailsModal";
+import { useAdminLocale } from "../context/AdminLocaleContext";
 
 // =====================================================
 // ORDER STATUS OPTIONS
@@ -47,47 +48,12 @@ const Table = ({
     const [statusFilter, setStatusFilter] = useState("all");
     const [dateFilter, setDateFilter] = useState("");
 
-    // =====================================================
-    // FORMAT LOCAL DATE + TIME
-    // ADMIN PANEL USER'S LOCAL TIMEZONE
-    // =====================================================
-    const formatDateTime = (date) => {
-        if (!date) {
-            return {
-                date: "N/A",
-                time: "N/A",
-            };
-        }
+    const { formatDate, formatTime, getDateKey } = useAdminLocale();
 
-        const formattedDate = new Date(date);
-
-        if (Number.isNaN(formattedDate.getTime())) {
-            return {
-                date: "N/A",
-                time: "N/A",
-            };
-        }
-
-        const datePart =
-            formattedDate.toLocaleDateString(undefined, {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-            });
-
-        const timePart =
-            formattedDate.toLocaleTimeString(undefined, {
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: false,
-            });
-
-        return {
-            date: datePart,
-            time: timePart,
-        };
-    };
+    const formatDateTime = (date) => ({
+        date: formatDate(date),
+        time: formatTime(date),
+    });
 
     // =====================================================
     // FORMAT EURO TOTAL
@@ -323,35 +289,12 @@ const Table = ({
             let matchesDate = true;
 
             if (dateFilter) {
-                const orderDate = new Date(
+                const orderDateKey = getDateKey(
                     order?.createdAt
                 );
-
-                if (
-                    Number.isNaN(
-                        orderDate.getTime()
-                    )
-                ) {
-                    matchesDate = false;
-                } else {
-                    const year =
-                        orderDate.getFullYear();
-
-                    const month = String(
-                        orderDate.getMonth() + 1
-                    ).padStart(2, "0");
-
-                    const day = String(
-                        orderDate.getDate()
-                    ).padStart(2, "0");
-
-                    const formattedOrderDate =
-                        `${year}-${month}-${day}`;
-
-                    matchesDate =
-                        formattedOrderDate ===
-                        dateFilter;
-                }
+                matchesDate =
+                    orderDateKey !== null &&
+                    orderDateKey === dateFilter;
             }
 
             return (
@@ -365,6 +308,7 @@ const Table = ({
         searchTerm,
         statusFilter,
         dateFilter,
+        getDateKey,
     ]);
 
     // =====================================================

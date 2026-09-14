@@ -37,11 +37,7 @@ const Sidebar = ({ menuOpen, setMenuOpen }) => {
             path: "/Control_Panel/0398736/manage-users",
             icon: FiUsers,
         },
-        {
-            name: "Manage Review",
-            path: "/Control_Panel/0398736/manage-review",
-            icon: FiStar,
-        },
+        
     ];
 
     const handleLogout = () => {

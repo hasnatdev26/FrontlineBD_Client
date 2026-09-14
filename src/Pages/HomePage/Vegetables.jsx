@@ -131,7 +131,7 @@ const Vegetables = () => {
 
                     {/* RIGHT */}
                     <Link
-                        to="/vegetables"
+                        to="/all-products"
                         className="shrink-0 text-sm font-semibold text-[#498520] transition-colors duration-200 hover:text-[#3d701b]"
                     >
                         View All →

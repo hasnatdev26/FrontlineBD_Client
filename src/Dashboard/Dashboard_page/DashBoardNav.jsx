@@ -4,7 +4,10 @@ import {
     FiUser,
 } from "react-icons/fi";
 
+import { useAdminLocale } from "../context/AdminLocaleContext";
+
 const DashBoardNav = ({ setMenuOpen }) => {
+    const { liveDateTime, timeZone } = useAdminLocale();
 
     return (
         <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30">
@@ -25,6 +28,15 @@ const DashBoardNav = ({ setMenuOpen }) => {
 
             {/* Right */}
             <div className="flex items-center gap-2 sm:gap-4">
+
+                <div className="hidden sm:block text-right leading-tight">
+                    <p className="text-xs font-medium text-gray-800 tabular-nums">
+                        {liveDateTime}
+                    </p>
+                    <p className="text-[11px] text-gray-400">
+                        {timeZone}
+                    </p>
+                </div>
 
                 {/* Notification */}
                 <button className="p-2 rounded-lg hover:bg-gray-100">

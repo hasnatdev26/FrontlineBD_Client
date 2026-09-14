@@ -9,38 +9,11 @@ import {
     FaTrash,
 } from "react-icons/fa";
 
+import { useAdminLocale } from "../context/AdminLocaleContext";
+
 const Table = ({ users = [], setUsers }) => {
     const [loadingId, setLoadingId] = useState(null);
-
-    // =====================================================
-    // FORMAT DATE
-    // Browser / Dashboard Local Timezone
-    // =====================================================
-
-    const formatDate = (date) => {
-        if (!date) return "-";
-
-        return new Date(date).toLocaleDateString(undefined, {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-        });
-    };
-
-    // =====================================================
-    // FORMAT TIME
-    // Browser / Dashboard Local Timezone
-    // =====================================================
-
-    const formatTime = (date) => {
-        if (!date) return "-";
-
-        return new Date(date).toLocaleTimeString(undefined, {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-        });
-    };
+    const { formatDate, formatTime } = useAdminLocale();
 
     // =====================================================
     // BLOCK / UNBLOCK USER

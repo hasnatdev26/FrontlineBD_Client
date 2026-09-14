@@ -3,11 +3,13 @@ import { Outlet } from "react-router-dom";
 
 import Sidebar from "./Sidebar";
 import DashBoardNav from "./DashBoardNav";
+import { AdminLocaleProvider } from "../context/AdminLocaleContext";
 
 const Dashboard = () => {
     const [menuOpen, setMenuOpen] = useState(false);
 
     return (
+        <AdminLocaleProvider>
         <div className="min-h-screen bg-white flex" data-no-translate>
 
             {/* Sidebar */}
@@ -32,6 +34,7 @@ const Dashboard = () => {
             </div>
 
         </div>
+        </AdminLocaleProvider>
     );
 };
 

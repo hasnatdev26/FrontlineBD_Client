@@ -20,7 +20,11 @@ import {
     FaChartBar,
 } from "react-icons/fa";
 
+import { useAdminLocale } from "../context/AdminLocaleContext";
+
 const OrderDetailsModal = ({ order, onClose }) => {
+    const { formatDate, formatTime } = useAdminLocale();
+
     if (!order) return null;
 
     // =====================================================
@@ -65,47 +69,6 @@ const OrderDetailsModal = ({ order, onClose }) => {
             order?.totalAmount ??
             0
     );
-
-    // =====================================================
-    // DATE FORMAT
-    // =====================================================
-
-    const formatDate = (date) => {
-        if (!date) return "N/A";
-
-        const value = new Date(date);
-
-        if (Number.isNaN(value.getTime())) {
-            return "N/A";
-        }
-
-        return value.toLocaleDateString("en-US", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-        });
-    };
-
-    // =====================================================
-    // TIME FORMAT
-    // =====================================================
-
-    const formatTime = (date) => {
-        if (!date) return "N/A";
-
-        const value = new Date(date);
-
-        if (Number.isNaN(value.getTime())) {
-            return "N/A";
-        }
-
-        return value.toLocaleTimeString("en-US", {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: false,
-        });
-    };
 
     // =====================================================
     // PRODUCT HELPERS
