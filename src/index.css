@@ -583,3 +583,11 @@
 .description-preview .ql-editor div {
     overflow-wrap: break-word;
 }
+
+/* =========================================================
+   SWEETALERT2 Z-INDEX OVERRIDE
+========================================================= */
+
+.swal2-container {
+    z-index: 999999 !important;
+}

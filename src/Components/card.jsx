@@ -23,7 +23,7 @@ const Card = ({ product }) => {
     const wished = isWished(_id);
 
     const imageUrl = images?.[0]
-        ? `http://localhost:5000${images[0]}`
+        ? (images[0].startsWith("http://") || images[0].startsWith("https://") ? images[0] : `http://localhost:5000${images[0]}`)
         : null;
 
     const handleWishlist = async (e) => {

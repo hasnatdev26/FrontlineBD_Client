@@ -1,5 +1,6 @@
 import {
     createBrowserRouter,
+    Navigate,
 } from "react-router-dom";
 
 import MainLayout from "../Layout/MainLayout";
@@ -74,20 +75,20 @@ export const router = createBrowserRouter([
                 element: <AllProducts />,
             },
             {
-               path:'/contact-us',
-               element:<ContactUs></ContactUs>
+               path: "contact-us",
+               element: <ContactUs />,
             },
             {
-              path:'/about',
-              element:<About></About>
+              path: "about",
+              element: <About />,
             },
             {
-                path:"/profile",
-                element:<Profile></Profile>
+                path: "profile",
+                element: <Profile />,
             },
             {
-                path:'/purchase-history',
-                element:<PurchaseHistory></PurchaseHistory>
+                path: "purchase-history",
+                element: <PurchaseHistory />,
             }
         ],
     },
@@ -101,8 +102,8 @@ export const router = createBrowserRouter([
         ),
         children: [
             {
-            path:'/Control_Panel/0398736',
-            element:<DashboardPage></DashboardPage>
+                index: true,
+                element: <DashboardPage />,
             },
             {
                 path: "add-product",
@@ -113,9 +114,45 @@ export const router = createBrowserRouter([
                 element: <MangeUsers />,
             },
             {
-                path:"manage-order",
-                element:<ManageOrder></ManageOrder>
+                path: "manage-order",
+                element: <ManageOrder />,
             }
         ],
     },
-]);
+    {
+        path: "/admin",
+        element: (
+            <AdminRoute>
+                <Navigate to="/Control_Panel/0398736" replace />
+            </AdminRoute>
+        ),
+    },
+    {
+        path: "/admin/*",
+        element: (
+            <AdminRoute>
+                <Navigate to="/Control_Panel/0398736" replace />
+            </AdminRoute>
+        ),
+    },
+    {
+        path: "/dashboard",
+        element: (
+            <AdminRoute>
+                <Navigate to="/Control_Panel/0398736" replace />
+            </AdminRoute>
+        ),
+    },
+    {
+        path: "/dashboard/*",
+        element: (
+            <AdminRoute>
+                <Navigate to="/Control_Panel/0398736" replace />
+            </AdminRoute>
+        ),
+    },
+    {
+        path: "*",
+        element: <Navigate to="/" replace />,
+    }
+]);

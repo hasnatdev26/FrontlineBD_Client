@@ -213,13 +213,15 @@ const Profile = () => {
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || "Unable to save profile photo");
 
-            setProfileImage(`http://localhost:5000${data.user.profileImage}`);
+            const newImg = data.user?.profileImage;
+            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `http://localhost:5000${newImg}`) : "");
             setUser(data.user);
             setAuthUser(data.user);
             setProfileNotice("Profile photo saved.");
         } catch (uploadError) {
             console.error("Profile image upload error:", uploadError);
-            setProfileImage(user?.profileImage ? `http://localhost:5000${user.profileImage}` : "");
+            const prevImg = user?.profileImage;
+            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `http://localhost:5000${prevImg}`) : "");
             setProfileNotice(uploadError.message || "Unable to save profile photo.");
         } finally {
             URL.revokeObjectURL(previewUrl);

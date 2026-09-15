@@ -1607,7 +1607,7 @@ const handleStockToggle = async (product) => {
                         <div className="flex items-center justify-start gap-3">
                             {product.images?.[0] ? (
                                 <img
-                                    src={`http://localhost:5000${product.images[0]}`}
+                                    src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
                                     alt={product.productName}
                                     className={`w-12 h-12 rounded-lg object-cover ${
                                         outOfStock
@@ -1919,7 +1919,7 @@ const handleStockToggle = async (product) => {
                                                             />
                                                         ) : currentImage ? (
                                                             <img
-                                                                src={`http://localhost:5000${currentImage}`}
+                                                                src={currentImage.startsWith("http") ? currentImage : `http://localhost:5000${currentImage}`}
                                                                 alt={`Product ${
                                                                     index +
                                                                     1

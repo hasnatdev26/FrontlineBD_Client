@@ -138,7 +138,7 @@ const BottomNav = () => {
                 ? savedImage.startsWith("http")
                     ? savedImage
                     : `http://localhost:5000${savedImage}`
-                : logo
+                : ""
         );
     }, [user]);
 
@@ -1160,7 +1160,7 @@ const BottomNav = () => {
                                                     {product
                                                         .images?.[0] && (
                                                         <img
-                                                            src={`http://localhost:5000${product.images[0]}`}
+                                                            src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
                                                             alt=""
                                                             className="h-full w-full object-contain"
                                                         />
@@ -1444,23 +1444,40 @@ const BottomNav = () => {
     >
         <div
             className="
+                flex
                 h-[90px]
                 w-[90px]
+                items-center
+                justify-center
                 overflow-hidden
                 rounded-full
-                bg-gray-100
+                bg-[#498520]
+                text-white
+                shadow-sm
                 sm:h-[100px]
                 sm:w-[100px]
             "
         >
-            <img
-                src={profilePreview || logo}
-                alt="Profile"
-                className="h-full w-full object-cover"
-                onError={(event) => {
-                    event.currentTarget.src = logo;
-                }}
-            />
+            {profilePreview ? (
+                <img
+                    src={profilePreview}
+                    alt="Profile"
+                    className="h-full w-full object-cover"
+                    onError={() => {
+                        setProfilePreview("");
+                    }}
+                />
+            ) : (
+                <div className="flex h-full w-full items-center justify-center bg-[#498520] text-white">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="h-12 w-12 text-white sm:h-14 sm:w-14"
+                    >
+                        <path d="M12 2a5 5 0 1 0 5 5 5 5 0 0 0-5-5zm0 14a8 8 0 0 0-8 8h16a8 8 0 0 0-8-8z" />
+                    </svg>
+                </div>
+            )}
         </div>
     </label>
 

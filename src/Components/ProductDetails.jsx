@@ -416,7 +416,7 @@ const ProductDetails = () => {
     // ================= IMAGE URL =================
 
     const currentImage = images[selectedImage]
-        ? `http://localhost:5000${images[selectedImage]}`
+        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `http://localhost:5000${images[selectedImage]}`)
         : null;
 
 
@@ -801,7 +801,9 @@ const ProductDetails = () => {
                                 {images.map(
                                     (image, index) => {
                                         const thumbnailUrl =
-                                            `http://localhost:5000${image}`;
+                                            image && (image.startsWith("http://") || image.startsWith("https://"))
+                                                ? image
+                                                : `http://localhost:5000${image}`;
 
                                         return (
                                             <button

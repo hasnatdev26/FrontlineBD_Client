@@ -1,4 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import useUser from "../../Hooks/useUser";
 
 import {
     FiGrid,
@@ -15,6 +16,7 @@ import logo from "../../assets/Logo/logo.png";
 
 const Sidebar = ({ menuOpen, setMenuOpen }) => {
     const navigate = useNavigate();
+    const { logout } = useUser();
 
     const menuItems = [
         {
@@ -40,8 +42,20 @@ const Sidebar = ({ menuOpen, setMenuOpen }) => {
         
     ];
 
-    const handleLogout = () => {
-        navigate("/login");
+    const handleLogout = async () => {
+        if (typeof setMenuOpen === "function") {
+            setMenuOpen(false);
+        }
+
+        try {
+            if (typeof logout === "function") {
+                await logout();
+            }
+        } catch (error) {
+            console.error("Sidebar logout error:", error);
+        } finally {
+            window.location.href = "/login";
+        }
     };
 
     return (
