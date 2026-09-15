@@ -19,7 +19,7 @@ const PurchaseHistory = () => {
                 setError("");
 
                 const response = await fetch(
-                    "http://localhost:5000/customer-only",
+                    "https://api.kolystore.com/customer-only",
                     {
                         method: "GET",
                         credentials: "include",

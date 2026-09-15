@@ -4,7 +4,24 @@ import useUser from "../Hooks/useUser";
 
 export const CartContext = createContext();
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
+
+const getAuthConfig = () => {
+  const token =
+    localStorage.getItem("access-token") ||
+    localStorage.getItem("token");
+
+  const config = {
+    withCredentials: true,
+    headers: {},
+  };
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+};
 
 export const CartProvider = ({ children }) => {
   const { user } = useUser();
@@ -20,9 +37,7 @@ export const CartProvider = ({ children }) => {
     try {
       setLoading(true);
 
-      const response = await axios.get(`${API}/cart`, {
-        withCredentials: true,
-      });
+      const response = await axios.get(`${API}/cart`, getAuthConfig());
 
       if (response.data.success) {
         setCartItems(response.data.items || []);
@@ -65,7 +80,7 @@ export const CartProvider = ({ children }) => {
         color,
         size,
       },
-      { withCredentials: true }
+      getAuthConfig()
     );
 
     if (response.data.success) {
@@ -83,7 +98,7 @@ export const CartProvider = ({ children }) => {
     const response = await axios.patch(
       `${API}/cart/${productId}`,
       { quantity },
-      { withCredentials: true }
+      getAuthConfig()
     );
 
     if (response.data.success) {
@@ -109,7 +124,7 @@ export const CartProvider = ({ children }) => {
     const response = await axios.patch(
       `${API}/cart/${productId}`,
       options,
-      { withCredentials: true }
+      getAuthConfig()
     );
 
     if (response.data.success) {
@@ -126,9 +141,10 @@ export const CartProvider = ({ children }) => {
   };
 
   const removeFromCart = async (productId) => {
-    const response = await axios.delete(`${API}/cart/${productId}`, {
-      withCredentials: true,
-    });
+    const response = await axios.delete(
+      `${API}/cart/${productId}`,
+      getAuthConfig()
+    );
 
     if (response.data.success) {
       setCartItems((prev) =>

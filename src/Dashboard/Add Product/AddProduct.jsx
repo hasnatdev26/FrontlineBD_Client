@@ -172,7 +172,7 @@ const AddProduct = () => {
             const config = getAuthConfig();
 
             const response = await axios.get(
-                "http://localhost:5000/products",
+                "https://api.kolystore.com/products",
                 config
             );
 
@@ -715,7 +715,7 @@ const AddProduct = () => {
 
             const response =
                 await axios.post(
-                    "http://localhost:5000/products",
+                    "https://api.kolystore.com/products",
                     formData,
                     config
                 );

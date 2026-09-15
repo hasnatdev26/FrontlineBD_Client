@@ -14,6 +14,7 @@ import AddProduct from "../Dashboard/Add Product/AddProduct";
 import MangeUsers from "../Dashboard/MangeUsers/MangeUsers";
 
 import AdminRoute from "./AdminRoute";
+import PrivateRoute from "./PrivateRoute";
 
 import ProductDetails from "../Components/ProductDetails";
 import WishList from "../Pages/HomePage/WishList/WishList";
@@ -60,15 +61,15 @@ export const router = createBrowserRouter([
             },
             {
                 path: "wishlist",
-                element: <WishList />,
+                element: <PrivateRoute><WishList /></PrivateRoute>,
             },
             {
                 path: "cart",
-                element: <Cart />,
+                element: <PrivateRoute><Cart /></PrivateRoute>,
             },
             {
                 path: "checkout",
-                element: <Checkout />,
+                element: <PrivateRoute><Checkout /></PrivateRoute>,
             },
             {
                 path: "all-products",
@@ -84,11 +85,11 @@ export const router = createBrowserRouter([
             },
             {
                 path: "profile",
-                element: <Profile />,
+                element: <PrivateRoute><Profile /></PrivateRoute>,
             },
             {
                 path: "purchase-history",
-                element: <PurchaseHistory />,
+                element: <PrivateRoute><PurchaseHistory /></PrivateRoute>,
             }
         ],
     },

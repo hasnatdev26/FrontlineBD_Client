@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 
 import Card from "../../Components/card";
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
 
 const SearchResults = () => {
     const [searchParams] = useSearchParams();

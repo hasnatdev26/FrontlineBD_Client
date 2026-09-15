@@ -24,7 +24,7 @@ const WishList = () => {
                 setLoading(true);
 
                 const response = await axios.get(
-                    "http://localhost:5000/wishlist",
+                    "https://api.kolystore.com/wishlist",
                     {
                         withCredentials: true,
                     }

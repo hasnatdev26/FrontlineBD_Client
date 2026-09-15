@@ -57,7 +57,7 @@ const MobileBottom = () => {
                 setCategoryLoading(true);
 
                 const response = await axios.get(
-                    "http://localhost:5000/categories"
+                    "https://api.kolystore.com/categories"
                 );
 
                 setCategories(response.data?.categories || []);

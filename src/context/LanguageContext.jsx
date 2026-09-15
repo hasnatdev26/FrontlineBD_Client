@@ -1,6 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 const LanguageContext = createContext(null);
+// VITE_API_URL lets each deployment choose its own API. The localhost URL is
+// only valid while developing on this computer.
+const API_URL = import.meta.env.VITE_API_URL || (
+    import.meta.env.DEV ? "https://api.kolystore.com" : "https://api.kolystore.com"
+);
 
 const LANGUAGES = {
     English: { code: "EN", documentLanguage: "en" },
@@ -106,7 +111,7 @@ export const LanguageProvider = ({ children }) => {
         try {
             for (let index = 0; index < missing.length; index += 40) {
                 const texts = missing.slice(index, index + 40);
-                const response = await fetch("http://localhost:5000/translate", {
+                const response = await fetch(`${API_URL}/translate`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ texts, targetLanguage: LANGUAGES[language].code }),

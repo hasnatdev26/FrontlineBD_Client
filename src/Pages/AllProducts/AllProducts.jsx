@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import Card from "../../Components/card";
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
 
 const AllProducts = () => {
     const [products, setProducts] = useState([]);

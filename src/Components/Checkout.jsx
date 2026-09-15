@@ -19,7 +19,7 @@ import {
 import useCart from "../Hooks/useCart";
 import useUser from "../Hooks/useUser";
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
 
 // ============================================================
 // PAYPAL LOGO
@@ -295,6 +295,19 @@ const Checkout = () => {
             //
             // BACKEND WILL QUERY USER USING userId
             // =================================================
+            const token =
+                localStorage.getItem("access-token") ||
+                localStorage.getItem("token");
+
+            const config = {
+                withCredentials: true,
+                headers: {},
+            };
+
+            if (token) {
+                config.headers.Authorization = `Bearer ${token}`;
+            }
+
             const response =
                 await axios.post(
                     `${API}/orders`,
@@ -336,9 +349,7 @@ const Checkout = () => {
                         // user changed/entered address.
                         address,
                     },
-                    {
-                        withCredentials: true,
-                    }
+                    config
                 );
 
             // =================================================

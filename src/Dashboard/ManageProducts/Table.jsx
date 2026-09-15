@@ -177,7 +177,7 @@ const Table = ({ products, onRefresh }) => {
         try {
             const response =
                 await axios.delete(
-                    `http://localhost:5000/admin/products/${product._id}`,
+                    `https://api.kolystore.com/admin/products/${product._id}`,
                     {
                         withCredentials:
                             true,
@@ -357,7 +357,7 @@ const handleStockToggle = async (product) => {
 
         const response =
             await axios.patch(
-                `http://localhost:5000/admin/products/${product._id}/stock-status`,
+                `https://api.kolystore.com/admin/products/${product._id}/stock-status`,
                 {
                     stockStatus: newStockStatus,
                 },
@@ -1306,7 +1306,7 @@ const handleStockToggle = async (product) => {
 
             const response =
                 await axios.patch(
-                    `http://localhost:5000/admin/products/${editProduct._id}`,
+                    `https://api.kolystore.com/admin/products/${editProduct._id}`,
                     data,
                     {
                         withCredentials:
@@ -1607,7 +1607,7 @@ const handleStockToggle = async (product) => {
                         <div className="flex items-center justify-start gap-3">
                             {product.images?.[0] ? (
                                 <img
-                                    src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
+                                    src={product.images[0].startsWith("http") ? product.images[0] : `https://api.kolystore.com${product.images[0]}`}
                                     alt={product.productName}
                                     className={`w-12 h-12 rounded-lg object-cover ${
                                         outOfStock
@@ -1919,7 +1919,7 @@ const handleStockToggle = async (product) => {
                                                             />
                                                         ) : currentImage ? (
                                                             <img
-                                                                src={currentImage.startsWith("http") ? currentImage : `http://localhost:5000${currentImage}`}
+                                                                src={currentImage.startsWith("http") ? currentImage : `https://api.kolystore.com${currentImage}`}
                                                                 alt={`Product ${
                                                                     index +
                                                                     1

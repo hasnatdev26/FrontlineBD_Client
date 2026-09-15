@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Card from "./card";
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
 
 const CategoriesProducts = () => {
     const { categoryName } = useParams();

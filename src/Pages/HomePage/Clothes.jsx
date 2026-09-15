@@ -21,7 +21,7 @@ const Clothes = () => {
                 setError("");
 
                 const response = await axios.get(
-                    "http://localhost:5000/products"
+                    "https://api.kolystore.com/products"
                 );
 
                 const allProducts = response.data?.products || [];

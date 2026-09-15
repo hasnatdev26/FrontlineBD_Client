@@ -28,8 +28,8 @@ const Category = () => {
             try {
                 const [categoryResponse, productResponse] =
                     await Promise.all([
-                        axios.get("http://localhost:5000/categories"),
-                        axios.get("http://localhost:5000/products"),
+                        axios.get("https://api.kolystore.com/categories"),
+                        axios.get("https://api.kolystore.com/products"),
                     ]);
 
                 setCategories(

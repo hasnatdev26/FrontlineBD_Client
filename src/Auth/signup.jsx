@@ -184,7 +184,7 @@ const Signup = () => {
             // =================================================
 
             const response = await fetch(
-                "http://localhost:5000/signup",
+                "https://api.kolystore.com/signup",
                 {
                     method: "POST",
                     headers: {
@@ -240,6 +240,10 @@ const Signup = () => {
                 confirmButtonText: "Continue",
             });
 
+            if (data.token) {
+                localStorage.setItem("access-token", data.token);
+                localStorage.setItem("token", data.token);
+            }
             setUser(data.user);
             navigate("/");
 

@@ -4,7 +4,24 @@ import useUser from "../Hooks/useUser";
 
 export const WishlistContext = createContext();
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
+
+const getAuthConfig = () => {
+  const token =
+    localStorage.getItem("access-token") ||
+    localStorage.getItem("token");
+
+  const config = {
+    withCredentials: true,
+    headers: {},
+  };
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+};
 
 export const WishlistProvider = ({ children }) => {
   const { user } = useUser();
@@ -20,9 +37,7 @@ export const WishlistProvider = ({ children }) => {
     try {
       setLoading(true);
 
-      const response = await axios.get(`${API}/wishlist`, {
-        withCredentials: true,
-      });
+      const response = await axios.get(`${API}/wishlist`, getAuthConfig());
 
       if (response.data.success) {
         setWishlistIds(response.data.productIds || []);
@@ -53,7 +68,7 @@ export const WishlistProvider = ({ children }) => {
     const response = await axios.post(
       `${API}/wishlist`,
       { productId: String(productId) },
-      { withCredentials: true }
+      getAuthConfig()
     );
 
     if (response.data.success) {
@@ -74,7 +89,7 @@ export const WishlistProvider = ({ children }) => {
   const removeFromWishlist = async (productId) => {
     const response = await axios.delete(
       `${API}/wishlist/${productId}`,
-      { withCredentials: true }
+      getAuthConfig()
     );
 
     if (response.data.success) {

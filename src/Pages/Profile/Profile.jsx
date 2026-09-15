@@ -19,6 +19,13 @@ import {
 import { Link } from "react-router-dom";
 import useUser from "../../Hooks/useUser";
 
+const API = "https://api.kolystore.com";
+
+const getAuthHeaders = () => {
+    const token = localStorage.getItem("access-token") || localStorage.getItem("token");
+    return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
 const Profile = () => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -76,7 +83,7 @@ const Profile = () => {
             // Even if local logout function fails,
             // try backend logout directly.
             try {
-                await fetch("http://localhost:5000/logout", {
+                await fetch("https://api.kolystore.com/logout", {
                     method: "POST",
                     credentials: "include",
                 });
@@ -102,10 +109,11 @@ const Profile = () => {
                 setError("");
 
                 const response = await fetch(
-                    "http://localhost:5000/profile",
+                    `${API}/profile`,
                     {
                         method: "GET",
                         credentials: "include",
+                        headers: getAuthHeaders(),
                     }
                 );
 
@@ -128,7 +136,7 @@ const Profile = () => {
                         "";
                 setProfileImage(
                     savedImage && !savedImage.startsWith("http")
-                        ? `http://localhost:5000${savedImage}`
+                        ? `https://api.kolystore.com${savedImage}`
                         : savedImage
                 );
 
@@ -207,21 +215,21 @@ const Profile = () => {
         try {
             const formData = new FormData();
             formData.append("profileImage", file);
-            const response = await fetch("http://localhost:5000/profile/photo", {
-                method: "POST", credentials: "include", body: formData,
+            const response = await fetch(`${API}/profile/photo`, {
+                method: "POST", credentials: "include", headers: getAuthHeaders(), body: formData,
             });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || "Unable to save profile photo");
 
             const newImg = data.user?.profileImage;
-            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `http://localhost:5000${newImg}`) : "");
+            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `https://api.kolystore.com${newImg}`) : "");
             setUser(data.user);
             setAuthUser(data.user);
             setProfileNotice("Profile photo saved.");
         } catch (uploadError) {
             console.error("Profile image upload error:", uploadError);
             const prevImg = user?.profileImage;
-            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `http://localhost:5000${prevImg}`) : "");
+            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `https://api.kolystore.com${prevImg}`) : "");
             setProfileNotice(uploadError.message || "Unable to save profile photo.");
         } finally {
             URL.revokeObjectURL(previewUrl);
@@ -247,10 +255,10 @@ const Profile = () => {
         setSavingAddress(true);
         setProfileNotice("");
         try {
-            const response = await fetch("http://localhost:5000/profile", {
+            const response = await fetch(`${API}/profile`, {
                 method: "PATCH",
                 credentials: "include",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", ...getAuthHeaders() },
                 body: JSON.stringify({ address: cleanAddress }),
             });
             const data = await response.json();

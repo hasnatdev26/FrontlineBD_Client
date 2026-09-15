@@ -79,7 +79,7 @@ const BottomNav = () => {
                 setCategoryLoading(true);
 
                 const response = await axios.get(
-                    "http://localhost:5000/categories"
+                    "https://api.kolystore.com/categories"
                 );
 
                 setCategories(
@@ -102,7 +102,7 @@ const BottomNav = () => {
 
     useEffect(() => {
         axios
-            .get("http://localhost:5000/products")
+            .get("https://api.kolystore.com/products")
             .then((response) =>
                 setSearchProducts(
                     response.data?.products || []
@@ -137,7 +137,7 @@ const BottomNav = () => {
             savedImage
                 ? savedImage.startsWith("http")
                     ? savedImage
-                    : `http://localhost:5000${savedImage}`
+                    : `https://api.kolystore.com${savedImage}`
                 : ""
         );
     }, [user]);
@@ -364,7 +364,7 @@ const BottomNav = () => {
          * formData.append("photo", file);
          *
          * await axios.post(
-         *     "http://localhost:5000/users/profile-photo",
+         *     "https://api.kolystore.com/users/profile-photo",
          *     formData,
          *     {
          *         headers: {
@@ -1160,7 +1160,7 @@ const BottomNav = () => {
                                                     {product
                                                         .images?.[0] && (
                                                         <img
-                                                            src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
+                                                            src={product.images[0].startsWith("http") ? product.images[0] : `https://api.kolystore.com${product.images[0]}`}
                                                             alt=""
                                                             className="h-full w-full object-contain"
                                                         />

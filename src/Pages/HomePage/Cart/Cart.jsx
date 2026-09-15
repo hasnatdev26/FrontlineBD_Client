@@ -14,7 +14,7 @@ import Swal from "sweetalert2";
 import useUser from "../../../Hooks/useUser";
 import useCart from "../../../Hooks/useCart";
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
 
 const getLinePrice = (product) => {
     const discount = Number(product?.discount || 0);

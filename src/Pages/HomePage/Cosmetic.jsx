@@ -21,7 +21,7 @@ const Cosmetic = () => {
                 setError("");
 
                 const response = await axios.get(
-                    "http://localhost:5000/products"
+                    "https://api.kolystore.com/products"
                 );
 
                 // Backend থেকে সরাসরি array আসছে
