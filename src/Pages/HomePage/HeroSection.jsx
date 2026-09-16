@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import {
     FaShoppingCart,
     FaMoneyBillWave,
@@ -7,7 +8,9 @@ import {
     FaPhoneAlt,
     FaUndoAlt,
     FaStar,
+    FaShoppingBag,
 } from "react-icons/fa";
+
 import { Link } from "react-router-dom";
 
 import image1 from "../../assets/Hero_Section/Hero_1.png";
@@ -20,6 +23,7 @@ const HeroSection = () => {
     const [current, setCurrent] = useState(0);
     const [transition, setTransition] = useState(true);
 
+    // ================= AUTO SLIDER =================
     useEffect(() => {
         const interval = setInterval(() => {
             setCurrent((prev) => prev + 1);
@@ -28,6 +32,7 @@ const HeroSection = () => {
         return () => clearInterval(interval);
     }, []);
 
+    // ================= INFINITE SLIDER =================
     useEffect(() => {
         if (current === images.length) {
             const timeout = setTimeout(() => {
@@ -44,7 +49,8 @@ const HeroSection = () => {
     const sliderImages = [...images, images[0]];
 
     return (
-<section className="w-full px-2 pt-2 sm:px-4 sm:pt-4">            <div
+        <section className="w-full px-2 pt-2 sm:px-4 sm:pt-4">
+            <div
                 className="
                     mx-auto
                     grid
@@ -60,11 +66,13 @@ const HeroSection = () => {
                 {/* ================= SLIDER ================= */}
                 <div
                     className="
-                        h-[180px]
+                        w-full
                         overflow-hidden
-                        sm:h-[260px]
-                        md:h-[360px]
+                        aspect-[16/7]
+                        sm:aspect-[16/7]
+                        md:aspect-[16/7]
                         lg:col-span-4
+                        lg:aspect-auto
                         lg:h-full
                     "
                 >
@@ -136,6 +144,7 @@ const HeroSection = () => {
                             "
                         >
                             <FaShoppingCart className="text-[#498520]" />
+
                             <span>Online Shopping</span>
                         </h3>
                     </div>
@@ -156,9 +165,9 @@ const HeroSection = () => {
                         <div className="flex h-full flex-col justify-between gap-1.5">
                             <Feature
                                 icon={
-                                    <FaMoneyBillWave className="text-[#498520]" />
+                                    <FaShoppingBag  className="text-[#498520]" />
                                 }
-                                text="Cash on Delivery"
+                                text="Easy Shopping"
                             />
 
                             <Feature

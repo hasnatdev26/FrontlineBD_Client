@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import axios from "axios";
+import { getProducts } from "../../services/catalogApi";
 
 import { Link } from "react-router-dom";
 
@@ -20,14 +20,10 @@ const Cosmetic = () => {
 
                 setError("");
 
-                const response = await axios.get(
-                    "https://api.kolystore.com/products"
-                );
+                const response = await getProducts();
 
                 // Backend থেকে সরাসরি array আসছে
-                const allProducts = Array.isArray(response.data)
-                    ? response.data
-                    : response.data?.products || [];
+                const allProducts = response;
 
                 console.log("All Products:", allProducts);
 

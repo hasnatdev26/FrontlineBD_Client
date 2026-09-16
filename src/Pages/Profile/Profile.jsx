@@ -19,7 +19,7 @@ import {
 import { Link } from "react-router-dom";
 import useUser from "../../Hooks/useUser";
 
-const API = "https://api.kolystore.com";
+const API = "http://localhost:5000";
 
 const getAuthHeaders = () => {
     const token = localStorage.getItem("access-token") || localStorage.getItem("token");
@@ -83,7 +83,7 @@ const Profile = () => {
             // Even if local logout function fails,
             // try backend logout directly.
             try {
-                await fetch("https://api.kolystore.com/logout", {
+                await fetch("http://localhost:5000/logout", {
                     method: "POST",
                     credentials: "include",
                 });
@@ -136,7 +136,7 @@ const Profile = () => {
                         "";
                 setProfileImage(
                     savedImage && !savedImage.startsWith("http")
-                        ? `https://api.kolystore.com${savedImage}`
+                        ? `http://localhost:5000${savedImage}`
                         : savedImage
                 );
 
@@ -222,14 +222,14 @@ const Profile = () => {
             if (!response.ok || !data.success) throw new Error(data.message || "Unable to save profile photo");
 
             const newImg = data.user?.profileImage;
-            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `https://api.kolystore.com${newImg}`) : "");
+            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `http://localhost:5000${newImg}`) : "");
             setUser(data.user);
             setAuthUser(data.user);
             setProfileNotice("Profile photo saved.");
         } catch (uploadError) {
             console.error("Profile image upload error:", uploadError);
             const prevImg = user?.profileImage;
-            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `https://api.kolystore.com${prevImg}`) : "");
+            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `http://localhost:5000${prevImg}`) : "");
             setProfileNotice(uploadError.message || "Unable to save profile photo.");
         } finally {
             URL.revokeObjectURL(previewUrl);
@@ -787,48 +787,44 @@ const Profile = () => {
                                 </div>
 
                                 {/* BUTTONS */}
-                                <div className="flex flex-col gap-3 sm:flex-row">
+                             <div className="flex flex-col gap-3 sm:flex-row">
 
-                                    {/* PURCHASE HISTORY */}
-                                    <Link
-                                        to="/purchase-history"
-                                        className="flex h-10 items-center justify-center gap-2 border border-gray-200 px-5 text-sm font-semibold text-gray-700 transition hover:border-[#498520] hover:bg-[#498520] hover:text-white"
-                                    >
-                                        <FaHistory size={13} />
-                                        Purchase History
-                                    </Link>
+    {/* PURCHASE HISTORY */}
+    <Link
+        to="/purchase-history"
+        className="flex h-10 items-center justify-center gap-2 border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 transition hover:border-[#498520] hover:bg-[#498520] hover:text-white"
+    >
+        <FaHistory size={13} />
+        Purchase History
+    </Link>
 
-                                    {/* CHANGE PASSWORD */}
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setPasswordModal(true)
-                                        }
-                                        className="flex h-10 items-center justify-center gap-2 border border-[#498520] px-5 text-sm font-semibold text-[#498520] transition hover:bg-[#498520] hover:text-white"
-                                    >
-                                        <FaLock size={13} />
-                                        Change Password
-                                    </button>
+    {/* CHANGE PASSWORD */}
+    <button
+        type="button"
+        onClick={() => setPasswordModal(true)}
+        className="flex h-10 items-center justify-center gap-2 border border-[#498520] bg-[#498520] px-5 text-sm font-semibold text-white transition hover:bg-[#3d711b]"
+    >
+        <FaLock size={13} />
+        Change Password
+    </button>
 
-                                    {/* LOGOUT */}
-                                    <button
-                                        type="button"
-                                        onClick={handleLogout}
-                                        disabled={loggingOut}
-                                        className={`flex h-10 items-center justify-center gap-2 border px-5 text-sm font-semibold transition ${
-                                            loggingOut
-                                                ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400"
-                                                : "border-red-200 text-red-600 hover:bg-red-50"
-                                        }`}
-                                    >
-                                        <FaSignOutAlt size={14} />
+    {/* LOGOUT */}
+    <button
+        type="button"
+        onClick={handleLogout}
+        disabled={loggingOut}
+        className={`flex h-10 items-center justify-center gap-2 border px-5 text-sm font-semibold transition ${
+            loggingOut
+                ? "cursor-not-allowed border-red-200 bg-red-300 text-white"
+                : "border-red-600 bg-red-600 text-white hover:bg-red-700"
+        }`}
+    >
+        <FaSignOutAlt size={14} />
 
-                                        {loggingOut
-                                            ? "Logging out..."
-                                            : "Logout"}
-                                    </button>
+        {loggingOut ? "Logging out..." : "Logout"}
+    </button>
 
-                                </div>
+</div>
                             </div>
                         </div>
                     </div>

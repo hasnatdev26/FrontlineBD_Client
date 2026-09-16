@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 
 import logo from "../../src/assets/Logo/logo.png";
@@ -8,9 +7,9 @@ const PRIMARY = "#498520";
 const Footer = () => {
     const quickLinks = [
         { name: "Home", path: "/" },
-        { name: "Products", path: "/products" },
+        { name: "Products", path: "/all-products" },
         { name: "About", path: "/about" },
-        { name: "Contact", path: "/contact" },
+        { name: "Contact", path: "/contact-us" },
     ];
 
     const contactInfo = [
@@ -32,7 +31,7 @@ const Footer = () => {
                     <circle cx="12" cy="10" r="3" />
                 </svg>
             ),
-            text: "Germany",
+            text: "Wittener Str. 148, 44575 Castrop-Rauxel, Germany",
         },
 
         {
@@ -89,7 +88,7 @@ const Footer = () => {
     const socialLinks = [
         {
             name: "Facebook",
-            href: "#",
+            href: "https://www.facebook.com/profile.php?id=61575431671174",
             icon: (
                 <svg
                     viewBox="0 0 24 24"
@@ -142,33 +141,20 @@ const Footer = () => {
                     fill="currentColor"
                     className="h-[18px] w-[18px]"
                 >
-                    <path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14ZM8.34 18.34V10.1H5.67v8.24h2.67ZM7 8.94a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0-3.1Zm11.34 9.4v-4.52c0-2.42-1.29-3.55-3.02-3.55-1.39 0-2.01.77-2.36 1.3v-1.11H10.3c.03.7 0 8.24 0 8.24h2.67v-4.6c0-.25.02-.5.09-.68.2-.5.66-1.03 1.42-1.03.99 0 1.39.76 1.39 1.87v4.44h2.67Z" />
+                    <path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14ZM8.34 18.34V10.1H5.67v8.24h2.67ZM7 8.94a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0 3.1Zm11.34 9.4v-4.52c0-2.42-1.29-3.55-3.02-3.55-1.39 0-2.01.77-2.36 1.3v-1.11H10.3c.03.7 0 8.24 0 8.24h2.67v-4.6c0-.25.02-.5.09-.68.2-.5.66-1.03 1.42-1.03.99 0 1.39.76 1.39 1.87v4.44h2.67Z" />
                 </svg>
             ),
         },
     ];
 
     return (
-        <footer className="w-full border-t border-gray-200 bg-white">
-
-            {/* 
-                Mobile:
-                X-axis padding = 16px
-
-                Desktop:
-                X-axis padding = 0
-                Same max-width as Navbar
-            */}
+        <footer className="w-full border-t border-gray-200 bg-white pb-[70px] sm:pb-[74px] lg:pb-0">
             <div className="mx-auto w-full max-w-7xl px-4 sm:px-0">
-
                 <div className="py-10 sm:py-12">
 
-                    {/* Main Footer */}
                     <div className="grid grid-cols-1 gap-10 text-left sm:grid-cols-3 sm:gap-8">
 
-                        {/* =================================================
-                            LOGO & ABOUT
-                        ================================================== */}
+                        {/* BRAND */}
                         <div className="flex flex-col items-start">
 
                             <NavLink
@@ -184,19 +170,29 @@ const Footer = () => {
 
                             <p className="mt-4 max-w-sm text-sm leading-relaxed text-gray-600">
                                 Quality products, reliable service, and a
-                                seamless shopping experience — every step of
-                                the way.
+                                seamless shopping experience — every step
+                                of the way.
                             </p>
 
-                            {/* Social Links */}
+                            {/* SOCIAL LINKS */}
                             <div className="mt-5 flex items-center gap-3">
 
                                 {socialLinks.map((social) => (
                                     <a
                                         key={social.name}
                                         href={social.href}
+                                        target={
+                                            social.href !== "#"
+                                                ? "_blank"
+                                                : undefined
+                                        }
+                                        rel={
+                                            social.href !== "#"
+                                                ? "noopener noreferrer"
+                                                : undefined
+                                        }
                                         aria-label={social.name}
-                                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#498520] text-white transition-all duration-200 hover:bg-[#3d701b] hover:-translate-y-0.5"
+                                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#498520] text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#3d701b]"
                                     >
                                         {social.icon}
                                     </a>
@@ -205,11 +201,8 @@ const Footer = () => {
                             </div>
                         </div>
 
-                        {/* =================================================
-                            QUICK LINKS
-                        ================================================== */}
+                        {/* QUICK LINKS */}
                         <div>
-
                             <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-900">
                                 Quick Links
                             </h3>
@@ -238,9 +231,7 @@ const Footer = () => {
                             </ul>
                         </div>
 
-                        {/* =================================================
-                            CONTACT INFO
-                        ================================================== */}
+                        {/* CONTACT */}
                         <div>
 
                             <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-900">
@@ -255,7 +246,6 @@ const Footer = () => {
                                         className="flex items-start gap-3 text-left text-sm text-gray-600"
                                     >
 
-                                        {/* Icon */}
                                         <span
                                             className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center"
                                             style={{
@@ -265,7 +255,6 @@ const Footer = () => {
                                             {item.icon}
                                         </span>
 
-                                        {/* Text */}
                                         {item.href ? (
                                             <a
                                                 href={item.href}
@@ -283,18 +272,28 @@ const Footer = () => {
                                 ))}
 
                             </ul>
-                        </div>
 
+                        </div>
                     </div>
 
-                    {/* =================================================
-                        BOTTOM BAR
-                    ================================================== */}
+                    {/* COPYRIGHT + DEVELOPER */}
                     <div className="mt-10 border-t border-gray-100 pt-6 text-center">
 
                         <p className="text-xs text-gray-500 sm:text-sm">
                             &copy; {new Date().getFullYear()} KolyStore.
                             All rights reserved.
+                        </p>
+
+                        <p className="mt-2 text-xs text-gray-500 sm:text-sm">
+                            Developed by{" "}
+                            <a
+                                href="https://www.facebook.com/profile.php?id=61575431671174"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-[#498520] transition-colors duration-200 hover:text-[#3d701b] hover:underline"
+                            >
+                                Hasnat Evan
+                            </a>
                         </p>
 
                     </div>

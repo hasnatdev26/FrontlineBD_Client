@@ -1,11 +1,10 @@
 
 import { useEffect, useMemo, useState } from "react";
-import axios from "axios";
 import { useSearchParams } from "react-router-dom";
 
 import Card from "../../Components/card";
-
-const API = "https://api.kolystore.com";
+import { getProducts } from "../../services/catalogApi";
+import { matchProductSearch } from "../../utils/productSearch";
 
 const SearchResults = () => {
     const [searchParams] = useSearchParams();
@@ -28,14 +27,8 @@ const SearchResults = () => {
                 setLoading(true);
                 setError("");
 
-                const response = await axios.get(
-                    `${API}/products`
-                );
-
                 if (active) {
-                    setProducts(
-                        response.data?.products || []
-                    );
+                    setProducts(await getProducts());
                 }
             } catch (requestError) {
                 console.error(
@@ -67,27 +60,15 @@ const SearchResults = () => {
     ========================================================= */
 
     const results = useMemo(() => {
-        const keyword = query.toLowerCase();
+        const keyword = query.trim();
 
         if (!keyword) {
             return [];
         }
 
-        return products.filter((product) => {
-            const searchableFields = [
-                product.productName,
-                product.category,
-                product.description,
-                product.productId,
-                product.sku,
-            ];
-
-            return searchableFields.some((value) =>
-                String(value || "")
-                    .toLowerCase()
-                    .includes(keyword)
-            );
-        });
+        return products.filter((product) =>
+            matchProductSearch(product, keyword)
+        );
     }, [products, query]);
 
     return (
@@ -293,4 +274,3 @@ const SearchResults = () => {
 };
 
 export default SearchResults;
-

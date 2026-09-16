@@ -18,11 +18,25 @@ const PurchaseHistory = () => {
                 setLoading(true);
                 setError("");
 
+                const token =
+                    localStorage.getItem("token") ||
+                    localStorage.getItem("access-token") ||
+                    localStorage.getItem("jwt-token");
+
+                const headers = {
+                    "Content-Type": "application/json",
+                };
+
+                if (token) {
+                    headers["Authorization"] = `Bearer ${token}`;
+                }
+
                 const response = await fetch(
-                    "https://api.kolystore.com/customer-only",
+                    "http://localhost:5000/customer-only",
                     {
                         method: "GET",
                         credentials: "include",
+                        headers,
                     }
                 );
 

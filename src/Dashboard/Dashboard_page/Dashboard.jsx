@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import DashBoardNav from "./DashBoardNav";
 import { AdminLocaleProvider } from "../context/AdminLocaleContext";
+import ScrollToTop from "../../Components/ScrollToTop";
 
 const Dashboard = () => {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -11,6 +12,7 @@ const Dashboard = () => {
     return (
         <AdminLocaleProvider>
         <div className="min-h-screen bg-white flex" data-no-translate>
+            <ScrollToTop />
 
             {/* Sidebar */}
             <Sidebar

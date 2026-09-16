@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import useCart from "../Hooks/useCart";
 
 const PRIMARY = "#498520";
 
 const MobileBottom = () => {
+    const location = useLocation();
+    const isCategoryActive = location.pathname.startsWith("/category");
+
     const [categoryOpen, setCategoryOpen] = useState(false);
     const [categories, setCategories] = useState([]);
     const [categoryLoading, setCategoryLoading] = useState(true);
@@ -57,7 +60,7 @@ const MobileBottom = () => {
                 setCategoryLoading(true);
 
                 const response = await axios.get(
-                    "https://api.kolystore.com/categories"
+                    "http://localhost:5000/categories"
                 );
 
                 setCategories(response.data?.categories || []);
@@ -127,9 +130,13 @@ const MobileBottom = () => {
                     {/* =========================
                         HOME
                     ========================== */}
+                    {/* =========================
+                        HOME
+                    ========================== */}
                     <NavLink
                         to="/"
-                        className="
+                        end
+                        className={({ isActive }) => `
                             flex
                             min-w-0
                             flex-1
@@ -138,8 +145,13 @@ const MobileBottom = () => {
                             justify-center
                             gap-0.5
                             pt-1
-                        "
-                        style={{ color: PRIMARY }}
+                            transition-colors
+                            ${
+                                isActive
+                                    ? "text-[#498520] font-semibold"
+                                    : "text-gray-500 font-medium hover:text-[#498520]"
+                            }
+                        `}
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -171,7 +183,6 @@ const MobileBottom = () => {
                         <span
                             className="
                                 text-[9px]
-                                font-medium
                                 sm:text-[10px]
                                 md:text-[11px]
                             "
@@ -186,7 +197,7 @@ const MobileBottom = () => {
                     <button
                         type="button"
                         onClick={() => setCategoryOpen(true)}
-                        className="
+                        className={`
                             flex
                             min-w-0
                             flex-1
@@ -195,8 +206,13 @@ const MobileBottom = () => {
                             justify-center
                             gap-0.5
                             pt-1
-                        "
-                        style={{ color: PRIMARY }}
+                            transition-colors
+                            ${
+                                isCategoryActive
+                                    ? "text-[#498520] font-semibold"
+                                    : "text-gray-500 font-medium hover:text-[#498520]"
+                            }
+                        `}
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -248,7 +264,6 @@ const MobileBottom = () => {
                         <span
                             className="
                                 text-[9px]
-                                font-medium
                                 sm:text-[10px]
                                 md:text-[11px]
                             "
@@ -288,8 +303,8 @@ const MobileBottom = () => {
                         </span>
 
                         <NavLink
-                            to="/shop"
-                            className="
+                            to="/all-products"
+                            className={({ isActive }) => `
                                 absolute
                                 -top-[9px]
                                 flex
@@ -300,15 +315,19 @@ const MobileBottom = () => {
                                 justify-center
                                 rounded-full
                                 border
-                                border-white
                                 shadow-lg
-                                animate-bounce
+                                transition-transform
                                 sm:-top-[10px]
                                 sm:h-[52px]
                                 sm:w-[52px]
                                 md:h-[56px]
                                 md:w-[56px]
-                            "
+                                ${
+                                    isActive
+                                        ? "border-emerald-600 scale-110 ring-2 ring-[#498520] ring-offset-2"
+                                        : "border-white animate-bounce"
+                                }
+                            `}
                             style={{
                                 backgroundColor: PRIMARY,
                                 color: "#ffffff",
@@ -359,7 +378,7 @@ const MobileBottom = () => {
                     ========================== */}
                     <NavLink
                         to="/cart"
-                        className="
+                        className={({ isActive }) => `
                             relative
                             flex
                             min-w-0
@@ -369,8 +388,13 @@ const MobileBottom = () => {
                             justify-center
                             gap-0.5
                             pt-1
-                        "
-                        style={{ color: PRIMARY }}
+                            transition-colors
+                            ${
+                                isActive
+                                    ? "text-[#498520] font-semibold"
+                                    : "text-gray-500 font-medium hover:text-[#498520]"
+                            }
+                        `}
                     >
                         {/* CART ICON */}
                         <div className="relative">
@@ -451,7 +475,6 @@ const MobileBottom = () => {
                         <span
                             className="
                                 text-[9px]
-                                font-medium
                                 sm:text-[10px]
                                 md:text-[11px]
                             "
@@ -464,8 +487,8 @@ const MobileBottom = () => {
                         PURCHASE
                     ========================== */}
                     <NavLink
-                        to="/purchase"
-                        className="
+                        to="/purchase-history"
+                        className={({ isActive }) => `
                             flex
                             min-w-0
                             flex-1
@@ -474,8 +497,13 @@ const MobileBottom = () => {
                             justify-center
                             gap-0.5
                             pt-1
-                        "
-                        style={{ color: PRIMARY }}
+                            transition-colors
+                            ${
+                                isActive || location.pathname === "/purchase"
+                                    ? "text-[#498520] font-semibold"
+                                    : "text-gray-500 font-medium hover:text-[#498520]"
+                            }
+                        `}
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -506,7 +534,6 @@ const MobileBottom = () => {
                         <span
                             className="
                                 text-[9px]
-                                font-medium
                                 sm:text-[10px]
                                 md:text-[11px]
                             "

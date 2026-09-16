@@ -184,7 +184,7 @@ const Signup = () => {
             // =================================================
 
             const response = await fetch(
-                "https://api.kolystore.com/signup",
+                "http://localhost:5000/signup",
                 {
                     method: "POST",
                     headers: {
@@ -245,7 +245,11 @@ const Signup = () => {
                 localStorage.setItem("token", data.token);
             }
             setUser(data.user);
-            navigate("/");
+            if (data.user?.role?.toLowerCase() === "admin") {
+                navigate("/Control_Panel/0398736");
+            } else {
+                navigate("/");
+            }
 
             // =================================================
             // CLEAR FORM

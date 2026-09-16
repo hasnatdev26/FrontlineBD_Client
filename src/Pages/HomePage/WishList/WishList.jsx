@@ -24,7 +24,7 @@ const WishList = () => {
                 setLoading(true);
 
                 const response = await axios.get(
-                    "https://api.kolystore.com/wishlist",
+                    "http://localhost:5000/wishlist",
                     {
                         withCredentials: true,
                     }
@@ -206,7 +206,7 @@ const WishList = () => {
                             text-center
                         "
                     >
-                        <div className="w-full max-w-sm px-4">
+                        <div className="w-full max-w-sm bg-white px-6 py-8 text-center shadow-sm sm:px-8 sm:py-10">
                             <h2 className="text-base font-semibold text-gray-800 sm:text-lg">
                                 Your wishlist is empty
                             </h2>
@@ -218,20 +218,20 @@ const WishList = () => {
                             <Link
                                 to="/"
                                 className="
-                                    mt-5
-                                    inline-flex
-                                    items-center
-                                    justify-center
-                                    bg-[#498520]
-                                    px-5
-                                    py-2.5
-                                    text-xs
-                                    font-medium
-                                    text-white
-                                    transition
-                                    hover:bg-[#3d701b]
-                                    sm:text-sm
-                                "
+            mt-5
+            inline-flex
+            items-center
+            justify-center
+            bg-[#498520]
+            px-5
+            py-2.5
+            text-xs
+            font-medium
+            text-white
+            transition
+            hover:bg-[#3d701b]
+            sm:text-sm
+        "
                             >
                                 Continue Shopping
                             </Link>

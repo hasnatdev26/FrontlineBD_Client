@@ -37,7 +37,7 @@ const ManageOrder = () => {
                 setLoading(true);
 
                 const response = await axios.get(
-                    "https://api.kolystore.com/admin/orders",
+                    "http://localhost:5000/admin/orders",
                     {
                         withCredentials: true,
                     }
@@ -167,7 +167,7 @@ const ManageOrder = () => {
 
         try {
             const response = await axios.patch(
-                `https://api.kolystore.com/admin/orders/${orderDbId}/status`,
+                `http://localhost:5000/admin/orders/${orderDbId}/status`,
                 {
                     orderStatus: newStatus,
                 },
@@ -272,7 +272,7 @@ const ManageOrder = () => {
 
         try {
             const response = await axios.delete(
-                `https://api.kolystore.com/admin/orders/${orderDbId}`,
+                `http://localhost:5000/admin/orders/${orderDbId}`,
                 {
                     withCredentials: true,
                 }

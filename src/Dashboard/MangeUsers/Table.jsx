@@ -60,7 +60,7 @@ const Table = ({ users = [], setUsers }) => {
             // =================================================
 
             const response = await axios.patch(
-                `https://api.kolystore.com/admin/users/${user._id}/status`,
+                `http://localhost:5000/admin/users/${user._id}/status`,
                 {
                     status: newStatus,
                 },
@@ -161,7 +161,7 @@ const Table = ({ users = [], setUsers }) => {
             // =================================================
 
             const response = await axios.delete(
-                `https://api.kolystore.com/admin/users/${user._id}`,
+                `http://localhost:5000/admin/users/${user._id}`,
                 {
                     withCredentials: true,
                 }

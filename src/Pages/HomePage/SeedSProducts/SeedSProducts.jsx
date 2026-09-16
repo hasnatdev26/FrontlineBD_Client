@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import axios from "axios";
+import { getProducts } from "../../../services/catalogApi";
 
 import { Link } from "react-router-dom";
 
@@ -13,17 +13,13 @@ const SeedSProducts = () => {
 
     const [error, setError] = useState("");
 
-    const getSeedProducts = async () => {
+    const getSeedProducts = async (forceRefresh = false) => {
         try {
             setError("");
 
-            const response = await axios.get(
-                "https://api.kolystore.com/products"
-            );
+            const response = await getProducts({ force: forceRefresh });
 
-            const allProducts = Array.isArray(response.data)
-                ? response.data
-                : response.data?.products || [];
+            const allProducts = response;
 
             const seedProducts = allProducts.filter(
                 (product) =>
@@ -49,7 +45,7 @@ const SeedSProducts = () => {
 
         // Product add/update/delete hole abar fetch korbe
         const handleProductChange = () => {
-            getSeedProducts();
+            getSeedProducts(true);
         };
 
         window.addEventListener(

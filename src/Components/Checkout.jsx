@@ -19,7 +19,7 @@ import {
 import useCart from "../Hooks/useCart";
 import useUser from "../Hooks/useUser";
 
-const API = "https://api.kolystore.com";
+const API = "http://localhost:5000";
 
 // ============================================================
 // PAYPAL LOGO
@@ -45,6 +45,39 @@ const getLinePrice = (product) => {
     }
 
     return Number(product?.price || 0);
+};
+
+// ============================================================
+// PRODUCT IMAGE RESOLVER
+// ============================================================
+const getProductImage = (item) => {
+    const product = item?.product || item || {};
+    const rawImage =
+        product.images?.[0] ||
+        product.image ||
+        product.img ||
+        item?.images?.[0] ||
+        item?.image ||
+        item?.img ||
+        "";
+
+    if (!rawImage) return null;
+
+    if (
+        rawImage.startsWith("http://") ||
+        rawImage.startsWith("https://") ||
+        rawImage.startsWith("data:")
+    ) {
+        return rawImage;
+    }
+
+    const host =
+        typeof window !== "undefined" && window.location.hostname === "localhost"
+            ? "http://localhost:5000"
+            : API;
+
+    const path = rawImage.startsWith("/") ? rawImage : `/${rawImage}`;
+    return `${host}${path}`;
 };
 
 // ============================================================
@@ -584,16 +617,14 @@ const Checkout = () => {
                                         />
 
                                         <input
-                                            required
+                                            readOnly
+                                            disabled
                                             type="text"
                                             name="name"
                                             value={
                                                 form.name
                                             }
-                                            onChange={
-                                                handleChange
-                                            }
-                                            className="h-11 w-full  border border-gray-300 pl-10 pr-3 text-sm outline-none transition focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10"
+                                            className="h-11 w-full border border-gray-300 bg-gray-100 pl-10 pr-3 text-sm text-gray-500 cursor-not-allowed outline-none select-none"
                                         />
 
                                     </div>
@@ -613,16 +644,14 @@ const Checkout = () => {
                                         />
 
                                         <input
-                                            required
+                                            readOnly
+                                            disabled
                                             type="email"
                                             name="email"
                                             value={
                                                 form.email
                                             }
-                                            onChange={
-                                                handleChange
-                                            }
-                                            className="h-11 w-full  border border-gray-300 pl-10 pr-3 text-sm outline-none transition focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10"
+                                            className="h-11 w-full border border-gray-300 bg-gray-100 pl-10 pr-3 text-sm text-gray-500 cursor-not-allowed outline-none select-none"
                                         />
 
                                     </div>
@@ -642,16 +671,14 @@ const Checkout = () => {
                                         />
 
                                         <input
-                                            required
+                                            readOnly
+                                            disabled
                                             type="tel"
                                             name="phone"
                                             value={
                                                 form.phone
                                             }
-                                            onChange={
-                                                handleChange
-                                            }
-                                            className="h-11 w-full  border border-gray-300 pl-10 pr-3 text-sm outline-none transition focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10"
+                                            className="h-11 w-full border border-gray-300 bg-gray-100 pl-10 pr-3 text-sm text-gray-500 cursor-not-allowed outline-none select-none"
                                         />
 
                                     </div>
@@ -962,19 +989,21 @@ const Checkout = () => {
                                                 0
                                         );
 
-                                    const image =
-                                        product
-                                            .images?.[0]
-                                            ? `${API}${product.images[0]}`
-                                            : null;
+                                    const image = getProductImage(item);
+                                    const productName =
+                                        product.productName ||
+                                        product.name ||
+                                        item.productName ||
+                                        item.name ||
+                                        "Product";
 
                                     return (
                                         <div
-                                            key={`${item.productId}-${item.color}-${item.size}`}
+                                            key={`${item.productId || item._id}-${item.color}-${item.size}`}
                                             className="flex gap-3"
                                         >
 
-                                            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden  bg-gray-50">
+                                            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden bg-gray-50 border border-gray-100 rounded">
 
                                                 {image ? (
                                                     <img
@@ -982,7 +1011,7 @@ const Checkout = () => {
                                                             image
                                                         }
                                                         alt={
-                                                            product.productName
+                                                            productName
                                                         }
                                                         className="h-full w-full object-contain p-1"
                                                     />
@@ -1001,7 +1030,7 @@ const Checkout = () => {
 
                                                 <p className="line-clamp-2 text-sm font-semibold text-gray-800">
                                                     {
-                                                        product.productName
+                                                        productName
                                                     }
                                                 </p>
 

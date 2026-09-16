@@ -85,7 +85,7 @@ const Login = () => {
 
         try {
             const response = await fetch(
-                'https://api.kolystore.com/login',
+                'http://localhost:5000/login',
                 {
                     method: 'POST',
                     headers: {
@@ -144,7 +144,11 @@ const Login = () => {
                 timerProgressBar: true,
             });
 
-            navigate('/');
+            if (data.user?.role?.toLowerCase() === "admin") {
+                navigate('/Control_Panel/0398736');
+            } else {
+                navigate('/');
+            }
 
         } catch (error) {
             console.error('Login Error:', error);
@@ -181,7 +185,7 @@ const Login = () => {
 
         setForgotLoading(true);
         try {
-            const res = await fetch('https://api.kolystore.com/forgot-password/send-otp', {
+            const res = await fetch('http://localhost:5000/forgot-password/send-otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: forgotEmail.trim() }),
@@ -234,7 +238,7 @@ const Login = () => {
 
         setForgotLoading(true);
         try {
-            const res = await fetch('https://api.kolystore.com/forgot-password/verify-otp', {
+            const res = await fetch('http://localhost:5000/forgot-password/verify-otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: forgotEmail.trim(), otp: forgotOtp.trim() }),
@@ -288,7 +292,7 @@ const Login = () => {
 
         setForgotLoading(true);
         try {
-            const res = await fetch('https://api.kolystore.com/forgot-password/reset-password', {
+            const res = await fetch('http://localhost:5000/forgot-password/reset-password', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

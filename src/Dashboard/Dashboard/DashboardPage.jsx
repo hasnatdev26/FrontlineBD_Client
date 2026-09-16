@@ -415,7 +415,7 @@ const DashboardPage = () => {
             setError("");
 
             const response = await axios.get(
-                "https://api.kolystore.com/admin/dashboard",
+                "http://localhost:5000/admin/dashboard",
                 {
                     withCredentials: true,
                 }

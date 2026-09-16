@@ -1,4 +1,8 @@
 
+import { useEffect, useState } from "react";
+import axios from "axios";
+import Swal from "sweetalert2";
+
 import {
     Mail,
     MapPin,
@@ -14,6 +18,86 @@ const ContactFrom = () => {
         user,
         loading,
     } = useUser();
+
+    const [formData, setFormData] = useState({
+        name: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: "",
+    });
+
+    const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        if (user) {
+            setFormData((prev) => ({
+                ...prev,
+                name: prev.name || user?.name || user?.displayName || user?.firstName || "",
+                email: prev.email || user?.email || "",
+                phone: prev.phone || user?.phone || user?.phoneNumber || user?.mobile || "",
+            }));
+        }
+    }, [user]);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+            await Swal.fire({
+                icon: "warning",
+                title: "Fields Required",
+                text: "Please enter your name, email, and message.",
+                confirmButtonColor: "#498520",
+            });
+            return;
+        }
+
+        try {
+            setSubmitting(true);
+
+            const response = await axios.post(
+                "http://localhost:5000/contact-us",
+                formData
+            );
+
+            if (response.data.success) {
+                await Swal.fire({
+                    icon: "success",
+                    title: "Message Sent!",
+                    text: response.data.message || "Your message has been sent to our team.",
+                    confirmButtonColor: "#498520",
+                });
+
+                setFormData((prev) => ({
+                    ...prev,
+                    subject: "",
+                    message: "",
+                }));
+            }
+        } catch (error) {
+            console.error("Contact form error:", error);
+
+            await Swal.fire({
+                icon: "error",
+                title: "Could not send message",
+                text:
+                    error.response?.data?.message ||
+                    "Something went wrong. Please try again later.",
+                confirmButtonColor: "#498520",
+            });
+        } finally {
+            setSubmitting(false);
+        }
+    };
 
     return (
         <div className="w-full overflow-hidden bg-white">
@@ -299,7 +383,7 @@ const ContactFrom = () => {
 
                             {/* FORM */}
 
-                            <form className="w-full space-y-4 sm:space-y-5">
+                            <form onSubmit={handleSubmit} className="w-full space-y-4 sm:space-y-5">
 
                                 {/* NAME + EMAIL */}
 
@@ -308,17 +392,15 @@ const ContactFrom = () => {
                                     <div className="min-w-0">
 
                                         <label className="mb-1.5 block text-[11px] font-semibold text-gray-700 sm:mb-2 sm:text-xs">
-                                            Your Name
+                                            Your Name *
                                         </label>
 
                                         <input
+                                            required
                                             type="text"
-                                            defaultValue={
-                                                user?.name ||
-                                                user?.displayName ||
-                                                user?.firstName ||
-                                                ""
-                                            }
+                                            name="name"
+                                            value={formData.name}
+                                            onChange={handleChange}
                                             placeholder={
                                                 loading
                                                     ? "Loading..."
@@ -333,12 +415,15 @@ const ContactFrom = () => {
                                     <div className="min-w-0">
 
                                         <label className="mb-1.5 block text-[11px] font-semibold text-gray-700 sm:mb-2 sm:text-xs">
-                                            Email Address
+                                            Email Address *
                                         </label>
 
                                         <input
+                                            required
                                             type="email"
-                                            defaultValue={user?.email || ""}
+                                            name="email"
+                                            value={formData.email}
+                                            onChange={handleChange}
                                             placeholder={
                                                 loading
                                                     ? "Loading..."
@@ -364,12 +449,9 @@ const ContactFrom = () => {
 
                                         <input
                                             type="tel"
-                                            defaultValue={
-                                                user?.phone ||
-                                                user?.phoneNumber ||
-                                                user?.mobile ||
-                                                ""
-                                            }
+                                            name="phone"
+                                            value={formData.phone}
+                                            onChange={handleChange}
                                             placeholder={
                                                 loading
                                                     ? "Loading..."
@@ -389,6 +471,9 @@ const ContactFrom = () => {
 
                                         <input
                                             type="text"
+                                            name="subject"
+                                            value={formData.subject}
+                                            onChange={handleChange}
                                             placeholder="What is this about?"
                                             className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#498520] focus:bg-white focus:ring-4 focus:ring-[#498520]/10 sm:h-12 sm:px-4 sm:text-sm"
                                         />
@@ -405,7 +490,7 @@ const ContactFrom = () => {
                                     <div className="mb-1.5 flex items-center justify-between sm:mb-2">
 
                                         <label className="block text-[11px] font-semibold text-gray-700 sm:text-xs">
-                                            Your Message
+                                            Your Message *
                                         </label>
 
                                         <span className="hidden text-[10px] text-gray-400 sm:block">
@@ -415,6 +500,10 @@ const ContactFrom = () => {
                                     </div>
 
                                     <textarea
+                                        required
+                                        name="message"
+                                        value={formData.message}
+                                        onChange={handleChange}
                                         rows={5}
                                         placeholder="Write your message here..."
                                         className="min-h-[130px] w-full resize-y border border-gray-200 bg-gray-50 px-3.5 py-3 text-xs leading-5 text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#498520] focus:bg-white focus:ring-4 focus:ring-[#498520]/10 sm:min-h-[145px] sm:px-4 sm:py-3.5 sm:text-sm sm:leading-6"
@@ -426,18 +515,21 @@ const ContactFrom = () => {
                                 {/* SUBMIT */}
 
                                 <button
+                                    disabled={submitting}
                                     type="submit"
-                                    className="group flex h-11 w-full items-center justify-center gap-2 bg-[#498520] px-4 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#3d701b] hover:shadow-md active:scale-[0.99] sm:h-12 sm:text-sm"
+                                    className="group flex h-11 w-full items-center justify-center gap-2 bg-[#498520] px-4 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#3d701b] hover:shadow-md active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:h-12 sm:text-sm"
                                 >
                                     <span>
-                                        Send Message
+                                        {submitting ? "Sending..." : "Send Message"}
                                     </span>
 
-                                    <ArrowRight
-                                        size={16}
-                                        strokeWidth={2}
-                                        className="transition-transform duration-200 group-hover:translate-x-1"
-                                    />
+                                    {!submitting && (
+                                        <ArrowRight
+                                            size={16}
+                                            strokeWidth={2}
+                                            className="transition-transform duration-200 group-hover:translate-x-1"
+                                        />
+                                    )}
                                 </button>
 
                             </form>

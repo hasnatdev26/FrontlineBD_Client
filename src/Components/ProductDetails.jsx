@@ -77,7 +77,7 @@ const ProductDetails = () => {
                 }
 
                 const response = await axios.get(
-                    `https://api.kolystore.com/products/${id}`
+                    `http://localhost:5000/products/${id}`
                 );
 
                 const foundProduct = response.data?.product;
@@ -181,7 +181,7 @@ const ProductDetails = () => {
                 setRelatedLoading(true);
 
                 const response = await axios.get(
-                    "https://api.kolystore.com/products"
+                    "http://localhost:5000/products"
                 );
 
                 if (!isMounted) return;
@@ -416,7 +416,7 @@ const ProductDetails = () => {
     // ================= IMAGE URL =================
 
     const currentImage = images[selectedImage]
-        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `https://api.kolystore.com${images[selectedImage]}`)
+        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `http://localhost:5000${images[selectedImage]}`)
         : null;
 
 
@@ -577,11 +577,13 @@ const ProductDetails = () => {
                 name:
                     user?.displayName ||
                     user?.name ||
+                    user?.firstName ||
                     "",
 
                 phone:
                     user?.phone ||
                     user?.phoneNumber ||
+                    user?.mobile ||
                     "",
 
                 email:
@@ -599,20 +601,23 @@ const ProductDetails = () => {
                     trimmedQuestion,
             };
 
-            // Backend API connect করার জন্য data ready
-            console.log(
-                "Question submitted:",
+            const response = await axios.post(
+                "http://localhost:5000/product-questions",
                 questionData
             );
 
-            await Swal.fire({
-                icon: "success",
-                title: "Question submitted",
-                text: "Thank you! Your question has been submitted successfully.",
-                confirmButtonColor: "#498520",
-            });
+            if (response.data.success) {
+                await Swal.fire({
+                    icon: "success",
+                    title: "Question submitted",
+                    text:
+                        response.data.message ||
+                        "Thank you! Your question has been submitted successfully.",
+                    confirmButtonColor: "#498520",
+                });
 
-            setQuestionText("");
+                setQuestionText("");
+            }
         } catch (err) {
             console.error(
                 "Question submit error:",
@@ -622,7 +627,9 @@ const ProductDetails = () => {
             await Swal.fire({
                 icon: "error",
                 title: "Could not submit question",
-                text: "Please try again.",
+                text:
+                    err.response?.data?.message ||
+                    "Something went wrong. Please try again.",
                 confirmButtonColor: "#498520",
             });
         } finally {
@@ -803,7 +810,7 @@ const ProductDetails = () => {
                                         const thumbnailUrl =
                                             image && (image.startsWith("http://") || image.startsWith("https://"))
                                                 ? image
-                                                : `https://api.kolystore.com${image}`;
+                                                : `http://localhost:5000${image}`;
 
                                         return (
                                             <button

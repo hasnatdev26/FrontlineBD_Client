@@ -1,6 +1,8 @@
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import { getProducts } from "../services/catalogApi";
 
 import seeds from "../assets/Category Images/seeds.png";
 import plants from "../assets/Category Images/plants.png";
@@ -26,21 +28,17 @@ const Category = () => {
     useEffect(() => {
         const getData = async () => {
             try {
-                const [categoryResponse, productResponse] =
+                const [categoryResponse, allProducts] =
                     await Promise.all([
-                        axios.get("https://api.kolystore.com/categories"),
-                        axios.get("https://api.kolystore.com/products"),
+                        axios.get("http://localhost:5000/categories"),
+                        getProducts(),
                     ]);
 
                 setCategories(
                     categoryResponse.data?.categories || []
                 );
 
-                setProducts(
-                    productResponse.data?.products ||
-                        productResponse.data ||
-                        []
-                );
+                setProducts(allProducts);
             } catch (error) {
                 console.error("CATEGORY ERROR:", error);
             } finally {
@@ -63,8 +61,8 @@ const Category = () => {
     const marqueeCategories = [...categories, ...categories];
 
     return (
-    <section className="w-full px-3 pt-2 pb-0 sm:px-4 md:px-6 lg:px-8">
-            <div className="mx-auto w-full max-w-7xl">
+<section className="w-full px-3 py-4 sm:px-4 md:px-6 lg:px-8">
+                <div className="mx-auto w-full max-w-7xl">
 
                 {/* ================= HEADER ================= */}
                 <div
@@ -101,8 +99,9 @@ const Category = () => {
                         </p>
                     </div>
 
-                    <button
-                        type="button"
+                    {/* ================= VIEW ALL ================= */}
+                    <Link
+                        to="/all-products"
                         className="
                             shrink-0
                             text-xs
@@ -115,7 +114,7 @@ const Category = () => {
                         "
                     >
                         View All
-                    </button>
+                    </Link>
                 </div>
 
                 {/* ================= LOADING ================= */}

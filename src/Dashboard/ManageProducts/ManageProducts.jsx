@@ -131,7 +131,7 @@ const ManageProducts = () => {
             setError("");
 
             const response = await axios.get(
-                "https://api.kolystore.com/admin/products",
+                "http://localhost:5000/admin/products",
                 {
                     withCredentials: true,
                 }

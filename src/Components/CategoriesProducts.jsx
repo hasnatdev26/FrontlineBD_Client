@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Card from "./card";
-
-const API = "https://api.kolystore.com";
+import { getProducts } from "../services/catalogApi";
 
 const CategoriesProducts = () => {
     const { categoryName } = useParams();
@@ -41,12 +39,7 @@ const CategoriesProducts = () => {
                 setLoading(true);
                 setError("");
 
-                const response = await axios.get(
-                    `${API}/products`
-                );
-
-                const allProducts =
-                    response.data?.products || [];
+                const allProducts = await getProducts();
 
                 if (active) {
                     const filteredProducts =

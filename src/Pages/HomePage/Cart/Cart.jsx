@@ -14,7 +14,7 @@ import Swal from "sweetalert2";
 import useUser from "../../../Hooks/useUser";
 import useCart from "../../../Hooks/useCart";
 
-const API = "https://api.kolystore.com";
+const API = "http://localhost:5000";
 
 const getLinePrice = (product) => {
     const discount = Number(product?.discount || 0);
@@ -40,6 +40,36 @@ const isKgUnit = (unit) => {
         value === "kilogram" ||
         value === "kilograms"
     );
+};
+
+const getProductImage = (item) => {
+    const product = item?.product || item || {};
+    const rawImage =
+        product.images?.[0] ||
+        product.image ||
+        product.img ||
+        item?.images?.[0] ||
+        item?.image ||
+        item?.img ||
+        "";
+
+    if (!rawImage) return null;
+
+    if (
+        rawImage.startsWith("http://") ||
+        rawImage.startsWith("https://") ||
+        rawImage.startsWith("data:")
+    ) {
+        return rawImage;
+    }
+
+    const host =
+        typeof window !== "undefined" && window.location.hostname === "localhost"
+            ? "http://localhost:5000"
+            : API;
+
+    const path = rawImage.startsWith("/") ? rawImage : `/${rawImage}`;
+    return `${host}${path}`;
 };
 
 const Cart = () => {
@@ -316,10 +346,7 @@ const Cart = () => {
                                 const product =
                                     item.product || {};
 
-                                const image =
-                                    product.images?.[0]
-                                        ? `${API}${product.images[0]}`
-                                        : null;
+                                const image = getProductImage(item);
 
                                 const unitPrice =
                                     getLinePrice(product);

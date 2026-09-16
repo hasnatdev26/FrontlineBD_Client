@@ -7,6 +7,8 @@ import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
 import useCart from "../Hooks/useCart";
 import { useLanguage } from "../context/LanguageContext";
+import { getProducts } from "../services/catalogApi";
+import { matchProductSearch } from "../utils/productSearch";
 
 import logo from "../assets/Logo/logo.png";
 
@@ -79,7 +81,7 @@ const BottomNav = () => {
                 setCategoryLoading(true);
 
                 const response = await axios.get(
-                    "https://api.kolystore.com/categories"
+                    "http://localhost:5000/categories"
                 );
 
                 setCategories(
@@ -101,13 +103,8 @@ const BottomNav = () => {
     ========================================================= */
 
     useEffect(() => {
-        axios
-            .get("https://api.kolystore.com/products")
-            .then((response) =>
-                setSearchProducts(
-                    response.data?.products || []
-                )
-            )
+        getProducts()
+            .then((products) => setSearchProducts(products))
             .catch((error) =>
                 console.error(
                     "Search suggestions error:",
@@ -137,7 +134,7 @@ const BottomNav = () => {
             savedImage
                 ? savedImage.startsWith("http")
                     ? savedImage
-                    : `https://api.kolystore.com${savedImage}`
+                    : `http://localhost:5000${savedImage}`
                 : ""
         );
     }, [user]);
@@ -147,24 +144,12 @@ const BottomNav = () => {
     ========================================================= */
 
     const suggestions = useMemo(() => {
-        const keyword = searchTerm.trim().toLowerCase();
+        const keyword = searchTerm.trim();
 
         if (keyword.length < 2) return [];
 
         return searchProducts
-            .filter((product) =>
-                [
-                    product.productName,
-                    product.category,
-                    product.description,
-                    product.productId,
-                    product.sku,
-                ].some((value) =>
-                    String(value || "")
-                        .toLowerCase()
-                        .includes(keyword)
-                )
-            )
+            .filter((product) => matchProductSearch(product, keyword))
             .slice(0, 5);
     }, [searchProducts, searchTerm]);
 
@@ -364,7 +349,7 @@ const BottomNav = () => {
          * formData.append("photo", file);
          *
          * await axios.post(
-         *     "https://api.kolystore.com/users/profile-photo",
+         *     "http://localhost:5000/users/profile-photo",
          *     formData,
          *     {
          *         headers: {
@@ -625,21 +610,23 @@ const BottomNav = () => {
                             <NavLink
                                 key={link.path}
                                 to={link.path}
-                                className="
+                                end={link.path === "/"}
+                                className={({ isActive }) => `
                                     whitespace-nowrap
                                     text-xs
-                                    font-medium
                                     transition
                                     lg:text-sm
                                     xl:text-base
                                     2xl:text-lg
-                                "
-                                style={({ isActive }) => ({
+                                    ${
+                                        isActive
+                                            ? "font-semibold border-b-2 border-[#498520] pb-0.5"
+                                            : "font-medium opacity-80 hover:opacity-100"
+                                    }
+                                `}
+                                style={{
                                     color: PRIMARY,
-                                    fontWeight: isActive
-                                        ? 600
-                                        : 500,
-                                })}
+                                }}
                             >
                                 {link.name}
                             </NavLink>
@@ -1160,7 +1147,7 @@ const BottomNav = () => {
                                                     {product
                                                         .images?.[0] && (
                                                         <img
-                                                            src={product.images[0].startsWith("http") ? product.images[0] : `https://api.kolystore.com${product.images[0]}`}
+                                                            src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
                                                             alt=""
                                                             className="h-full w-full object-contain"
                                                         />

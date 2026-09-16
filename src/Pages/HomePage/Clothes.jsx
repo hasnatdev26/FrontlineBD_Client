@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import axios from "axios";
+import { getProducts } from "../../services/catalogApi";
 
 import { Link } from "react-router-dom";
 
@@ -20,11 +20,7 @@ const Clothes = () => {
 
                 setError("");
 
-                const response = await axios.get(
-                    "https://api.kolystore.com/products"
-                );
-
-                const allProducts = response.data?.products || [];
+                const allProducts = await getProducts();
 
                 const clothesProducts = allProducts.filter(
                     (product) => product.category === "Clothes"
