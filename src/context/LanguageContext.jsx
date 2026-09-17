@@ -4,7 +4,7 @@ const LanguageContext = createContext(null);
 // VITE_API_URL lets each deployment choose its own API. The localhost URL is
 // only valid while developing on this computer.
 const API_URL = import.meta.env.VITE_API_URL || (
-    import.meta.env.DEV ? "http://localhost:5000" : "http://localhost:5000"
+    import.meta.env.DEV ? "https://api.kolystore.com" : "https://api.kolystore.com"
 );
 
 const LANGUAGES = {

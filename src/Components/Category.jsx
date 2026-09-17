@@ -11,10 +11,24 @@ import toys from "../assets/Category Images/toys.png";
 import clothes from "../assets/Category Images/clothes.png";
 import cosmetic from "../assets/Category Images/cosmetic.png";
 
+const DEFAULT_CATEGORIES = [
+    "Seeds",
+    "Plants",
+    "Vegetables",
+    "Toys",
+    "Clothes",
+    "Cosmetic",
+];
+
+const API_BASE =
+    typeof window !== "undefined" && window.location.hostname === "localhost"
+        ? "https://api.kolystore.com"
+        : (import.meta.env.VITE_API_URL || "https://api.kolystore.com");
+
 const Category = () => {
-    const [categories, setCategories] = useState([]);
+    const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
     const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
 
     const categoryImages = {
         Seeds: seeds,
@@ -30,15 +44,17 @@ const Category = () => {
             try {
                 const [categoryResponse, allProducts] =
                     await Promise.all([
-                        axios.get("http://localhost:5000/categories"),
-                        getProducts(),
+                        axios.get(`${API_BASE}/categories`).catch(() => null),
+                        getProducts().catch(() => []),
                     ]);
 
-                setCategories(
-                    categoryResponse.data?.categories || []
-                );
+                if (categoryResponse?.data?.categories?.length > 0) {
+                    setCategories(categoryResponse.data.categories);
+                }
 
-                setProducts(allProducts);
+                if (Array.isArray(allProducts)) {
+                    setProducts(allProducts);
+                }
             } catch (error) {
                 console.error("CATEGORY ERROR:", error);
             } finally {

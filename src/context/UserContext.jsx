@@ -53,7 +53,7 @@ export const UserProvider = ({ children }) => {
       };
 
       const response = await axios.get(
-        "http://localhost:5000/profile",
+        "https://api.kolystore.com/profile",
         config
       );
 
@@ -96,7 +96,7 @@ export const UserProvider = ({ children }) => {
       }
 
       await axios.get(
-        "http://localhost:5000/logout",
+        "https://api.kolystore.com/logout",
         config
       );
     } catch (error) {

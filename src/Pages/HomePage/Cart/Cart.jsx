@@ -14,7 +14,7 @@ import Swal from "sweetalert2";
 import useUser from "../../../Hooks/useUser";
 import useCart from "../../../Hooks/useCart";
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
 
 const getLinePrice = (product) => {
     const discount = Number(product?.discount || 0);
@@ -65,7 +65,7 @@ const getProductImage = (item) => {
 
     const host =
         typeof window !== "undefined" && window.location.hostname === "localhost"
-            ? "http://localhost:5000"
+            ? "https://api.kolystore.com"
             : API;
 
     const path = rawImage.startsWith("/") ? rawImage : `/${rawImage}`;
@@ -771,7 +771,14 @@ const Cart = () => {
                             {/* CHECKOUT */}
                             <button
                                 type="button"
-                                onClick={() => navigate("/checkout")}
+                                onClick={() =>
+                                    navigate("/checkout", {
+                                        state: {
+                                            fromCart: true,
+                                            source: "cart",
+                                        },
+                                    })
+                                }
                                 className="mt-5 flex h-12 w-full items-center justify-center gap-2 bg-[#498520] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#3d701b] active:scale-[0.99]"
                             >
                                 Proceed to Checkout

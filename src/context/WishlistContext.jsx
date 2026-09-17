@@ -4,7 +4,7 @@ import useUser from "../Hooks/useUser";
 
 export const WishlistContext = createContext();
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
 
 const getAuthConfig = () => {
   const token =

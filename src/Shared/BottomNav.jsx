@@ -80,8 +80,15 @@ const BottomNav = () => {
             try {
                 setCategoryLoading(true);
 
+                const apiBase =
+                    typeof window !== "undefined" &&
+                    window.location.hostname === "localhost"
+                        ? "https://api.kolystore.com"
+                        : import.meta.env.VITE_API_URL ||
+                          "https://api.kolystore.com";
+
                 const response = await axios.get(
-                    "http://localhost:5000/categories"
+                    `${apiBase}/categories`
                 );
 
                 setCategories(
@@ -134,7 +141,7 @@ const BottomNav = () => {
             savedImage
                 ? savedImage.startsWith("http")
                     ? savedImage
-                    : `http://localhost:5000${savedImage}`
+                    : `https://api.kolystore.com${savedImage}`
                 : ""
         );
     }, [user]);
@@ -349,7 +356,7 @@ const BottomNav = () => {
          * formData.append("photo", file);
          *
          * await axios.post(
-         *     "http://localhost:5000/users/profile-photo",
+         *     "https://api.kolystore.com/users/profile-photo",
          *     formData,
          *     {
          *         headers: {
@@ -1147,7 +1154,7 @@ const BottomNav = () => {
                                                     {product
                                                         .images?.[0] && (
                                                         <img
-                                                            src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
+                                                            src={product.images[0].startsWith("http") ? product.images[0] : `https://api.kolystore.com${product.images[0]}`}
                                                             alt=""
                                                             className="h-full w-full object-contain"
                                                         />

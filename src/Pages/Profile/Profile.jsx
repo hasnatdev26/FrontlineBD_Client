@@ -18,8 +18,9 @@ import {
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import useUser from "../../Hooks/useUser";
+import Swal from "sweetalert2";
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
 
 const getAuthHeaders = () => {
     const token = localStorage.getItem("access-token") || localStorage.getItem("token");
@@ -47,6 +48,8 @@ const Profile = () => {
 
     // Password
     const [passwordModal, setPasswordModal] = useState(false);
+    const [updatingPassword, setUpdatingPassword] = useState(false);
+    const [passwordError, setPasswordError] = useState("");
 
     const [showCurrentPassword, setShowCurrentPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
@@ -83,7 +86,7 @@ const Profile = () => {
             // Even if local logout function fails,
             // try backend logout directly.
             try {
-                await fetch("http://localhost:5000/logout", {
+                await fetch("https://api.kolystore.com/logout", {
                     method: "POST",
                     credentials: "include",
                 });
@@ -136,7 +139,7 @@ const Profile = () => {
                         "";
                 setProfileImage(
                     savedImage && !savedImage.startsWith("http")
-                        ? `http://localhost:5000${savedImage}`
+                        ? `https://api.kolystore.com${savedImage}`
                         : savedImage
                 );
 
@@ -222,14 +225,14 @@ const Profile = () => {
             if (!response.ok || !data.success) throw new Error(data.message || "Unable to save profile photo");
 
             const newImg = data.user?.profileImage;
-            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `http://localhost:5000${newImg}`) : "");
+            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `https://api.kolystore.com${newImg}`) : "");
             setUser(data.user);
             setAuthUser(data.user);
             setProfileNotice("Profile photo saved.");
         } catch (uploadError) {
             console.error("Profile image upload error:", uploadError);
             const prevImg = user?.profileImage;
-            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `http://localhost:5000${prevImg}`) : "");
+            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `https://api.kolystore.com${prevImg}`) : "");
             setProfileNotice(uploadError.message || "Unable to save profile photo.");
         } finally {
             URL.revokeObjectURL(previewUrl);
@@ -282,11 +285,91 @@ const Profile = () => {
     // =====================================================
     const handlePasswordChange = (event) => {
         const { name, value } = event.target;
+        setPasswordError("");
 
         setPasswordData((previous) => ({
             ...previous,
             [name]: value,
         }));
+    };
+
+    const handleSavePassword = async (e) => {
+        if (e) e.preventDefault();
+        if (updatingPassword) return;
+
+        const { currentPassword, newPassword, confirmPassword } = passwordData;
+
+        if (!currentPassword) {
+            setPasswordError("Please enter your current password.");
+            return;
+        }
+
+        if (!newPassword) {
+            setPasswordError("Please enter a new password.");
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            setPasswordError("New password must be at least 6 characters long.");
+            return;
+        }
+
+        if (!confirmPassword) {
+            setPasswordError("Please confirm your new password.");
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            setPasswordError("New password and confirm password do not match.");
+            return;
+        }
+
+        try {
+            setUpdatingPassword(true);
+            setPasswordError("");
+
+            const response = await fetch(`${API}/change-password`, {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json",
+                    ...getAuthHeaders(),
+                },
+                body: JSON.stringify({
+                    currentPassword,
+                    newPassword,
+                    confirmPassword,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Failed to update password");
+            }
+
+            setPasswordModal(false);
+            setPasswordData({
+                currentPassword: "",
+                newPassword: "",
+                confirmPassword: "",
+            });
+            setShowCurrentPassword(false);
+            setShowNewPassword(false);
+            setShowConfirmPassword(false);
+
+            await Swal.fire({
+                icon: "success",
+                title: "Password Updated",
+                text: data.message || "Your password has been changed successfully.",
+                confirmButtonColor: "#498520",
+            });
+        } catch (err) {
+            console.error("Change Password Error:", err);
+            setPasswordError(err.message || "Unable to update password.");
+        } finally {
+            setUpdatingPassword(false);
+        }
     };
 
     // =====================================================
@@ -801,7 +884,10 @@ const Profile = () => {
     {/* CHANGE PASSWORD */}
     <button
         type="button"
-        onClick={() => setPasswordModal(true)}
+        onClick={() => {
+            setPasswordError("");
+            setPasswordModal(true);
+        }}
         className="flex h-10 items-center justify-center gap-2 border border-[#498520] bg-[#498520] px-5 text-sm font-semibold text-white transition hover:bg-[#3d711b]"
     >
         <FaLock size={13} />
@@ -864,7 +950,13 @@ const Profile = () => {
                         </div>
 
                         {/* BODY */}
-                        <div className="space-y-4 p-5">
+                        <form onSubmit={handleSavePassword} className="space-y-4 p-5">
+
+                            {passwordError && (
+                                <div className="border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-600">
+                                    {passwordError}
+                                </div>
+                            )}
 
                             {/* CURRENT PASSWORD */}
                             <div>
@@ -1012,14 +1104,15 @@ const Profile = () => {
                                 </button>
 
                                 <button
-                                    type="button"
-                                    className="h-10 bg-[#498520] px-5 text-sm font-semibold text-white transition hover:bg-[#3d711b]"
+                                    type="submit"
+                                    disabled={updatingPassword}
+                                    className="h-10 bg-[#498520] px-5 text-sm font-semibold text-white transition hover:bg-[#3d711b] disabled:opacity-50"
                                 >
-                                    Update Password
+                                    {updatingPassword ? "Updating..." : "Update Password"}
                                 </button>
 
                             </div>
-                        </div>
+                        </form>
                     </div>
                 </div>
             )}

@@ -9,12 +9,12 @@ const Vegetables = () => {
     const [error, setError] = useState("");
 
     useEffect(() => {
-        const getVegetableProducts = async () => {
+        const getVegetableProducts = async (forceRefresh = false) => {
             try {
                 setLoading(true);
                 setError("");
 
-                const allProducts = await getProducts();
+                const allProducts = await getProducts({ force: forceRefresh });
 
                 const vegetableProducts = allProducts.filter(
                     (product) => product.category === "Vegetables"
@@ -34,6 +34,18 @@ const Vegetables = () => {
         };
 
         getVegetableProducts();
+        const handleProductChange = () => {
+            getVegetableProducts(true);
+        };
+        window.addEventListener("productChanged", handleProductChange);
+        const pollInterval = setInterval(() => {
+            getVegetableProducts(true);
+        }, 15000);
+
+        return () => {
+            window.removeEventListener("productChanged", handleProductChange);
+            clearInterval(pollInterval);
+        };
     }, []);
 
     // ================= SKELETON CARD =================

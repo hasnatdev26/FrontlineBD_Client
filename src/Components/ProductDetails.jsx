@@ -77,7 +77,7 @@ const ProductDetails = () => {
                 }
 
                 const response = await axios.get(
-                    `http://localhost:5000/products/${id}`
+                    `https://api.kolystore.com/products/${id}`
                 );
 
                 const foundProduct = response.data?.product;
@@ -181,7 +181,7 @@ const ProductDetails = () => {
                 setRelatedLoading(true);
 
                 const response = await axios.get(
-                    "http://localhost:5000/products"
+                    "https://api.kolystore.com/products"
                 );
 
                 if (!isMounted) return;
@@ -416,7 +416,7 @@ const ProductDetails = () => {
     // ================= IMAGE URL =================
 
     const currentImage = images[selectedImage]
-        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `http://localhost:5000${images[selectedImage]}`)
+        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `https://api.kolystore.com${images[selectedImage]}`)
         : null;
 
 
@@ -602,7 +602,7 @@ const ProductDetails = () => {
             };
 
             const response = await axios.post(
-                "http://localhost:5000/product-questions",
+                "https://api.kolystore.com/product-questions",
                 questionData
             );
 
@@ -810,7 +810,7 @@ const ProductDetails = () => {
                                         const thumbnailUrl =
                                             image && (image.startsWith("http://") || image.startsWith("https://"))
                                                 ? image
-                                                : `http://localhost:5000${image}`;
+                                                : `https://api.kolystore.com${image}`;
 
                                         return (
                                             <button

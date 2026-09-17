@@ -43,28 +43,21 @@ const CustomerSupport = () => {
                 {/* ================= HEADER ================= */}
 
                 <div className="mb-7 w-full max-w-2xl sm:mb-9">
-
-                    <div className="mb-2.5 flex items-center gap-2.5 sm:mb-3 sm:gap-3">
-
-                        <span
-                            className="h-px w-7 sm:w-8"
-                            style={{
-                                backgroundColor: primaryColor,
-                            }}
-                        />
-
-                        <span
-                            className="text-[10px] font-bold uppercase tracking-[0.18em] sm:text-[11px]"
-                            style={{
-                                color: primaryColor,
-                                fontFamily: "'Poppins', sans-serif",
-                            }}
-                        >
-                            Customer Support
-                        </span>
-
-                    </div>
-
+<div
+    className="mb-2.5 flex w-fit items-center gap-2.5  px-3 py-2 sm:mb-3 sm:gap-3"
+    style={{
+        backgroundColor: primaryColor,
+    }}
+>
+    <span
+        className="text-[10px] font-bold uppercase tracking-[0.18em] text-white sm:text-[11px]"
+        style={{
+            fontFamily: "'Poppins', sans-serif",
+        }}
+    >
+        Customer Support
+    </span>
+</div>
                     <h2
                         className="text-lg leading-tight tracking-tight text-gray-900 sm:text-xl md:text-2xl lg:text-[30px]"
                         style={{

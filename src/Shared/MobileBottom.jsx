@@ -59,8 +59,15 @@ const MobileBottom = () => {
             try {
                 setCategoryLoading(true);
 
+                const apiBase =
+                    typeof window !== "undefined" &&
+                    window.location.hostname === "localhost"
+                        ? "https://api.kolystore.com"
+                        : import.meta.env.VITE_API_URL ||
+                          "https://api.kolystore.com";
+
                 const response = await axios.get(
-                    "http://localhost:5000/categories"
+                    `${apiBase}/categories`
                 );
 
                 setCategories(response.data?.categories || []);

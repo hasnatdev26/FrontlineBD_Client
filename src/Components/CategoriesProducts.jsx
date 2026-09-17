@@ -34,12 +34,12 @@ const CategoriesProducts = () => {
     useEffect(() => {
         let active = true;
 
-        const loadProducts = async () => {
+        const loadProducts = async (forceRefresh = false) => {
             try {
                 setLoading(true);
                 setError("");
 
-                const allProducts = await getProducts();
+                const allProducts = await getProducts({ force: forceRefresh });
 
                 if (active) {
                     const filteredProducts =
@@ -80,9 +80,18 @@ const CategoriesProducts = () => {
         };
 
         loadProducts();
+        const handleProductChange = () => {
+            loadProducts(true);
+        };
+        window.addEventListener("productChanged", handleProductChange);
+        const pollInterval = setInterval(() => {
+            loadProducts(true);
+        }, 15000);
 
         return () => {
             active = false;
+            window.removeEventListener("productChanged", handleProductChange);
+            clearInterval(pollInterval);
         };
     }, [categorySlug]);
 

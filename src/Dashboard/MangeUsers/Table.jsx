@@ -7,12 +7,46 @@ import {
     FaBan,
     FaCheck,
     FaTrash,
+    FaTimes,
+    FaUser,
+    FaSearchPlus,
 } from "react-icons/fa";
 
 import { useAdminLocale } from "../context/AdminLocaleContext";
 
+const getUserPhotoUrl = (user) => {
+    if (!user) return "";
+    const rawPhoto =
+        user.profileImage ||
+        user.photoURL ||
+        user.photo ||
+        user.image ||
+        user.avatar ||
+        "";
+
+    if (!rawPhoto) return "";
+
+    if (
+        rawPhoto.startsWith("http://") ||
+        rawPhoto.startsWith("https://") ||
+        rawPhoto.startsWith("data:") ||
+        rawPhoto.startsWith("blob:")
+    ) {
+        return rawPhoto;
+    }
+
+    const apiBase =
+        typeof window !== "undefined" && window.location.hostname === "localhost"
+            ? "https://api.kolystore.com"
+            : (import.meta.env.VITE_API_URL || "https://api.kolystore.com");
+
+    const cleanPath = rawPhoto.startsWith("/") ? rawPhoto : `/${rawPhoto}`;
+    return `${apiBase}${cleanPath}`;
+};
+
 const Table = ({ users = [], setUsers }) => {
     const [loadingId, setLoadingId] = useState(null);
+    const [selectedUserPhoto, setSelectedUserPhoto] = useState(null);
     const { formatDate, formatTime } = useAdminLocale();
 
     // =====================================================
@@ -60,7 +94,7 @@ const Table = ({ users = [], setUsers }) => {
             // =================================================
 
             const response = await axios.patch(
-                `http://localhost:5000/admin/users/${user._id}/status`,
+                `https://api.kolystore.com/admin/users/${user._id}/status`,
                 {
                     status: newStatus,
                 },
@@ -161,7 +195,7 @@ const Table = ({ users = [], setUsers }) => {
             // =================================================
 
             const response = await axios.delete(
-                `http://localhost:5000/admin/users/${user._id}`,
+                `https://api.kolystore.com/admin/users/${user._id}`,
                 {
                     withCredentials: true,
                 }
@@ -234,6 +268,12 @@ const Table = ({ users = [], setUsers }) => {
                             #
                         </th>
 
+                        {/* Photo */}
+
+                        <th className="px-6 py-4 text-center text-sm font-semibold text-white">
+                            Photo
+                        </th>
+
                         {/* Customer ID */}
 
                         <th className="px-6 py-4 text-center text-sm font-semibold text-white">
@@ -302,6 +342,8 @@ const Table = ({ users = [], setUsers }) => {
                             const isLoading =
                                 loadingId === user._id;
 
+                            const userPhotoUrl = getUserPhotoUrl(user);
+
                             return (
 
                                 <tr
@@ -317,6 +359,56 @@ const Table = ({ users = [], setUsers }) => {
 
                                     <td className="px-6 py-4 text-center text-sm text-gray-600">
                                         {index + 1}
+                                    </td>
+
+                                    {/* Photo */}
+                                    <td className="px-6 py-4 text-center">
+                                        <div className="flex items-center justify-center">
+                                            {userPhotoUrl ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setSelectedUserPhoto({
+                                                            url: userPhotoUrl,
+                                                            name: user.name || "User",
+                                                            email: user.email || "",
+                                                            customerId: user.customerId || "",
+                                                        })
+                                                    }
+                                                    title="Click to view photo"
+                                                    className="group relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-[#498520] shadow-sm transition-transform duration-200 hover:scale-110"
+                                                >
+                                                    <img
+                                                        src={userPhotoUrl}
+                                                        alt={user.name || "User"}
+                                                        className="h-full w-full object-cover"
+                                                    />
+                                                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                                                        <FaSearchPlus className="text-xs text-white" />
+                                                    </div>
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setSelectedUserPhoto({
+                                                            url: null,
+                                                            name: user.name || "User",
+                                                            email: user.email || "",
+                                                            customerId: user.customerId || "",
+                                                        })
+                                                    }
+                                                    title="Click to view avatar"
+                                                    className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#498520] text-sm font-bold text-white shadow-md transition-transform duration-200 hover:scale-110 hover:bg-[#3b6c19] hover:shadow-lg"
+                                                >
+                                                    {user.name ? (
+                                                        user.name.charAt(0).toUpperCase()
+                                                    ) : (
+                                                        <FaUser className="text-xs text-white" />
+                                                    )}
+                                                </button>
+                                            )}
+                                        </div>
                                     </td>
 
 
@@ -492,7 +584,7 @@ const Table = ({ users = [], setUsers }) => {
                         <tr>
 
                             <td
-                                colSpan="9"
+                                colSpan="10"
                                 className="px-6 py-10 text-center text-gray-500"
                             >
                                 No users found
@@ -505,6 +597,65 @@ const Table = ({ users = [], setUsers }) => {
                 </tbody>
 
             </table>
+
+            {/* =========================================================
+                PHOTO LIGHTBOX MODAL
+            ========================================================= */}
+            {selectedUserPhoto && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+                    onClick={() => setSelectedUserPhoto(null)}
+                >
+                    <div
+                        className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white p-6 shadow-2xl transition-all"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Close Button */}
+                        <button
+                            type="button"
+                            onClick={() => setSelectedUserPhoto(null)}
+                            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-red-100 hover:text-red-600"
+                        >
+                            <FaTimes size={16} />
+                        </button>
+
+                        {/* Modal Header */}
+                        <div className="mb-4 text-center">
+                            <h3 className="text-lg font-bold text-gray-800">
+                                {selectedUserPhoto.name}
+                            </h3>
+                            {selectedUserPhoto.email && (
+                                <p className="text-xs text-gray-500">
+                                    {selectedUserPhoto.email}
+                                </p>
+                            )}
+                            {selectedUserPhoto.customerId && (
+                                <span className="mt-2 inline-block rounded-full bg-[#498520]/10 px-3 py-0.5 text-xs font-semibold text-[#498520]">
+                                    ID: {selectedUserPhoto.customerId}
+                                </span>
+                            )}
+                        </div>
+
+                        {/* Photo Display */}
+                        <div className="flex items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 p-3">
+                            {selectedUserPhoto.url ? (
+                                <img
+                                    src={selectedUserPhoto.url}
+                                    alt={selectedUserPhoto.name}
+                                    className="max-h-[380px] w-full rounded-lg object-contain shadow-md"
+                                />
+                            ) : (
+                                <div className="flex h-48 w-48 flex-col items-center justify-center rounded-full bg-[#498520] text-white shadow-xl border-4 border-[#3b6c19]/40">
+                                    <FaUser size={56} className="text-white drop-shadow-md" />
+                                    <span className="mt-2 text-xs font-semibold text-white/90">
+                                        No Custom Photo
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
 
         </div>
     );

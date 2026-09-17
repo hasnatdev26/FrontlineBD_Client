@@ -14,13 +14,13 @@ const Cosmetic = () => {
     const [error, setError] = useState("");
 
     useEffect(() => {
-        const getCosmeticProducts = async () => {
+        const getCosmeticProducts = async (forceRefresh = false) => {
             try {
                 setLoading(true);
 
                 setError("");
 
-                const response = await getProducts();
+                const response = await getProducts({ force: forceRefresh });
 
                 // Backend থেকে সরাসরি array আসছে
                 const allProducts = response;
@@ -49,6 +49,18 @@ const Cosmetic = () => {
         };
 
         getCosmeticProducts();
+        const handleProductChange = () => {
+            getCosmeticProducts(true);
+        };
+        window.addEventListener("productChanged", handleProductChange);
+        const pollInterval = setInterval(() => {
+            getCosmeticProducts(true);
+        }, 15000);
+
+        return () => {
+            window.removeEventListener("productChanged", handleProductChange);
+            clearInterval(pollInterval);
+        };
     }, []);
 
     // ================= SKELETON CARD =================

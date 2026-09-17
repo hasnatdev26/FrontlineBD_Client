@@ -65,7 +65,7 @@ const ContactFrom = () => {
             setSubmitting(true);
 
             const response = await axios.post(
-                "http://localhost:5000/contact-us",
+                "https://api.kolystore.com/contact-us",
                 formData
             );
 
@@ -111,21 +111,18 @@ const ContactFrom = () => {
 
                     <div className="mb-7 w-full max-w-2xl sm:mb-9">
 
-                        <div className="mb-2.5 flex items-center gap-2.5 sm:mb-3 sm:gap-3">
-
-                            <span className="h-px w-7 bg-[#498520] sm:w-8" />
-
-                            <span
-                                className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#498520] sm:text-[11px]"
-                                style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
-                            >
-                                Contact Us
-                            </span>
-
-                        </div>
-
+                        <div
+    className="mb-2.5 flex w-fit items-center gap-2.5  bg-[#498520] px-3 py-2 sm:mb-3 sm:gap-3"
+>
+    <span
+        className="text-[10px] font-bold uppercase tracking-[0.18em] text-white sm:text-[11px]"
+        style={{
+            fontFamily: "'Poppins', sans-serif",
+        }}
+    >
+        Contact Us
+    </span>
+</div>
 
                         <h2
                             className="text-lg leading-tight tracking-tight text-gray-900 sm:text-xl md:text-2xl lg:text-[30px]"

@@ -14,13 +14,13 @@ const Clothes = () => {
     const [error, setError] = useState("");
 
     useEffect(() => {
-        const getClothesProducts = async () => {
+        const getClothesProducts = async (forceRefresh = false) => {
             try {
                 setLoading(true);
 
                 setError("");
 
-                const allProducts = await getProducts();
+                const allProducts = await getProducts({ force: forceRefresh });
 
                 const clothesProducts = allProducts.filter(
                     (product) => product.category === "Clothes"
@@ -40,6 +40,18 @@ const Clothes = () => {
         };
 
         getClothesProducts();
+        const handleProductChange = () => {
+            getClothesProducts(true);
+        };
+        window.addEventListener("productChanged", handleProductChange);
+        const pollInterval = setInterval(() => {
+            getClothesProducts(true);
+        }, 15000);
+
+        return () => {
+            window.removeEventListener("productChanged", handleProductChange);
+            clearInterval(pollInterval);
+        };
     }, []);
 
     // ================= SKELETON CARD =================

@@ -19,7 +19,7 @@ import {
 import useCart from "../Hooks/useCart";
 import useUser from "../Hooks/useUser";
 
-const API = "http://localhost:5000";
+const API = "https://api.kolystore.com";
 
 // ============================================================
 // PAYPAL LOGO
@@ -73,7 +73,7 @@ const getProductImage = (item) => {
 
     const host =
         typeof window !== "undefined" && window.location.hostname === "localhost"
-            ? "http://localhost:5000"
+            ? "https://api.kolystore.com"
             : API;
 
     const path = rawImage.startsWith("/") ? rawImage : `/${rawImage}`;
@@ -197,6 +197,38 @@ const Checkout = () => {
             setEditingAddress(true);
         }
     }, [user]);
+
+    // ========================================================
+    // PREVENT MANUAL URL ACCESS & EMPTY CHECKOUT REDIRECT
+    // ========================================================
+    useEffect(() => {
+        if (cartLoading || userLoading) {
+            return;
+        }
+
+        const isManualNavigation =
+            !location.state ||
+            (!location.state.fromCart &&
+                location.state.source !== "single");
+
+        const hasNoItems = items.length === 0;
+
+        if (isManualNavigation || hasNoItems) {
+            navigate(
+                cartItems.length > 0 ? "/cart" : "/all-products",
+                {
+                    replace: true,
+                }
+            );
+        }
+    }, [
+        cartLoading,
+        userLoading,
+        location.state,
+        items.length,
+        cartItems.length,
+        navigate,
+    ]);
 
     // ========================================================
     // SUBTOTAL
@@ -403,8 +435,8 @@ const Checkout = () => {
                 text:
                     paymentMethod ===
                     "paypal"
-                        ? `Order ${response.data.orderId} is ready for PayPal payment.`
-                        : `Order ${response.data.orderId} is ready for bank transfer.`,
+                        ? `Order ${response.data.orderId} `
+                        : `Order ${response.data.orderId} `,
 
                 confirmButtonColor:
                     "#498520",

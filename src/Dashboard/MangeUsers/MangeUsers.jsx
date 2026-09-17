@@ -178,7 +178,7 @@ const MangeUsers = () => {
             setError("");
 
             const response = await axios.get(
-                "http://localhost:5000/admin/users",
+                "https://api.kolystore.com/admin/users",
                 {
                     withCredentials: true,
                 }

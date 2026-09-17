@@ -48,12 +48,17 @@ const SeedSProducts = () => {
             getSeedProducts(true);
         };
 
+        const pollInterval = setInterval(() => {
+            getSeedProducts(true);
+        }, 15000);
+
         window.addEventListener(
             "productChanged",
             handleProductChange
         );
 
         return () => {
+            clearInterval(pollInterval);
             window.removeEventListener(
                 "productChanged",
                 handleProductChange

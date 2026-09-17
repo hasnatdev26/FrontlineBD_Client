@@ -184,7 +184,7 @@ const Signup = () => {
             // =================================================
 
             const response = await fetch(
-                "http://localhost:5000/signup",
+                "https://api.kolystore.com/signup",
                 {
                     method: "POST",
                     headers: {
@@ -756,11 +756,7 @@ const Signup = () => {
                     </div>
                 </div>
 
-                {/* Copyright */}
-
-                <p className="text-center text-xs text-gray-400 mt-5 px-4">
-                    © {new Date().getFullYear()} All rights reserved.
-                </p>
+             
 
             </div>
         </div>

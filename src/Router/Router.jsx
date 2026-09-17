@@ -15,6 +15,7 @@ import MangeUsers from "../Dashboard/MangeUsers/MangeUsers";
 
 import AdminRoute from "./AdminRoute";
 import PrivateRoute from "./PrivateRoute";
+import PublicRoute from "./PublicRoute";
 
 import ProductDetails from "../Components/ProductDetails";
 import WishList from "../Pages/HomePage/WishList/WishList";
@@ -41,11 +42,19 @@ export const router = createBrowserRouter([
             },
             {
                 path: "signup",
-                element: <Signup />,
+                element: (
+                    <PublicRoute>
+                        <Signup />
+                    </PublicRoute>
+                ),
             },
             {
                 path: "login",
-                element: <Login />,
+                element: (
+                    <PublicRoute>
+                        <Login />
+                    </PublicRoute>
+                ),
             },
             {
                 path: "product/:id",

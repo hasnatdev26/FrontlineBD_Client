@@ -32,7 +32,7 @@ const PurchaseHistory = () => {
                 }
 
                 const response = await fetch(
-                    "http://localhost:5000/customer-only",
+                    "https://api.kolystore.com/customer-only",
                     {
                         method: "GET",
                         credentials: "include",
@@ -273,6 +273,80 @@ const PurchaseHistory = () => {
         );
     };
 
+    /* =========================================
+       MOBILE CARD SKELETON
+    ========================================= */
+
+    const MobileSkeletonCard = ({ index }) => {
+        return (
+            <div
+                className="mobile-skeleton-card"
+                key={index}
+            >
+                {/* HEADER */}
+                <div className="mobile-skeleton-header">
+                    <div className="mobile-skeleton-header-info">
+                        <div className="skeleton skeleton-mobile-label" />
+                        <div className="skeleton skeleton-mobile-id" />
+                    </div>
+                    <div className="skeleton skeleton-mobile-status" />
+                </div>
+
+                {/* DATE */}
+                <div className="mobile-skeleton-date">
+                    <div className="skeleton skeleton-mobile-date-label" />
+                    <div className="skeleton skeleton-mobile-date-val" />
+                </div>
+
+                {/* PRODUCTS */}
+                <div className="mobile-skeleton-products-section">
+                    <div className="skeleton skeleton-mobile-section-title" />
+                    <div className="mobile-skeleton-products-list">
+                        <div className="mobile-skeleton-product">
+                            <div className="skeleton skeleton-mobile-product-img" />
+                            <div className="mobile-skeleton-product-info">
+                                <div className="skeleton skeleton-mobile-product-title" />
+                                <div className="skeleton skeleton-mobile-product-qty" />
+                            </div>
+                        </div>
+                        <div className="mobile-skeleton-product">
+                            <div className="skeleton skeleton-mobile-product-img" />
+                            <div className="mobile-skeleton-product-info">
+                                <div className="skeleton skeleton-mobile-product-title-short" />
+                                <div className="skeleton skeleton-mobile-product-qty" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* FOOTER */}
+                <div className="mobile-skeleton-footer">
+                    <div className="mobile-skeleton-total">
+                        <div className="skeleton skeleton-mobile-total-label" />
+                        <div className="skeleton skeleton-mobile-total-val" />
+                    </div>
+                    <div className="skeleton skeleton-mobile-btn" />
+                </div>
+            </div>
+        );
+    };
+
+    const MobilePurchaseHistorySkeleton = () => {
+        return (
+            <div className="mobile-skeleton-wrapper">
+                {Array.from(
+                    { length: 3 },
+                    (_, index) => (
+                        <MobileSkeletonCard
+                            index={index}
+                            key={index}
+                        />
+                    )
+                )}
+            </div>
+        );
+    };
+
     return (
         <div className="purchase-history-page">
 
@@ -329,7 +403,14 @@ const PurchaseHistory = () => {
                 ===================================== */}
 
                 {loading && (
-                    <PurchaseHistorySkeleton />
+                    <>
+                        <div className="desktop-skeleton-container">
+                            <PurchaseHistorySkeleton />
+                        </div>
+                        <div className="mobile-skeleton-container">
+                            <MobilePurchaseHistorySkeleton />
+                        </div>
+                    </>
                 )}
 
                 {/* =====================================
@@ -527,6 +608,181 @@ const PurchaseHistory = () => {
 
                 .mobile-cards {
                     display: none;
+                }
+
+                .desktop-skeleton-container {
+                    display: block;
+                }
+
+                .mobile-skeleton-container {
+                    display: none;
+                }
+
+                /* =========================================
+                   MOBILE SKELETON CARD
+                ========================================= */
+
+                .mobile-skeleton-wrapper {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    width: 100%;
+                }
+
+                .mobile-skeleton-card {
+                    width: 100%;
+                    background: #ffffff;
+                    border: 1px solid #e1e5e9;
+                    padding: 14px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                }
+
+                .mobile-skeleton-header {
+                    display: flex;
+                    align-items: flex-start;
+                    justify-content: space-between;
+                    gap: 10px;
+                    padding-bottom: 11px;
+                    border-bottom: 1px solid #edf0f2;
+                }
+
+                .mobile-skeleton-header-info {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 6px;
+                }
+
+                .skeleton-mobile-label {
+                    width: 42px;
+                    height: 9px;
+                    border-radius: 2px;
+                }
+
+                .skeleton-mobile-id {
+                    width: 85px;
+                    height: 14px;
+                    border-radius: 3px;
+                }
+
+                .skeleton-mobile-status {
+                    width: 70px;
+                    height: 24px;
+                    border-radius: 2px;
+                }
+
+                .mobile-skeleton-date {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 10px;
+                    padding: 4px 0 8px 0;
+                }
+
+                .skeleton-mobile-date-label {
+                    width: 60px;
+                    height: 10px;
+                    border-radius: 2px;
+                }
+
+                .skeleton-mobile-date-val {
+                    width: 110px;
+                    height: 10px;
+                    border-radius: 2px;
+                }
+
+                .mobile-skeleton-products-section {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                    padding-top: 2px;
+                }
+
+                .skeleton-mobile-section-title {
+                    width: 70px;
+                    height: 10px;
+                    border-radius: 2px;
+                }
+
+                .mobile-skeleton-products-list {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                }
+
+                .mobile-skeleton-product {
+                    display: flex;
+                    align-items: center;
+                    gap: 9px;
+                }
+
+                .skeleton-mobile-product-img {
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 4px;
+                    flex-shrink: 0;
+                }
+
+                .mobile-skeleton-product-info {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 6px;
+                    flex: 1;
+                }
+
+                .skeleton-mobile-product-title {
+                    width: 140px;
+                    max-width: 80%;
+                    height: 11px;
+                    border-radius: 2px;
+                }
+
+                .skeleton-mobile-product-title-short {
+                    width: 90px;
+                    max-width: 60%;
+                    height: 11px;
+                    border-radius: 2px;
+                }
+
+                .skeleton-mobile-product-qty {
+                    width: 35px;
+                    height: 9px;
+                    border-radius: 2px;
+                }
+
+                .mobile-skeleton-footer {
+                    margin-top: 4px;
+                    padding-top: 11px;
+                    border-top: 1px solid #edf0f2;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 10px;
+                }
+
+                .mobile-skeleton-total {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 5px;
+                }
+
+                .skeleton-mobile-total-label {
+                    width: 55px;
+                    height: 9px;
+                    border-radius: 2px;
+                }
+
+                .skeleton-mobile-total-val {
+                    width: 75px;
+                    height: 15px;
+                    border-radius: 3px;
+                }
+
+                .skeleton-mobile-btn {
+                    width: 92px;
+                    height: 32px;
+                    border-radius: 4px;
                 }
 
                 /* =========================================
@@ -976,26 +1232,14 @@ const PurchaseHistory = () => {
                         display: block;
                     }
 
-                    /* SKELETON */
+                    /* SKELETON DISPLAY SWITCH */
 
-                    .skeleton-card {
-                        width: 100%;
-                        overflow-x: auto;
+                    .desktop-skeleton-container {
+                        display: none;
                     }
 
-                    .skeleton-table-header,
-                    .skeleton-body,
-                    .skeleton-footer {
-                        min-width: 760px;
-                    }
-
-                    .skeleton-order-row {
-                        min-height: 70px;
-                    }
-
-                    .skeleton-product-image {
-                        width: 35px;
-                        height: 35px;
+                    .mobile-skeleton-container {
+                        display: block;
                     }
 
                 }

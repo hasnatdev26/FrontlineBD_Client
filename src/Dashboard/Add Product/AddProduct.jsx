@@ -20,6 +20,7 @@ import ManageProducts from "../ManageProducts/ManageProducts";
 import DescriptionEditor, {
     getCleanDescription,
 } from "./DescriptionEditor";
+import { clearProductsCache } from "../../services/catalogApi";
 
 const AddProduct = () => {
     // =====================================================
@@ -172,7 +173,7 @@ const AddProduct = () => {
             const config = getAuthConfig();
 
             const response = await axios.get(
-                "http://localhost:5000/products",
+                "https://api.kolystore.com/products",
                 config
             );
 
@@ -715,7 +716,7 @@ const AddProduct = () => {
 
             const response =
                 await axios.post(
-                    "http://localhost:5000/products",
+                    "https://api.kolystore.com/products",
                     formData,
                     config
                 );
@@ -735,6 +736,7 @@ const AddProduct = () => {
                 // THIS UPDATES ALL TOP CARDS
                 // =================================================
 
+                clearProductsCache();
                 await fetchProducts();
 
                 // =================================================
