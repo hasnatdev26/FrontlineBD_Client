@@ -23,6 +23,23 @@ const getAuthConfig = () => {
   return config;
 };
 
+const getGuestWishlist = () => {
+  try {
+    const data = localStorage.getItem("guest_wishlist");
+    return data ? JSON.parse(data) : [];
+  } catch {
+    return [];
+  }
+};
+
+const setGuestWishlistStorage = (items) => {
+  try {
+    localStorage.setItem("guest_wishlist", JSON.stringify(items));
+  } catch (err) {
+    console.error("Set guest wishlist error", err);
+  }
+};
+
 export const WishlistProvider = ({ children }) => {
   const { user } = useUser();
   const [wishlistIds, setWishlistIds] = useState([]);
@@ -30,12 +47,28 @@ export const WishlistProvider = ({ children }) => {
 
   const fetchWishlist = useCallback(async () => {
     if (!user) {
-      setWishlistIds([]);
+      setWishlistIds(getGuestWishlist());
       return;
     }
 
     try {
       setLoading(true);
+
+      const guestItems = getGuestWishlist();
+      if (guestItems.length > 0) {
+        for (const pid of guestItems) {
+          try {
+            await axios.post(
+              `${API}/wishlist`,
+              { productId: String(pid) },
+              getAuthConfig()
+            );
+          } catch {
+            // ignore sync errors
+          }
+        }
+        localStorage.removeItem("guest_wishlist");
+      }
 
       const response = await axios.get(`${API}/wishlist`, getAuthConfig());
 
@@ -65,16 +98,26 @@ export const WishlistProvider = ({ children }) => {
   };
 
   const addToWishlist = async (productId) => {
+    const id = String(productId);
+
+    if (!user) {
+      const current = getGuestWishlist();
+      if (!current.includes(id)) {
+        const updated = [...current, id];
+        setGuestWishlistStorage(updated);
+        setWishlistIds(updated);
+      }
+      return { success: true };
+    }
+
     const response = await axios.post(
       `${API}/wishlist`,
-      { productId: String(productId) },
+      { productId: id },
       getAuthConfig()
     );
 
     if (response.data.success) {
       setWishlistIds((prev) => {
-        const id = String(productId);
-
         if (prev.includes(id)) {
           return prev;
         }
@@ -87,6 +130,16 @@ export const WishlistProvider = ({ children }) => {
   };
 
   const removeFromWishlist = async (productId) => {
+    const id = String(productId);
+
+    if (!user) {
+      const current = getGuestWishlist();
+      const updated = current.filter((item) => item !== id);
+      setGuestWishlistStorage(updated);
+      setWishlistIds(updated);
+      return { success: true };
+    }
+
     const response = await axios.delete(
       `${API}/wishlist/${productId}`,
       getAuthConfig()
@@ -94,7 +147,7 @@ export const WishlistProvider = ({ children }) => {
 
     if (response.data.success) {
       setWishlistIds((prev) =>
-        prev.filter((id) => id !== String(productId))
+        prev.filter((item) => item !== id)
       );
     }
 

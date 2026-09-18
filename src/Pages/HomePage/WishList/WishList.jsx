@@ -15,8 +15,26 @@ const WishList = () => {
     useEffect(() => {
         const getWishlist = async () => {
             if (!user) {
-                setProducts([]);
-                setLoading(false);
+                if (!wishlistIds || wishlistIds.length === 0) {
+                    setProducts([]);
+                    setLoading(false);
+                    return;
+                }
+
+                try {
+                    setLoading(true);
+                    const res = await axios.get("https://api.kolystore.com/products");
+                    const allProducts = res.data?.products || (Array.isArray(res.data) ? res.data : []);
+                    const filtered = allProducts.filter((p) =>
+                        wishlistIds.includes(String(p._id))
+                    );
+                    setProducts(filtered);
+                } catch (err) {
+                    console.error("Guest wishlist error:", err);
+                    setProducts([]);
+                } finally {
+                    setLoading(false);
+                }
                 return;
             }
 
@@ -51,24 +69,14 @@ const WishList = () => {
     // ================= PRODUCT SKELETON =================
     const ProductSkeleton = () => (
         <div className="w-full overflow-hidden border border-gray-200 bg-white">
-            {/* Image */}
             <div className="aspect-square w-full animate-pulse bg-gray-200" />
-
-            {/* Content */}
             <div className="space-y-3 p-3 sm:p-4">
-                {/* Category */}
                 <div className="h-3 w-16 animate-pulse bg-gray-200" />
-
-                {/* Product title */}
                 <div className="space-y-2">
                     <div className="h-4 w-full animate-pulse bg-gray-200" />
                     <div className="h-4 w-3/4 animate-pulse bg-gray-200" />
                 </div>
-
-                {/* Price */}
                 <div className="h-5 w-20 animate-pulse bg-gray-200" />
-
-                {/* Button */}
                 <div className="h-9 w-full animate-pulse bg-gray-200" />
             </div>
         </div>
@@ -79,83 +87,15 @@ const WishList = () => {
         return (
             <section className="w-full px-3 sm:px-4 md:px-6 lg:px-8">
                 <div className="mx-auto w-full max-w-7xl">
-                    {/* Header Skeleton */}
                     <div className="flex min-h-[70px] items-center justify-between">
                         <div className="h-6 w-28 animate-pulse bg-gray-200 sm:h-7 sm:w-32" />
-
                         <div className="h-4 w-14 animate-pulse bg-gray-200 sm:w-20" />
                     </div>
-
-                    {/* Product Skeletons */}
-                    <div
-                        className="
-                            grid
-                            w-full
-                            grid-cols-2
-                            gap-x-3
-                            gap-y-5
-                            pb-8
-                            sm:grid-cols-3
-                            sm:gap-x-4
-                            sm:gap-y-6
-                            md:grid-cols-4
-                            lg:grid-cols-5
-                            lg:gap-x-5
-                            lg:gap-y-7
-                            xl:grid-cols-6
-                        "
-                    >
+                    <div className="grid w-full grid-cols-2 gap-x-3 gap-y-5 pb-8 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 xl:grid-cols-6">
                         {Array.from({ length: 6 }).map((_, index) => (
                             <ProductSkeleton key={index} />
                         ))}
                     </div>
-                </div>
-            </section>
-        );
-    }
-
-    // ================= NOT LOGGED IN =================
-    if (!user) {
-        return (
-            <section
-                className="
-                    flex
-                    min-h-[calc(100vh-100px)]
-                    w-full
-                    items-center
-                    justify-center
-                    px-4
-                    py-10
-                "
-            >
-                <div className="w-full max-w-xl text-center">
-                    <h1 className="mb-3 text-xl font-semibold text-gray-800 sm:text-2xl">
-                        Wishlist
-                    </h1>
-
-                    <p className="mb-6 text-sm text-gray-500 sm:text-base">
-                        Please login to see your saved products.
-                    </p>
-
-                    <Link
-                        to="/login"
-                        className="
-                            inline-flex
-                            items-center
-                            justify-center
-                            bg-[#498520]
-                            px-5
-                            py-2.5
-                            text-sm
-                            font-medium
-                            text-white
-                            transition
-                            hover:bg-[#3d701b]
-                            sm:px-6
-                        "
-                    >
-                        Login
-                    </Link>
                 </div>
             </section>
         );

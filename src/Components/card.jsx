@@ -30,18 +30,6 @@ const Card = ({ product }) => {
         e.preventDefault();
         e.stopPropagation();
 
-        if (!user) {
-            await Swal.fire({
-                icon: "info",
-                title: "Please login",
-                text: "Login to save products to your wishlist.",
-                confirmButtonColor: "#498520",
-            });
-
-            navigate("/login");
-            return;
-        }
-
         try {
             await toggleWishlist(_id);
         } catch (error) {
@@ -62,20 +50,8 @@ const Card = ({ product }) => {
         e.preventDefault();
         e.stopPropagation();
 
-        if (!user) {
-            await Swal.fire({
-                icon: "info",
-                title: "Please login",
-                text: "Login to add products to your cart.",
-                confirmButtonColor: "#498520",
-            });
-
-            navigate("/login");
-            return;
-        }
-
         try {
-            await addToCart({ productId: _id, quantity: 1 });
+            await addToCart({ productId: _id, quantity: 1, product });
 
             await Swal.fire({
                 icon: "success",

@@ -70,15 +70,15 @@ export const router = createBrowserRouter([
             },
             {
                 path: "wishlist",
-                element: <PrivateRoute><WishList /></PrivateRoute>,
+                element: <WishList />,
             },
             {
                 path: "cart",
-                element: <PrivateRoute><Cart /></PrivateRoute>,
+                element: <Cart />,
             },
             {
                 path: "checkout",
-                element: <PrivateRoute><Checkout /></PrivateRoute>,
+                element: <Checkout />,
             },
             {
                 path: "all-products",

@@ -515,24 +515,13 @@ const ProductDetails = () => {
     const handleAddToCart = async () => {
         if (isOutOfStock) return;
 
-        if (!user) {
-            await Swal.fire({
-                icon: "info",
-                title: "Please login",
-                text: "Login to add products to your cart.",
-                confirmButtonColor: "#498520",
-            });
-
-            navigate("/login");
-            return;
-        }
-
         try {
             await addToCart({
                 productId: product._id || id,
                 quantity,
                 color: selectedColor,
                 size: selectedSize,
+                product,
             });
 
             await Swal.fire({
@@ -561,16 +550,16 @@ const ProductDetails = () => {
     const handleBuyNow = async () => {
         if (isOutOfStock) return;
 
-        if (!user) {
-            await Swal.fire({
-                icon: "info",
-                title: "Please login",
-                text: "Login to continue to checkout.",
-                confirmButtonColor: "#498520",
+        try {
+            await addToCart({
+                productId: product._id || id,
+                quantity,
+                color: selectedColor,
+                size: selectedSize,
+                product,
             });
-
-            navigate("/login");
-            return;
+        } catch (error) {
+            console.error("Buy Now Cart Error:", error);
         }
 
         navigate("/checkout", {
@@ -578,8 +567,7 @@ const ProductDetails = () => {
                 source: "single",
                 items: [
                     {
-                        productId:
-                            product._id || id,
+                        productId: product._id || id,
                         quantity,
                         color: selectedColor,
                         size: selectedSize,
@@ -745,19 +733,6 @@ const ProductDetails = () => {
                             <button
                                 type="button"
                                 onClick={async () => {
-                                    if (!user) {
-                                        await Swal.fire({
-                                            icon: "info",
-                                            title: "Please login",
-                                            text: "Login to save products to your wishlist.",
-                                            confirmButtonColor:
-                                                "#498520",
-                                        });
-
-                                        navigate("/login");
-                                        return;
-                                    }
-
                                     try {
                                         await toggleWishlist(
                                             product?._id || id

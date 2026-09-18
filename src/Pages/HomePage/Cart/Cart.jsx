@@ -214,42 +214,7 @@ const Cart = () => {
         );
     }
 
-    // =========================
-    // NOT LOGGED IN
-    // =========================
-    if (!user) {
-        return (
-            <section className="min-h-screen bg-gray-50 px-4 py-16 sm:py-20">
-                <div className="mx-auto max-w-xl border border-gray-100 bg-white px-6 py-12 text-center shadow-sm">
 
-                    <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center bg-[#498520]/10">
-                        <ShoppingBag
-                            size={30}
-                            className="text-[#498520]"
-                        />
-                    </div>
-
-                    <h1 className="text-2xl font-bold text-gray-800">
-                        Your Cart
-                    </h1>
-
-                    <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">
-                        Please login to view your cart
-                        and continue shopping.
-                    </p>
-
-                    <Link
-                        to="/login"
-                        className="mt-7 inline-flex items-center gap-2 bg-[#498520] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3d701b]"
-                    >
-                        Login to continue
-
-                        <ArrowRight size={17} />
-                    </Link>
-                </div>
-            </section>
-        );
-    }
 
     // =========================
     // SUBTOTAL

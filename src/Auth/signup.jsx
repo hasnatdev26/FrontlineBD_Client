@@ -245,10 +245,11 @@ const Signup = () => {
                 localStorage.setItem("token", data.token);
             }
             setUser(data.user);
+            const from = location.state?.from || "/";
             if (data.user?.role?.toLowerCase() === "admin") {
                 navigate("/Control_Panel/0398736");
             } else {
-                navigate("/");
+                navigate(from);
             }
 
             // =================================================

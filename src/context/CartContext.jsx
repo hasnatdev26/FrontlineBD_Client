@@ -23,6 +23,23 @@ const getAuthConfig = () => {
   return config;
 };
 
+const getGuestCart = () => {
+  try {
+    const data = localStorage.getItem("guest_cart");
+    return data ? JSON.parse(data) : [];
+  } catch {
+    return [];
+  }
+};
+
+const setGuestCartStorage = (items) => {
+  try {
+    localStorage.setItem("guest_cart", JSON.stringify(items));
+  } catch (err) {
+    console.error("Set guest cart error", err);
+  }
+};
+
 export const CartProvider = ({ children }) => {
   const { user } = useUser();
   const [cartItems, setCartItems] = useState([]);
@@ -30,12 +47,33 @@ export const CartProvider = ({ children }) => {
 
   const fetchCart = useCallback(async () => {
     if (!user) {
-      setCartItems([]);
+      setCartItems(getGuestCart());
       return;
     }
 
     try {
       setLoading(true);
+
+      const guestItems = getGuestCart();
+      if (guestItems.length > 0) {
+        for (const item of guestItems) {
+          try {
+            await axios.post(
+              `${API}/cart`,
+              {
+                productId: String(item.productId),
+                quantity: Number(item.quantity) || 1,
+                color: item.color || "",
+                size: item.size || "",
+              },
+              getAuthConfig()
+            );
+          } catch {
+            // ignore sync errors
+          }
+        }
+        localStorage.removeItem("guest_cart");
+      }
 
       const response = await axios.get(`${API}/cart`, getAuthConfig());
 
@@ -62,7 +100,7 @@ export const CartProvider = ({ children }) => {
     }
 
     return cartItems.some(
-      (item) => item.productId === String(productId)
+      (item) => String(item.productId) === String(productId)
     );
   };
 
@@ -71,11 +109,68 @@ export const CartProvider = ({ children }) => {
     quantity = 1,
     color = "",
     size = "",
+    product = null,
   }) => {
+    const pIdStr = String(productId);
+
+    if (!user) {
+      const current = getGuestCart();
+      let productDetails = product;
+
+      if (!productDetails) {
+        const existing = current.find((item) => String(item.productId) === pIdStr);
+        if (existing?.product) {
+          productDetails = existing.product;
+        } else {
+          try {
+            const res = await axios.get(`${API}/products/${pIdStr}`);
+            productDetails = res.data?.product || null;
+          } catch (e) {
+            console.error("Fetch guest product details error", e);
+          }
+        }
+      }
+
+      const existingIndex = current.findIndex(
+        (item) => String(item.productId) === pIdStr
+      );
+
+      let updated = [];
+      if (existingIndex > -1) {
+        updated = current.map((item, idx) => {
+          if (idx === existingIndex) {
+            return {
+              ...item,
+              quantity: item.quantity + quantity,
+              color: color || item.color,
+              size: size || item.size,
+              product: productDetails || item.product,
+            };
+          }
+          return item;
+        });
+      } else {
+        updated = [
+          ...current,
+          {
+            productId: pIdStr,
+            quantity: Number(quantity) || 1,
+            color,
+            size,
+            product: productDetails,
+          },
+        ];
+      }
+
+      setGuestCartStorage(updated);
+      setCartItems(updated);
+      return { success: true, items: updated };
+    }
+
     const response = await axios.post(
       `${API}/cart`,
       {
-        productId: String(productId),
+        productId: pIdStr,
         quantity,
         color,
         size,
@@ -95,6 +190,27 @@ export const CartProvider = ({ children }) => {
   };
 
   const updateCartQuantity = async (productId, quantity) => {
+    const pIdStr = String(productId);
+
+    if (!user) {
+      const current = getGuestCart();
+      let updated = [];
+
+      if (Number(quantity) <= 0) {
+        updated = current.filter((item) => String(item.productId) !== pIdStr);
+      } else {
+        updated = current.map((item) =>
+          String(item.productId) === pIdStr
+            ? { ...item, quantity: Number(quantity) }
+            : item
+        );
+      }
+
+      setGuestCartStorage(updated);
+      setCartItems(updated);
+      return { success: true, quantity };
+    }
+
     const response = await axios.patch(
       `${API}/cart/${productId}`,
       { quantity },
@@ -104,12 +220,12 @@ export const CartProvider = ({ children }) => {
     if (response.data.success) {
       if (Number(quantity) <= 0) {
         setCartItems((prev) =>
-          prev.filter((item) => item.productId !== String(productId))
+          prev.filter((item) => String(item.productId) !== pIdStr)
         );
       } else {
         setCartItems((prev) =>
           prev.map((item) =>
-            item.productId === String(productId)
+            String(item.productId) === pIdStr
               ? { ...item, quantity: response.data.quantity || quantity }
               : item
           )
@@ -121,6 +237,21 @@ export const CartProvider = ({ children }) => {
   };
 
   const updateCartOptions = async (productId, options) => {
+    const pIdStr = String(productId);
+
+    if (!user) {
+      const current = getGuestCart();
+      const updated = current.map((item) =>
+        String(item.productId) === pIdStr
+          ? { ...item, ...options }
+          : item
+      );
+
+      setGuestCartStorage(updated);
+      setCartItems(updated);
+      return { success: true };
+    }
+
     const response = await axios.patch(
       `${API}/cart/${productId}`,
       options,
@@ -130,7 +261,7 @@ export const CartProvider = ({ children }) => {
     if (response.data.success) {
       setCartItems((prev) =>
         prev.map((item) =>
-          item.productId === String(productId)
+          String(item.productId) === pIdStr
             ? { ...item, ...options }
             : item
         )
@@ -141,6 +272,19 @@ export const CartProvider = ({ children }) => {
   };
 
   const removeFromCart = async (productId) => {
+    const pIdStr = String(productId);
+
+    if (!user) {
+      const current = getGuestCart();
+      const updated = current.filter(
+        (item) => String(item.productId) !== pIdStr
+      );
+
+      setGuestCartStorage(updated);
+      setCartItems(updated);
+      return { success: true };
+    }
+
     const response = await axios.delete(
       `${API}/cart/${productId}`,
       getAuthConfig()
@@ -148,7 +292,7 @@ export const CartProvider = ({ children }) => {
 
     if (response.data.success) {
       setCartItems((prev) =>
-        prev.filter((item) => item.productId !== String(productId))
+        prev.filter((item) => String(item.productId) !== pIdStr)
       );
     }
 

@@ -513,7 +513,8 @@ const Checkout = () => {
 
                     <Link
                         to="/login"
-                        className="mt-6 inline-flex h-11 items-center  bg-[#498520] px-6 text-sm font-semibold text-white transition hover:bg-[#3d701b]"
+                        state={{ from: "/checkout" }}
+                        className="mt-6 inline-flex h-11 items-center bg-[#498520] px-6 text-sm font-semibold text-white transition hover:bg-[#3d701b]"
                     >
                         Login
                     </Link>
