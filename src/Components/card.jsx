@@ -170,16 +170,16 @@ const Card = ({ product }) => {
                             {discount > 0 ? (
                                 <>
                                     <span className="text-xs text-gray-400 line-through">
-                                        €{Number(price || 0).toFixed(0)}
+                                        €{Number(price || 0).toFixed(2)}
                                     </span>
 
                                     <p className="text-sm font-semibold text-[#498520]">
-                                        €{Number(discountedPrice || 0).toFixed(0)}
+                                        €{Number(discountedPrice || 0).toFixed(2)}
                                     </p>
                                 </>
                             ) : (
                                 <p className="text-sm font-semibold text-[#498520]">
-                                    €{Number(price || 0).toFixed(0)}
+                                    €{Number(price || 0).toFixed(2)}
                                 </p>
                             )}
                         </div>

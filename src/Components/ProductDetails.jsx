@@ -61,6 +61,58 @@ const ProductDetails = () => {
     const [relatedProducts, setRelatedProducts] = useState([]);
     const [relatedLoading, setRelatedLoading] = useState(false);
 
+    // ================= RELATED PRODUCTS SLIDER =================
+    const [relatedIndex, setRelatedIndex] = useState(0);
+    const [isRelatedHovered, setIsRelatedHovered] = useState(false);
+    const [itemsPerPage, setItemsPerPage] = useState(6);
+
+    useEffect(() => {
+        const updateItemsPerPage = () => {
+            const w = window.innerWidth;
+            if (w < 640) setItemsPerPage(2);
+            else if (w < 768) setItemsPerPage(3);
+            else if (w < 1024) setItemsPerPage(4);
+            else if (w < 1280) setItemsPerPage(5);
+            else setItemsPerPage(6);
+        };
+
+        updateItemsPerPage();
+        window.addEventListener("resize", updateItemsPerPage);
+        return () => window.removeEventListener("resize", updateItemsPerPage);
+    }, []);
+
+    const maxRelatedIndex = Math.max(0, relatedProducts.length - itemsPerPage);
+
+    useEffect(() => {
+        setRelatedIndex(0);
+    }, [relatedProducts]);
+
+    useEffect(() => {
+        if (relatedIndex > maxRelatedIndex) {
+            setRelatedIndex(maxRelatedIndex);
+        }
+    }, [maxRelatedIndex, relatedIndex]);
+
+    useEffect(() => {
+        if (!relatedProducts || relatedProducts.length <= itemsPerPage || isRelatedHovered) return;
+
+        const timer = setInterval(() => {
+            setRelatedIndex((prev) => (prev >= maxRelatedIndex ? 0 : prev + 1));
+        }, 3500);
+
+        return () => clearInterval(timer);
+    }, [relatedProducts, itemsPerPage, maxRelatedIndex, isRelatedHovered]);
+
+    const handlePrevRelated = () => {
+        if (!relatedProducts || relatedProducts.length <= itemsPerPage) return;
+        setRelatedIndex((prev) => (prev <= 0 ? maxRelatedIndex : prev - 1));
+    };
+
+    const handleNextRelated = () => {
+        if (!relatedProducts || relatedProducts.length <= itemsPerPage) return;
+        setRelatedIndex((prev) => (prev >= maxRelatedIndex ? 0 : prev + 1));
+    };
+
     const wishlist = isWished(product?._id || id);
 
 
@@ -640,19 +692,21 @@ const ProductDetails = () => {
 
     // ================= QUANTITY TEXT =================
 
+    const formatQuantityVal = (val) => {
+        const num = Number(val || 0);
+        if (num % 1 === 0) return num.toString();
+        return parseFloat(num.toFixed(2)).toString();
+    };
+
     const quantityText = isKgProduct
-        ? `${Number(quantity).toFixed(
-              quantity % 1 === 0 ? 0 : 1
-          )} kg`
+        ? `${formatQuantityVal(quantity)} kg`
         : quantity;
 
 
     // ================= AVAILABLE STOCK TEXT =================
 
     const stockText = isKgProduct
-        ? `${Number(stock).toFixed(
-              Number(stock) % 1 === 0 ? 0 : 1
-          )} kg available`
+        ? `${formatQuantityVal(stock)} kg available`
         : `${stock} ${unit || "unit"} available`;
 
 
@@ -920,7 +974,7 @@ const ProductDetails = () => {
 
                                         <div className="flex items-baseline gap-3">
                                             <span className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-                                                €{finalPrice.toFixed(0)}
+                                                €{finalPrice.toFixed(2)}
                                             </span>
 
                                             {Number(
@@ -929,7 +983,7 @@ const ProductDetails = () => {
                                                 <span className="text-sm text-gray-400 line-through sm:text-base">
                                                     €{Number(
                                                         price || 0
-                                                    ).toFixed(0)}
+                                                    ).toFixed(2)}
                                                 </span>
                                             )}
                                         </div>
@@ -987,7 +1041,7 @@ const ProductDetails = () => {
                                                     discountedPrice ||
                                                         0
                                                 )
-                                            ).toFixed(0)}
+                                            ).toFixed(2)}
                                         </span>
                                     </div>
                                 )}
@@ -1233,7 +1287,7 @@ const ProductDetails = () => {
                                         </p>
 
                                         <p className="text-lg font-bold text-[#498520]">
-                                            €{totalPrice.toFixed(0)}
+                                            €{totalPrice.toFixed(2)}
                                         </p>
                                     </div>
                                 )}
@@ -1646,12 +1700,11 @@ const ProductDetails = () => {
     RELATED PRODUCTS
 ====================================================== */}
 
+{(!relatedLoading && relatedProducts.length === 0) ? null : (
 <section className="mt-10 sm:mt-14">
+    
 
-
-
-    {/* Products */}
-
+    {/* Products Auto Slider */}
     {relatedLoading ? (
         <div className="grid w-full grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 xl:grid-cols-6">
             {[1, 2, 3, 4, 5, 6].map((item) => (
@@ -1661,39 +1714,31 @@ const ProductDetails = () => {
                 />
             ))}
         </div>
-    ) : relatedProducts.length > 0 ? (
-        <div className="grid w-full grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 xl:grid-cols-6">
-            {relatedProducts.map((item) => (
-                <Card
-                    key={item._id}
-                    product={item}
-                />
-            ))}
-        </div>
     ) : (
-        <div className="py-8 text-center">
-            <p className="text-sm text-gray-400">
-                No other products found in this category.
-            </p>
-        </div>
-    )}
-
-
-    {/* Mobile View All */}
-
-    {relatedProducts.length > 0 && (
-        <div className="mt-5 flex justify-center sm:hidden">
-            <Link
-                to="/products"
-                className="flex items-center gap-1 bg-[#498520] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3d701b]"
+        <div
+            className="relative w-full overflow-hidden"
+            onMouseEnter={() => setIsRelatedHovered(true)}
+            onMouseLeave={() => setIsRelatedHovered(false)}
+        >
+            <div
+                className="-mx-1.5 sm:-mx-2 lg:-mx-2.5 flex transition-transform duration-500 ease-in-out"
+                style={{
+                    transform: `translateX(-${relatedIndex * (100 / itemsPerPage)}%)`,
+                }}
             >
-                View All Products
-                <ArrowRight size={16} />
-            </Link>
+                {relatedProducts.map((item) => (
+                    <div
+                        key={item._id}
+                        className="w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/5 xl:w-1/6 shrink-0 px-1.5 sm:px-2 lg:px-2.5"
+                    >
+                        <Card product={item} />
+                    </div>
+                ))}
+            </div>
         </div>
     )}
-
 </section>
+)}
             </div>
         </main>
     );
