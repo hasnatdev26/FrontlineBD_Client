@@ -57,6 +57,85 @@ const setMeta = (selector, attribute, value) => {
     element.setAttribute("content", value);
 };
 
+const updateBreadcrumbs = (pathname) => {
+    let script = document.head.querySelector('script[id="breadcrumb-jsonld"]');
+    if (!script) {
+        script = document.createElement("script");
+        script.setAttribute("type", "application/ld+json");
+        script.setAttribute("id", "breadcrumb-jsonld");
+        document.head.appendChild(script);
+    }
+
+    const items = [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": SITE_URL
+        }
+    ];
+
+    if (pathname === "/all-products") {
+        items.push({
+            "@type": "ListItem",
+            "position": 2,
+            "name": "All Products",
+            "item": `${SITE_URL}/all-products`
+        });
+    } else if (pathname.startsWith("/category/")) {
+        const rawCategory = pathname.split("/").pop() || "";
+        const categoryName = decodeURIComponent(rawCategory).replace(/-/g, " ");
+        const formattedCategory = categoryName.charAt(0).toUpperCase() + categoryName.slice(1);
+        items.push({
+            "@type": "ListItem",
+            "position": 2,
+            "name": "All Products",
+            "item": `${SITE_URL}/all-products`
+        });
+        items.push({
+            "@type": "ListItem",
+            "position": 3,
+            "name": formattedCategory,
+            "item": `${SITE_URL}${pathname}`
+        });
+    } else if (pathname.startsWith("/product/")) {
+        items.push({
+            "@type": "ListItem",
+            "position": 2,
+            "name": "All Products",
+            "item": `${SITE_URL}/all-products`
+        });
+        items.push({
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Product Details",
+            "item": `${SITE_URL}${pathname}`
+        });
+    } else if (pathname === "/about") {
+        items.push({
+            "@type": "ListItem",
+            "position": 2,
+            "name": "About Us",
+            "item": `${SITE_URL}/about`
+        });
+    } else if (pathname === "/contact-us") {
+        items.push({
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Contact Us",
+            "item": `${SITE_URL}/contact-us`
+        });
+    }
+
+    const schema = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": items
+    };
+
+    script.textContent = JSON.stringify(schema);
+};
+
 const Seo = () => {
     const { pathname } = useLocation();
 
@@ -82,6 +161,8 @@ const Seo = () => {
             document.head.appendChild(canonical);
         }
         canonical.setAttribute("href", canonicalUrl);
+
+        updateBreadcrumbs(pathname);
     }, [pathname]);
 
     return null;

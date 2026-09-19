@@ -242,6 +242,8 @@ const ProductDetails = () => {
                     response.data?.products
                 )
                     ? response.data.products
+                    : Array.isArray(response.data)
+                    ? response.data
                     : [];
 
                 const currentProductId = String(
@@ -254,28 +256,42 @@ const ProductDetails = () => {
                     .trim()
                     .toLowerCase();
 
-                const sameCategoryProducts = products
-                    .filter((item) => {
-                        const itemId = String(
-                            item?._id || ""
-                        );
+                let sameCategoryProducts = products.filter((item) => {
+                    const itemId = String(item?._id || "");
+                    const itemCategory = String(item?.category || "")
+                        .trim()
+                        .toLowerCase();
 
-                        const itemCategory = String(
-                            item?.category || ""
-                        )
+                    return (
+                        itemId !== currentProductId &&
+                        itemCategory === currentCategory
+                    );
+                });
+
+                // If same category has fewer than 6 items, append other products as recommendations
+                if (sameCategoryProducts.length < 6) {
+                    const otherProducts = products.filter((item) => {
+                        const itemId = String(item?._id || "");
+                        const itemCategory = String(item?.category || "")
                             .trim()
                             .toLowerCase();
 
                         return (
                             itemId !== currentProductId &&
-                            itemCategory === currentCategory
+                            itemCategory !== currentCategory
                         );
-                    })
-                    .slice(0, 4);
+                    });
+                    sameCategoryProducts = [...sameCategoryProducts, ...otherProducts];
+                }
 
-                setRelatedProducts(
-                    sameCategoryProducts
-                );
+                // Fisher-Yates Random Shuffle
+                const shuffled = [...sameCategoryProducts];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+
+                setRelatedProducts(shuffled);
             } catch (error) {
                 console.error(
                     "Related products fetch error:",
@@ -1676,40 +1692,23 @@ const ProductDetails = () => {
 ====================================================== */}
 
 {(!relatedLoading && relatedProducts.length === 0) ? null : (
-<section className="mt-10 sm:mt-14">
-    
+<section className="mt-10 border-t border-gray-200 pt-8 sm:mt-14">
+   
 
-    {/* Products Auto Slider */}
     {relatedLoading ? (
-        <div className="grid w-full grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 md:grid-cols-4 lg:grid-cols-5 lg:gap-x-5 lg:gap-y-7 xl:grid-cols-6">
+        <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6">
             {[1, 2, 3, 4, 5, 6].map((item) => (
                 <div
                     key={item}
-                    className="h-[300px] animate-pulse rounded-lg bg-gray-100"
+                    className="h-[280px] animate-pulse rounded-lg bg-gray-100"
                 />
             ))}
         </div>
     ) : (
-        <div
-            className="relative w-full overflow-hidden"
-            onMouseEnter={() => setIsRelatedHovered(true)}
-            onMouseLeave={() => setIsRelatedHovered(false)}
-        >
-            <div
-                className="-mx-1.5 sm:-mx-2 lg:-mx-2.5 flex transition-transform duration-500 ease-in-out"
-                style={{
-                    transform: `translateX(-${relatedIndex * (100 / itemsPerPage)}%)`,
-                }}
-            >
-                {relatedProducts.map((item) => (
-                    <div
-                        key={item._id}
-                        className="w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/5 xl:w-1/6 shrink-0 px-1.5 sm:px-2 lg:px-2.5"
-                    >
-                        <Card product={item} />
-                    </div>
-                ))}
-            </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6">
+            {relatedProducts.map((item) => (
+                <Card key={item._id || item.productId} product={item} />
+            ))}
         </div>
     )}
 </section>

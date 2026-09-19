@@ -99,6 +99,80 @@
 
     <!-- Website Title -->
     <title>KOLY STORE | Shop Everyday Essentials</title>
+
+    <!-- Google Sitelinks & Searchbox Schema (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://kolystore.com/#website",
+          "url": "https://kolystore.com/",
+          "name": "KOLY STORE",
+          "alternateName": "KolyStore",
+          "description": "Shop quality everyday products at KOLY STORE. Discover plants, vegetables, fashion, cosmetics, toys, home essentials and more.",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://kolystore.com/search?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "OnlineStore",
+          "@id": "https://kolystore.com/#organization",
+          "name": "KOLY STORE",
+          "alternateName": "KolyStore",
+          "url": "https://kolystore.com/",
+          "logo": "https://kolystore.com/logo.png",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+4917621496590",
+            "contactType": "customer support"
+          },
+          "description": "Shop quality everyday products at KOLY STORE. Discover plants, vegetables, fashion, cosmetics, toys, home essentials and more."
+        },
+        {
+          "@type": "ItemList",
+          "@id": "https://kolystore.com/#sitelinks-navigation",
+          "name": "KOLY STORE Main Navigation",
+          "itemListElement": [
+            {
+              "@type": "SiteNavigationElement",
+              "position": 1,
+              "name": "Home",
+              "description": "KOLY STORE Homepage - Shop Everyday Essentials",
+              "url": "https://kolystore.com/"
+            },
+            {
+              "@type": "SiteNavigationElement",
+              "position": 2,
+              "name": "All Products",
+              "description": "Browse all quality products available at KOLY STORE",
+              "url": "https://kolystore.com/all-products"
+            },
+            {
+              "@type": "SiteNavigationElement",
+              "position": 3,
+              "name": "About Us",
+              "description": "Learn about KOLY STORE's commitment to quality products and value",
+              "url": "https://kolystore.com/about"
+            },
+            {
+              "@type": "SiteNavigationElement",
+              "position": 4,
+              "name": "Contact Us",
+              "description": "Contact KOLY STORE customer support",
+              "url": "https://kolystore.com/contact-us"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
   </head>
 
   <body>
