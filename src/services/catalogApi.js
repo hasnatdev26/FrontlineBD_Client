@@ -7,14 +7,36 @@ const API = import.meta.env.VITE_API_URL || (
 );
 const CACHE_DURATION = 2 * 60 * 1000;
 
-let productsCache = null;
-let productsCacheTime = 0;
+const getLocalProducts = () => {
+    try {
+        const stored = localStorage.getItem("catalog_products_cache");
+        return stored ? JSON.parse(stored) : null;
+    } catch {
+        return null;
+    }
+};
+
+const setLocalProducts = (data) => {
+    try {
+        localStorage.setItem("catalog_products_cache", JSON.stringify(data));
+    } catch (e) {
+        // ignore
+    }
+};
+
+let productsCache = getLocalProducts();
+let productsCacheTime = productsCache ? Date.now() : 0;
 let productsRequest = null;
 
 export const clearProductsCache = () => {
     productsCache = null;
     productsCacheTime = 0;
     productsRequest = null;
+    try {
+        localStorage.removeItem("catalog_products_cache");
+    } catch (e) {
+        // ignore
+    }
     if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("productChanged"));
         try {
@@ -48,9 +70,24 @@ export const getProducts = async ({ force = false } = {}) => {
         .get(`${API}/products?summary=1`)
         .then((response) => {
             const data = response.data?.products || response.data || [];
-            productsCache = Array.isArray(data) ? data : [];
-            productsCacheTime = Date.now();
-            return productsCache;
+            const productList = Array.isArray(data) ? data : [];
+            if (productList.length > 0) {
+                productsCache = productList;
+                productsCacheTime = Date.now();
+                setLocalProducts(productList);
+            }
+            return productsCache || productList;
+        })
+        .catch((err) => {
+            if (productsCache && productsCache.length > 0) {
+                return productsCache;
+            }
+            const fallback = getLocalProducts();
+            if (fallback && fallback.length > 0) {
+                productsCache = fallback;
+                return fallback;
+            }
+            throw err;
         })
         .finally(() => {
             productsRequest = null;

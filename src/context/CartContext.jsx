@@ -40,13 +40,50 @@ const setGuestCartStorage = (items) => {
   }
 };
 
+const getUserCartCache = () => {
+  try {
+    const data = localStorage.getItem("user_cart_cache");
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
+};
+
+const setUserCartCache = (items) => {
+  try {
+    localStorage.setItem("user_cart_cache", JSON.stringify(items));
+  } catch (err) {
+    console.error("Set user cart cache error", err);
+  }
+};
+
+const getInitialCart = () => {
+  try {
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
+    if (token) {
+      const userCached = getUserCartCache();
+      if (userCached) return userCached;
+    }
+    return getGuestCart();
+  } catch {
+    return [];
+  }
+};
+
 export const CartProvider = ({ children }) => {
   const { user } = useUser();
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(getInitialCart);
   const [loading, setLoading] = useState(false);
 
   const fetchCart = useCallback(async () => {
-    if (!user) {
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
+
+    if (!token && !user) {
+      localStorage.removeItem("user_cart_cache");
       setCartItems(getGuestCart());
       return;
     }
@@ -55,7 +92,7 @@ export const CartProvider = ({ children }) => {
       setLoading(true);
 
       const guestItems = getGuestCart();
-      if (guestItems.length > 0) {
+      if (guestItems.length > 0 && (token || user)) {
         for (const item of guestItems) {
           try {
             await axios.post(
@@ -78,13 +115,19 @@ export const CartProvider = ({ children }) => {
       const response = await axios.get(`${API}/cart`, getAuthConfig());
 
       if (response.data.success) {
-        setCartItems(response.data.items || []);
+        const items = response.data.items || [];
+        setCartItems(items);
+        setUserCartCache(items);
       } else {
         setCartItems([]);
+        setUserCartCache([]);
       }
     } catch (error) {
       console.error("Cart Fetch Error:", error);
-      setCartItems([]);
+      if (error.response?.status === 401) {
+        localStorage.removeItem("user_cart_cache");
+        setCartItems(getGuestCart());
+      }
     } finally {
       setLoading(false);
     }
@@ -112,8 +155,11 @@ export const CartProvider = ({ children }) => {
     product = null,
   }) => {
     const pIdStr = String(productId);
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
 
-    if (!user) {
+    if (!user && !token) {
       const current = getGuestCart();
       let productDetails = product;
 
@@ -181,6 +227,7 @@ export const CartProvider = ({ children }) => {
     if (response.data.success) {
       if (Array.isArray(response.data.items)) {
         setCartItems(response.data.items);
+        setUserCartCache(response.data.items);
       } else {
         await fetchCart();
       }
@@ -191,8 +238,11 @@ export const CartProvider = ({ children }) => {
 
   const updateCartQuantity = async (productId, quantity) => {
     const pIdStr = String(productId);
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
 
-    if (!user) {
+    if (!user && !token) {
       const current = getGuestCart();
       let updated = [];
 
@@ -218,19 +268,18 @@ export const CartProvider = ({ children }) => {
     );
 
     if (response.data.success) {
-      if (Number(quantity) <= 0) {
-        setCartItems((prev) =>
-          prev.filter((item) => String(item.productId) !== pIdStr)
-        );
-      } else {
-        setCartItems((prev) =>
-          prev.map((item) =>
-            String(item.productId) === pIdStr
-              ? { ...item, quantity: response.data.quantity || quantity }
-              : item
-          )
-        );
-      }
+      setCartItems((prev) => {
+        const updated =
+          Number(quantity) <= 0
+            ? prev.filter((item) => String(item.productId) !== pIdStr)
+            : prev.map((item) =>
+                String(item.productId) === pIdStr
+                  ? { ...item, quantity: response.data.quantity || quantity }
+                  : item
+              );
+        setUserCartCache(updated);
+        return updated;
+      });
     }
 
     return response.data;
@@ -238,8 +287,11 @@ export const CartProvider = ({ children }) => {
 
   const updateCartOptions = async (productId, options) => {
     const pIdStr = String(productId);
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
 
-    if (!user) {
+    if (!user && !token) {
       const current = getGuestCart();
       const updated = current.map((item) =>
         String(item.productId) === pIdStr
@@ -259,13 +311,15 @@ export const CartProvider = ({ children }) => {
     );
 
     if (response.data.success) {
-      setCartItems((prev) =>
-        prev.map((item) =>
+      setCartItems((prev) => {
+        const updated = prev.map((item) =>
           String(item.productId) === pIdStr
             ? { ...item, ...options }
             : item
-        )
-      );
+        );
+        setUserCartCache(updated);
+        return updated;
+      });
     }
 
     return response.data;
@@ -273,8 +327,11 @@ export const CartProvider = ({ children }) => {
 
   const removeFromCart = async (productId) => {
     const pIdStr = String(productId);
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
 
-    if (!user) {
+    if (!user && !token) {
       const current = getGuestCart();
       const updated = current.filter(
         (item) => String(item.productId) !== pIdStr
@@ -291,9 +348,13 @@ export const CartProvider = ({ children }) => {
     );
 
     if (response.data.success) {
-      setCartItems((prev) =>
-        prev.filter((item) => String(item.productId) !== pIdStr)
-      );
+      setCartItems((prev) => {
+        const updated = prev.filter(
+          (item) => String(item.productId) !== pIdStr
+        );
+        setUserCartCache(updated);
+        return updated;
+      });
     }
 
     return response.data;

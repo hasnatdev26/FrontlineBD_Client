@@ -40,13 +40,50 @@ const setGuestWishlistStorage = (items) => {
   }
 };
 
+const getUserWishlistCache = () => {
+  try {
+    const data = localStorage.getItem("user_wishlist_cache");
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
+};
+
+const setUserWishlistCache = (items) => {
+  try {
+    localStorage.setItem("user_wishlist_cache", JSON.stringify(items));
+  } catch (err) {
+    console.error("Set user wishlist cache error", err);
+  }
+};
+
+const getInitialWishlist = () => {
+  try {
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
+    if (token) {
+      const userCached = getUserWishlistCache();
+      if (userCached) return userCached;
+    }
+    return getGuestWishlist();
+  } catch {
+    return [];
+  }
+};
+
 export const WishlistProvider = ({ children }) => {
   const { user } = useUser();
-  const [wishlistIds, setWishlistIds] = useState([]);
+  const [wishlistIds, setWishlistIds] = useState(getInitialWishlist);
   const [loading, setLoading] = useState(false);
 
   const fetchWishlist = useCallback(async () => {
-    if (!user) {
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
+
+    if (!token && !user) {
+      localStorage.removeItem("user_wishlist_cache");
       setWishlistIds(getGuestWishlist());
       return;
     }
@@ -55,7 +92,7 @@ export const WishlistProvider = ({ children }) => {
       setLoading(true);
 
       const guestItems = getGuestWishlist();
-      if (guestItems.length > 0) {
+      if (guestItems.length > 0 && (token || user)) {
         for (const pid of guestItems) {
           try {
             await axios.post(
@@ -73,13 +110,19 @@ export const WishlistProvider = ({ children }) => {
       const response = await axios.get(`${API}/wishlist`, getAuthConfig());
 
       if (response.data.success) {
-        setWishlistIds(response.data.productIds || []);
+        const ids = response.data.productIds || [];
+        setWishlistIds(ids);
+        setUserWishlistCache(ids);
       } else {
         setWishlistIds([]);
+        setUserWishlistCache([]);
       }
     } catch (error) {
       console.error("Wishlist Fetch Error:", error);
-      setWishlistIds([]);
+      if (error.response?.status === 401) {
+        localStorage.removeItem("user_wishlist_cache");
+        setWishlistIds(getGuestWishlist());
+      }
     } finally {
       setLoading(false);
     }
@@ -99,8 +142,11 @@ export const WishlistProvider = ({ children }) => {
 
   const addToWishlist = async (productId) => {
     const id = String(productId);
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
 
-    if (!user) {
+    if (!user && !token) {
       const current = getGuestWishlist();
       if (!current.includes(id)) {
         const updated = [...current, id];
@@ -122,7 +168,9 @@ export const WishlistProvider = ({ children }) => {
           return prev;
         }
 
-        return [...prev, id];
+        const updated = [...prev, id];
+        setUserWishlistCache(updated);
+        return updated;
       });
     }
 
@@ -131,8 +179,11 @@ export const WishlistProvider = ({ children }) => {
 
   const removeFromWishlist = async (productId) => {
     const id = String(productId);
+    const token =
+      localStorage.getItem("access-token") ||
+      localStorage.getItem("token");
 
-    if (!user) {
+    if (!user && !token) {
       const current = getGuestWishlist();
       const updated = current.filter((item) => item !== id);
       setGuestWishlistStorage(updated);
@@ -146,9 +197,11 @@ export const WishlistProvider = ({ children }) => {
     );
 
     if (response.data.success) {
-      setWishlistIds((prev) =>
-        prev.filter((item) => item !== id)
-      );
+      setWishlistIds((prev) => {
+        const updated = prev.filter((item) => item !== id);
+        setUserWishlistCache(updated);
+        return updated;
+      });
     }
 
     return response.data;

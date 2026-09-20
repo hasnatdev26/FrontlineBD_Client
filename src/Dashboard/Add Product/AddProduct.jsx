@@ -9,12 +9,12 @@ import {
     FiAlertTriangle,
 } from "react-icons/fi";
 
-import seeds from "../../assets/Category Images/seeds.png";
-import plants from "../../assets/Category Images/plants.png";
-import vegetables from "../../assets/Category Images/Vegetables.png";
-import toys from "../../assets/Category Images/toys.png";
-import clothes from "../../assets/Category Images/clothes.png";
-import cosmetic from "../../assets/Category Images/cosmetic.png";
+import seeds from "../../assets/Category Images/seeds-49kb.jpg";
+import plants from "../../assets/Category Images/plants-49kb.jpg";
+import vegetables from "../../assets/Category Images/Vegetables-48kb.jpg";
+import toys from "../../assets/Category Images/toys-47kb.jpg";
+import clothes from "../../assets/Category Images/clothes-48kb.jpg";
+import cosmetic from "../../assets/Category Images/cosmetic-42kb.jpg";
 
 import ManageProducts from "../ManageProducts/ManageProducts";
 import DescriptionEditor, {

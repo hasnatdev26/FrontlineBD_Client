@@ -6,14 +6,10 @@ import Card from "../../Components/card";
 const Toys = () => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
 
     useEffect(() => {
         const getToyProducts = async (forceRefresh = false) => {
             try {
-                setLoading(true);
-                setError("");
-
                 const allProducts = await getProducts({ force: forceRefresh });
 
                 const toyProducts = allProducts.filter(
@@ -26,8 +22,6 @@ const Toys = () => {
                     "Failed to get toy products:",
                     error
                 );
-
-                setError("Failed to load products.");
             } finally {
                 setLoading(false);
             }
@@ -52,18 +46,12 @@ const Toys = () => {
     const SkeletonCard = () => {
         return (
             <div className="overflow-hidden rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-                {/* Image Skeleton */}
                 <div className="h-[195px] w-full animate-pulse rounded bg-gray-200" />
-
-                {/* Content Skeleton */}
                 <div className="mt-3 space-y-3">
                     <div className="h-4 w-[90%] animate-pulse rounded bg-gray-200" />
-
                     <div className="h-4 w-[65%] animate-pulse rounded bg-gray-200" />
-
                     <div className="flex items-center justify-between">
                         <div className="h-5 w-16 animate-pulse rounded bg-gray-200" />
-
                         <div className="h-8 w-8 animate-pulse rounded-full bg-gray-200" />
                     </div>
                 </div>
@@ -72,23 +60,17 @@ const Toys = () => {
     };
 
     // ================= LOADING =================
-    if (loading) {
+    if (loading && products.length === 0) {
         return (
             <section className="px-4 py-8">
                 <div className="mx-auto max-w-7xl">
-
-                    {/* Heading Skeleton */}
                     <div className="mb-6 flex items-end justify-between gap-4">
                         <div className="space-y-2">
                             <div className="h-8 w-20 animate-pulse rounded bg-gray-200" />
-
                             <div className="h-4 w-80 max-w-full animate-pulse rounded bg-gray-200" />
                         </div>
-
                         <div className="h-4 w-20 animate-pulse rounded bg-gray-200" />
                     </div>
-
-                    {/* Product Skeleton */}
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                         {Array.from({ length: 6 }).map((_, index) => (
                             <SkeletonCard key={index} />
@@ -99,22 +81,7 @@ const Toys = () => {
         );
     }
 
-    // ================= ERROR =================
-    if (error) {
-        return (
-            <section className="px-4 py-8">
-                <div className="mx-auto flex max-w-7xl justify-center">
-                    <p className="text-red-500">
-                        {error}
-                    </p>
-                </div>
-            </section>
-        );
-    }
-
     // ================= NO PRODUCT =================
-    // Toys category-তে কোনো product না থাকলে
-    // পুরো section render হবে না
     if (products.length === 0) {
         return null;
     }
@@ -122,22 +89,15 @@ const Toys = () => {
     return (
         <section className="px-4 py-8">
             <div className="mx-auto max-w-7xl">
-
-                {/* ================= TOP HEADING ================= */}
                 <div className="mb-6 flex items-end justify-between gap-4">
-
-                    {/* LEFT */}
                     <div>
                         <h2 className="text-2xl font-bold text-gray-800 sm:text-3xl">
                             Toys
                         </h2>
-
                         <p className="mt-1 text-sm text-gray-500">
                             Fun, creative and exciting toys for kids of all ages.
                         </p>
                     </div>
-
-                    {/* RIGHT */}
                     <Link
                         to="/all-products"
                         className="shrink-0 text-sm font-semibold text-[#498520] transition-colors duration-200 hover:text-[#3d701b]"
@@ -145,8 +105,6 @@ const Toys = () => {
                         View All →
                     </Link>
                 </div>
-
-                {/* ================= PRODUCTS ================= */}
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                     {products.slice(0, 6).map((product) => (
                         <Card

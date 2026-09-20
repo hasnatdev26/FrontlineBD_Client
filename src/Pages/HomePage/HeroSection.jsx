@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 
 import {
     FaShoppingCart,
-    FaMoneyBillWave,
     FaTruck,
     FaLock,
     FaPhoneAlt,
@@ -13,9 +12,9 @@ import {
 
 import { Link } from "react-router-dom";
 
-import image1 from "../../assets/Hero_Section/Hero_1.png";
-import image2 from "../../assets/Hero_Section/Hero_2.png";
-import image3 from "../../assets/Hero_Section/Hero_3.png";
+import image1 from "../../assets/Hero_Section/Hero_1-97kb.jpg";
+import image2 from "../../assets/Hero_Section/Hero_2-99kb.jpg";
+import image3 from "../../assets/Hero_Section/Hero_3-96kb.jpg";
 
 const HeroSection = () => {
     const images = [image1, image2, image3];

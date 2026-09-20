@@ -104,6 +104,8 @@ export const UserProvider = ({ children }) => {
     } finally {
       localStorage.removeItem("access-token");
       localStorage.removeItem("token");
+      localStorage.removeItem("user_cart_cache");
+      localStorage.removeItem("user_wishlist_cache");
       setUser(null);
     }
     return true;

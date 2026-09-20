@@ -376,7 +376,7 @@ const BottomNav = () => {
                 DESKTOP NAVIGATION
             ===================================================== */}
 
-            <nav className="hidden w-full bg-white lg:block">
+            <nav className="hidden w-full bg-white md:block">
                 <div
                     className="
                         mx-auto
@@ -965,7 +965,7 @@ const BottomNav = () => {
                 MOBILE / TABLET NAVIGATION
             ===================================================== */}
 
-            <div className="block w-full border-t border-gray-100 bg-white lg:hidden">
+            <div className="block w-full border-t border-gray-100 bg-white md:hidden">
                 <div
                     className="
                         mx-auto

@@ -117,7 +117,7 @@ const MobileBottom = () => {
                     border-gray-200
                     bg-white
                     sm:h-[64px]
-                    lg:hidden
+                    md:hidden
                 "
             >
                 <div
@@ -563,7 +563,7 @@ const MobileBottom = () => {
                         inset-0
                         z-[10000]
                         bg-black/40
-                        lg:hidden
+                        md:hidden
                     "
                 />
             )}
@@ -588,7 +588,7 @@ const MobileBottom = () => {
                     ease-in-out
                     sm:w-[320px]
                     md:w-[360px]
-                    lg:hidden
+                    md:hidden
 
                     ${
                         categoryOpen
