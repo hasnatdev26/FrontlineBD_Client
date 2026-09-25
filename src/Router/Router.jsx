@@ -30,6 +30,7 @@ import PurchaseHistory from "../Pages/purchaseHistory/PurchaseHistory";
 import ContactUs from "../Pages/ContactUs/ContactUs";
 import About from "../Pages/About/About";
 import DashboardPage from "../Dashboard/Dashboard/DashboardPage";
+import Success from "../Components/Success";
 
 export const router = createBrowserRouter([
     {
@@ -79,6 +80,10 @@ export const router = createBrowserRouter([
             {
                 path: "checkout",
                 element: <Checkout />,
+            },
+            {
+                path: "success",
+                element: <Success />,
             },
             {
                 path: "all-products",

@@ -1344,11 +1344,11 @@ const ProductDetails = () => {
 
                                 <div>
                                     <p className="text-xs font-semibold text-gray-800">
-                                        Fast Delivery
+                                        Free Shipping
                                     </p>
 
-                                    <p className="text-[11px] text-gray-400">
-                                        Quick & reliable
+                                    <p className="text-[11px] text-[#498520] font-medium">
+                                        On orders over €5
                                     </p>
                                 </div>
                             </div>

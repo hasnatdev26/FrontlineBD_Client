@@ -9,6 +9,7 @@ import {
     FiPlus,
     FiCheckCircle,
     FiXCircle,
+    FiTruck,
 } from "react-icons/fi";
 
 import axios from "axios";
@@ -42,6 +43,10 @@ const Table = ({ products, onRefresh }) => {
         price: "",
         discount: "",
     });
+
+    const [deliveryCharge, setDeliveryCharge] = useState("");
+    const [deliveryChargeLoading, setDeliveryChargeLoading] = useState(true);
+    const [deliveryChargeSaving, setDeliveryChargeSaving] = useState(false);
 
     const [hasSizes, setHasSizes] = useState(false);
     const [sizes, setSizes] = useState([""]);
@@ -599,6 +604,7 @@ const handleStockToggle = async (product) => {
                     null
                     ? product.discount
                     : "",
+
         });
 
         const productSizes = Array.isArray(product.sizes)
@@ -1502,6 +1508,64 @@ const handleStockToggle = async (product) => {
     // =====================================================
 
     useEffect(() => {
+        const fetchDeliveryCharge = async () => {
+            try {
+                const response = await axios.get(
+                    "https://api.kolystore.com/settings/delivery-charge"
+                );
+                setDeliveryCharge(
+                    String(response.data?.deliveryCharge ?? 0)
+                );
+            } catch (error) {
+                console.error("Get delivery charge error:", error);
+            } finally {
+                setDeliveryChargeLoading(false);
+            }
+        };
+
+        fetchDeliveryCharge();
+    }, []);
+
+    const handleDeliveryChargeSave = async () => {
+        const value = Number(deliveryCharge);
+        if (!Number.isFinite(value) || value < 0) {
+            await Swal.fire({
+                icon: "error",
+                title: "Invalid delivery charge",
+                text: "Enter a valid amount of 0 or more.",
+                confirmButtonColor: "#498520",
+            });
+            return;
+        }
+
+        try {
+            setDeliveryChargeSaving(true);
+            const response = await axios.put(
+                "https://api.kolystore.com/admin/settings/delivery-charge",
+                { deliveryCharge: value },
+                { withCredentials: true }
+            );
+            setDeliveryCharge(String(response.data.deliveryCharge));
+            await Swal.fire({
+                icon: "success",
+                title: "Delivery charge saved",
+                text: "This charge will be used for every product order.",
+                confirmButtonColor: "#498520",
+            });
+        } catch (error) {
+            console.error("Update delivery charge error:", error);
+            await Swal.fire({
+                icon: "error",
+                title: "Could not save delivery charge",
+                text: error.response?.data?.message || "Please try again.",
+                confirmButtonColor: "#498520",
+            });
+        } finally {
+            setDeliveryChargeSaving(false);
+        }
+    };
+
+    useEffect(() => {
         return () => {
             imagePreviews.forEach(
                 (url) => {
@@ -1521,6 +1585,45 @@ const handleStockToggle = async (product) => {
 
     return (
         <>
+            <section className="mb-5 flex flex-col gap-4 border border-[#498520]/20 bg-[#498520]/5 p-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex items-start gap-3">
+                    <div className="mt-0.5 rounded-full bg-[#498520] p-2 text-white">
+                        <FiTruck size={18} />
+                    </div>
+                    <div>
+                        <h2 className="font-semibold text-gray-900">Global delivery charge</h2>
+                        <p className="mt-1 text-sm text-gray-600">
+                            Applied to every order below €5. Orders over €5 get free shipping.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex w-full gap-2 sm:w-auto">
+                    <div className="relative flex-1 sm:w-40">
+                        <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={deliveryCharge}
+                            disabled={deliveryChargeLoading || deliveryChargeSaving}
+                            onChange={(event) => setDeliveryCharge(event.target.value)}
+                            placeholder="0.00"
+                            aria-label="Global delivery charge in euros"
+                            className="w-full border border-gray-300 bg-white px-3 py-2.5 pr-8 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520] disabled:cursor-not-allowed disabled:bg-gray-100"
+                        />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">€</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleDeliveryChargeSave}
+                        disabled={deliveryChargeLoading || deliveryChargeSaving}
+                        className="bg-[#498520] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3d701a] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {deliveryChargeSaving ? "Saving..." : "Save charge"}
+                    </button>
+                </div>
+            </section>
+
             {/* =================================================
                 PRODUCT TABLE
             ================================================= */}
@@ -2419,7 +2522,7 @@ const handleStockToggle = async (product) => {
                                 QUANTITY / PRICE / DISCOUNT
                             ================================================= */}
 
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
 
                                 {/* QUANTITY */}
 

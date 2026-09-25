@@ -99,6 +99,38 @@ const Checkout = () => {
         refetchCart,
     } = useCart();
 
+    const [globalDeliveryCharge, setGlobalDeliveryCharge] = useState(0);
+
+    useEffect(() => {
+        axios
+            .get(`${API}/settings/delivery-charge`)
+            .then((response) => {
+                setGlobalDeliveryCharge(
+                    Math.max(0, Number(response.data?.deliveryCharge) || 0)
+                );
+            })
+            .catch((error) => {
+                console.error("Get delivery charge error:", error);
+            });
+
+        const deliveryChargeStream = new EventSource(
+            `${API}/settings/delivery-charge/stream`
+        );
+
+        deliveryChargeStream.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                setGlobalDeliveryCharge(
+                    Math.max(0, Number(data?.deliveryCharge) || 0)
+                );
+            } catch (error) {
+                console.error("Invalid delivery charge update:", error);
+            }
+        };
+
+        return () => deliveryChargeStream.close();
+    }, []);
+
     // ========================================================
     // SINGLE PRODUCT
     // ========================================================
@@ -231,7 +263,7 @@ const Checkout = () => {
     ]);
 
     // ========================================================
-    // SUBTOTAL
+    // SUBTOTAL & DELIVERY CHARGE
     // ========================================================
     const subtotal = useMemo(() => {
         return items.reduce(
@@ -246,11 +278,12 @@ const Checkout = () => {
         );
     }, [items]);
 
-    // ========================================================
-    // TOTAL
-    // ========================================================
+    const isFreeShipping = subtotal > 5;
+
+    const deliveryCharge = isFreeShipping ? 0 : globalDeliveryCharge;
+
     const total = Number(
-        subtotal.toFixed(2)
+        (subtotal + deliveryCharge).toFixed(2)
     );
 
     // ========================================================
@@ -426,26 +459,35 @@ const Checkout = () => {
             ]);
 
             // =================================================
-            // SUCCESS
+            // SUCCESS -> REDIRECT TO SUCCESS PAGE
             // =================================================
+            const placedOrderId =
+                response.data?.orderId ||
+                response.data?.order?.orderId ||
+                response.data?.order?._id ||
+                "";
+
             await Swal.fire({
                 icon: "success",
-                title: "Order placed successfully",
-
-                text:
-                    paymentMethod ===
-                    "paypal"
-                        ? `Order ${response.data.orderId} `
-                        : `Order ${response.data.orderId} `,
-
-                confirmButtonColor:
-                    "#498520",
+                title: "Order Placed Successfully!",
+                text: `Order ${placedOrderId} has been placed. Redirecting to confirmation page...`,
+                confirmButtonColor: "#498520",
+                confirmButtonText: "Continue",
+                timer: 1800,
+                timerProgressBar: true,
             });
 
-            // =================================================
-            // GO HOME
-            // =================================================
-            navigate("/");
+            navigate("/success", {
+                state: {
+                    orderId: placedOrderId,
+                    order: response.data?.order || response.data,
+                    total: total,
+                    subtotal: subtotal,
+                    deliveryCharge: deliveryCharge,
+                    itemsCount: items.length,
+                },
+                replace: true,
+            });
         } catch (error) {
             console.error(
                 "Checkout Error:",
@@ -1099,19 +1141,31 @@ const Checkout = () => {
                         </div>
 
                         {/* =================================================
-                            PRICE
+                            PRICE BREAKDOWN
                         ================================================== */}
                         <div className="my-5 h-px bg-gray-100" />
 
-                        <div className="flex items-center justify-between text-sm">
+                        <div className="space-y-2 text-sm">
 
-                            <span className="text-gray-500">
-                                Subtotal
-                            </span>
+                            <div className="flex items-center justify-between text-gray-500">
+                                <span>Subtotal</span>
 
-                            <span className="font-semibold text-gray-900">
-                                EUR {subtotal.toFixed(2)}
-                            </span>
+                                <span className="font-semibold text-gray-900">
+                                    EUR {subtotal.toFixed(2)}
+                                </span>
+                            </div>
+
+                            <div className="flex items-center justify-between text-gray-500">
+                                <span>Delivery charge</span>
+
+                                <span className="font-semibold text-gray-900">
+                                    {isFreeShipping ? (
+                                        <span className="font-bold text-[#498520]">FREE</span>
+                                    ) : (
+                                        `EUR ${deliveryCharge.toFixed(2)}`
+                                    )}
+                                </span>
+                            </div>
 
                         </div>
 

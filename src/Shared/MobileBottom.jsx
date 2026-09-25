@@ -291,23 +291,7 @@ const MobileBottom = () => {
                             justify-center
                         "
                     >
-                        <span
-                            className="
-                                absolute
-                                -top-[17px]
-                                left-1/2
-                                -translate-x-1/2
-                                whitespace-nowrap
-                                text-[8px]
-                                font-medium
-                                sm:-top-[19px]
-                                sm:text-[9px]
-                                md:text-[10px]
-                            "
-                            style={{ color: PRIMARY }}
-                        >
-                            1 Item
-                        </span>
+                       
 
                         <NavLink
                             to="/all-products"

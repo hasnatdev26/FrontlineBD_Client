@@ -1,5 +1,7 @@
 
 import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import {
     Minus,
     Plus,
@@ -9,6 +11,8 @@ import {
     ShieldCheck,
     Truck,
     PackageCheck,
+    Sparkles,
+    CheckCircle2,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import useUser from "../../../Hooks/useUser";
@@ -83,6 +87,38 @@ const Cart = () => {
         updateCartOptions,
         removeFromCart,
     } = useCart();
+
+    const [globalDeliveryCharge, setGlobalDeliveryCharge] = useState(0);
+
+    useEffect(() => {
+        axios
+            .get(`${API}/settings/delivery-charge`)
+            .then((response) => {
+                setGlobalDeliveryCharge(
+                    Math.max(0, Number(response.data?.deliveryCharge) || 0)
+                );
+            })
+            .catch((error) => {
+                console.error("Get delivery charge error:", error);
+            });
+
+        const deliveryChargeStream = new EventSource(
+            `${API}/settings/delivery-charge/stream`
+        );
+
+        deliveryChargeStream.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                setGlobalDeliveryCharge(
+                    Math.max(0, Number(data?.deliveryCharge) || 0)
+                );
+            } catch (error) {
+                console.error("Invalid delivery charge update:", error);
+            }
+        };
+
+        return () => deliveryChargeStream.close();
+    }, []);
 
     // =========================
     // UPDATE QUANTITY
@@ -217,7 +253,7 @@ const Cart = () => {
 
 
     // =========================
-    // SUBTOTAL
+    // SUBTOTAL & DELIVERY CHARGE
     // =========================
     const subtotal = cartItems.reduce(
         (total, item) => {
@@ -229,6 +265,10 @@ const Cart = () => {
         },
         0
     );
+
+    const isFreeShipping = subtotal > 5;
+    const deliveryCharge = isFreeShipping ? 0 : globalDeliveryCharge;
+    const total = subtotal + deliveryCharge;
 
     return (
         <section className="min-h-screen bg-gray-50 px-4 py-7 sm:py-10">
@@ -300,7 +340,78 @@ const Cart = () => {
     </div>
 </section>
                 ) : (
-                    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                    <div>
+                        {/* =========================
+                            FREE SHIPPING PROGRESS BANNER
+                        ========================= */}
+                        <div className="mb-6  border border-[#498520]/25 bg-gradient-to-r from-emerald-50/90 via-green-50/80 to-emerald-50/90 p-4 shadow-xs">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all ${
+                                        isFreeShipping 
+                                            ? "bg-[#498520] text-white shadow-sm" 
+                                            : "bg-[#498520]/15 text-[#498520]"
+                                    }`}>
+                                        {isFreeShipping ? (
+                                            <Sparkles size={22} className="animate-pulse" />
+                                        ) : (
+                                            <Truck size={22} />
+                                        )}
+                                    </div>
+                                    <div>
+                                        {isFreeShipping ? (
+                                            <div>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="text-base font-bold text-[#498520]">
+                                                    You qualify for FREE Shipping!
+                                                    </span>
+                                                    <span className="rounded-full bg-[#498520]/15 px-2.5 py-0.5 text-xs font-semibold text-[#498520] border border-[#498520]/20">
+                                                        Orders over €5
+                                                    </span>
+                                                </div>
+                                                <p className="text-xs text-gray-600 mt-0.5">
+                                                    Your order subtotal exceeds €5. Enjoy free delivery on us!
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            <div>
+                                                <p className="text-sm font-semibold text-gray-800">
+                                                    Add <span className="text-[#498520] font-bold text-base">€{(5 - subtotal).toFixed(2)}</span> more to qualify for <span className="text-[#498520] font-bold">FREE Shipping!</span>
+                                                </p>
+                                                <p className="text-xs text-gray-500 mt-0.5">
+                                                    Free shipping on all orders over 5 euros
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="self-start sm:self-center">
+                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold border shadow-2xs ${
+                                        isFreeShipping
+                                            ? "bg-[#498520] text-white border-[#498520]"
+                                            : "bg-white text-[#498520] border-[#498520]/30"
+                                    }`}>
+                                        {isFreeShipping ? (
+                                            <>
+                                                <CheckCircle2 size={14} />
+                                                <span>Free Shipping Unlocked</span>
+                                            </>
+                                        ) : (
+                                            <span>{Math.min(100, Math.round((subtotal / 5) * 100))}% Completed</span>
+                                        )}
+                                    </span>
+                                </div>
+                            </div>
+                            {/* Progress Bar Track */}
+                            <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-gray-200/80">
+                                <div
+                                    className="h-full bg-gradient-to-r from-[#498520] to-emerald-500 transition-all duration-500 ease-out rounded-full"
+                                    style={{ width: `${Math.min(100, (subtotal / 5) * 100)}%` }}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
 
                         {/* =========================
                             CART ITEMS
@@ -699,20 +810,69 @@ const Cart = () => {
                                 Your order details
                             </p>
 
+                            {/* FREE SHIPPING BANNER */}
+                            <div className={`mt-4 rounded-xl border p-3.5 text-xs transition-all ${
+                                isFreeShipping 
+                                    ? "border-[#498520]/30 bg-emerald-50/60 text-emerald-950" 
+                                    : "border-[#498520]/20 bg-[#498520]/5 text-gray-800"
+                            }`}>
+                                {isFreeShipping ? (
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-1.5 font-bold text-[#498520] text-sm">
+                                            <span>You qualify for FREE Shipping!</span>
+                                        </div>
+                                        <div className="flex items-center justify-between text-[11px] text-gray-600 pt-0.5">
+                                            <span>Orders over €5 qualify</span>
+                                            <span className="font-bold text-[#498520]">€0.00 Shipping</span>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-1.5">
+                                        <div className="flex items-center justify-between font-semibold">
+                                            <span className="flex items-center gap-1.5 text-gray-800">
+                                                <Truck size={15} className="text-[#498520]" />
+                                                <span>Add <strong className="text-[#498520]">€{(5 - subtotal).toFixed(2)}</strong> for FREE Shipping</span>
+                                            </span>
+                                        </div>
+                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
+                                            <div
+                                                className="h-full bg-[#498520] transition-all duration-300 rounded-full"
+                                                style={{ width: `${Math.min(100, (subtotal / 5) * 100)}%` }}
+                                            />
+                                        </div>
+                                        <p className="text-[11px] text-gray-500">
+                                            Free shipping on orders over 5 euros
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
                             <div className="my-5 h-px bg-gray-100" />
 
-                            {/* ITEMS */}
+                            {/* ITEMS & DELIVERY */}
                             <div className="space-y-3 text-sm">
 
                                 <div className="flex items-center justify-between text-gray-500">
                                     <span>
-                                        Items ({cartItems.length})
+                                        Subtotal ({cartItems.length} {cartItems.length === 1 ? "item" : "items"})
                                     </span>
 
                                     <span className="font-medium text-gray-800">
                                         €
                                         {subtotal.toFixed(
                                             2
+                                        )}
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center justify-between text-gray-500">
+                                    <span>Delivery Charge</span>
+
+                                    <span className="font-medium text-gray-800">
+                                        {isFreeShipping ? (
+                                            <span className="font-bold text-[#498520]">FREE</span>
+                                        ) : (
+                                            `€${deliveryCharge.toFixed(2)}`
                                         )}
                                     </span>
                                 </div>
@@ -729,7 +889,7 @@ const Cart = () => {
 
                                 <span className="text-xl font-bold text-[#498520]">
                                     €
-                                    {subtotal.toFixed(2)}
+                                    {total.toFixed(2)}
                                 </span>
                             </div>
 
@@ -821,7 +981,8 @@ const Cart = () => {
                             </div>
                         </aside>
                     </div>
-                )}
+                </div>
+            )}
             </div>
         </section>
     );

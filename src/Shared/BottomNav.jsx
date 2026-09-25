@@ -1395,17 +1395,15 @@ const BottomNav = () => {
 
                     {sidebarTab === "profile" && (
                         <div className="px-3 pt-4 sm:px-4">
-                            {loading ? (
-                                <div
-                                    className="
-                                        bg-gray-50
-                                        p-4
-                                        text-center
-                                        text-sm
-                                        text-gray-500
-                                    "
-                                >
-                                    Loading profile...
+                            {loading && !user ? (
+                                <div className="space-y-3">
+                                    <div className="animate-pulse border border-gray-100 bg-white p-5 text-center shadow-xs">
+                                        <div className="mx-auto mb-4 h-20 w-20 sm:h-24 sm:w-24 rounded-full bg-gray-200" />
+                                        <div className="mx-auto h-4 w-32 rounded bg-gray-200" />
+                                        <div className="mx-auto mt-2.5 h-3 w-40 rounded bg-gray-200" />
+                                        <div className="mx-auto mt-2 h-3 w-28 rounded bg-gray-200" />
+                                    </div>
+                                    <div className="h-10 w-full animate-pulse rounded bg-gray-200" />
                                 </div>
                             ) : user ? (
                                 <div className="space-y-3">

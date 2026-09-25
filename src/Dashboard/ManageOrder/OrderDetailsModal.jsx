@@ -70,6 +70,31 @@ const OrderDetailsModal = ({ order, onClose }) => {
             0
     );
 
+    const calculatedProductSubtotal = items.reduce((sum, item) => {
+        const lineTotal = Number(item?.total);
+        if (Number.isFinite(lineTotal)) {
+            return sum + Math.max(0, lineTotal);
+        }
+
+        const price = Number(item?.price);
+        const quantity = Number(item?.quantity);
+        return sum + (
+            Number.isFinite(price) && Number.isFinite(quantity)
+                ? Math.max(0, price * quantity)
+                : 0
+        );
+    }, 0);
+
+    const savedSubtotal = Number(order?.subtotal);
+    const productSubtotal = Number.isFinite(savedSubtotal)
+        ? Math.max(0, savedSubtotal)
+        : calculatedProductSubtotal;
+
+    const savedShippingFee = Number(order?.shippingFee);
+    const deliveryCharge = Number.isFinite(savedShippingFee)
+        ? Math.max(0, savedShippingFee)
+        : Math.max(0, total - productSubtotal);
+
     // =====================================================
     // PRODUCT HELPERS
     // =====================================================
@@ -422,6 +447,42 @@ const OrderDetailsModal = ({ order, onClose }) => {
                 <div className="min-h-0 flex-1 overflow-y-auto bg-[#f7f9f7] p-4 sm:p-6">
 
                     {/* =================================================
+                        FREE SHIPPING HIGHLIGHT BANNER
+                    ================================================= */}
+                    <div className="mb-5 relative overflow-hidden rounded-2xl border-2 border-[#498520] bg-gradient-to-r from-[#14532d] via-[#166534] to-[#498520] p-4 text-white shadow-xl">
+                        <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10 blur-xl pointer-events-none" />
+                        <div className="relative flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-3.5">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#498520] shadow-md ring-4 ring-white/20">
+                                    <FaTruck className="text-2xl animate-bounce" />
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-[10px] font-black uppercase text-slate-900 tracking-wider">
+                                            ★ STORE POLICY
+                                        </span>
+                                        <span className="text-xs font-bold text-emerald-200">
+                                            Orders Over €5
+                                        </span>
+                                    </div>
+                                    <h3 className="mt-1 text-lg font-black tracking-wide text-white drop-shadow sm:text-xl">
+                                        Free Shipping on Orders Over €5
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <div className="rounded-xl border border-white/30 bg-white/15 px-4 py-2 text-right backdrop-blur-md">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-100">
+                                    Shipping Status
+                                </p>
+                                <p className="text-sm font-black text-yellow-300">
+                                    {(order?.shippingFee === 0 || total > 5 || (order?.subtotal && order.subtotal > 5)) ? "FREE SHIPPING APPLIED" : "STANDARD SHIPPING"}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* =================================================
                         CUSTOMER + ORDER INFORMATION
                     ================================================= */}
 
@@ -618,7 +679,7 @@ const OrderDetailsModal = ({ order, onClose }) => {
 
                     <div className="mb-5 overflow-hidden border border-[#e9e1ff] bg-gradient-to-r from-[#f7f1ff] via-[#fbf8ff] to-[#f7f2ff] p-4 sm:p-5">
 
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
 
                             {/* TITLE */}
 
@@ -661,6 +722,66 @@ const OrderDetailsModal = ({ order, onClose }) => {
                                         <p className="mt-0.5 text-2xl font-black text-[#198f49]">
                                             €
                                             {total.toLocaleString("de-DE", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2,
+                                            })}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            {/* PRODUCT SUBTOTAL */}
+
+                            <div className="border border-[#ebe5f8] bg-white px-5 py-4 shadow-sm">
+
+                                <div className="flex items-center gap-4">
+
+                                    <div className="flex h-11 w-11 items-center justify-center bg-[#5420b8]">
+                                        <FaShoppingBag className="text-xl text-white" />
+                                    </div>
+
+                                    <div>
+
+                                        <p className="text-sm font-semibold text-slate-500">
+                                            Product Price
+                                        </p>
+
+                                        <p className="mt-0.5 text-2xl font-black text-[#5420b8]">
+                                            €
+                                            {productSubtotal.toLocaleString("de-DE", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2,
+                                            })}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            {/* DELIVERY CHARGE */}
+
+                            <div className="border border-[#ebe5f8] bg-white px-5 py-4 shadow-sm">
+
+                                <div className="flex items-center gap-4">
+
+                                    <div className="flex h-11 w-11 items-center justify-center bg-[#1769b8]">
+                                        <FaTruck className="text-xl text-white" />
+                                    </div>
+
+                                    <div>
+
+                                        <p className="text-sm font-semibold text-slate-500">
+                                            Delivery Charge
+                                        </p>
+
+                                        <p className="mt-0.5 text-2xl font-black text-[#1769b8]">
+                                            €
+                                            {deliveryCharge.toLocaleString("de-DE", {
                                                 minimumFractionDigits: 2,
                                                 maximumFractionDigits: 2,
                                             })}
@@ -904,9 +1025,9 @@ const OrderDetailsModal = ({ order, onClose }) => {
                                                             </p>
 
                                                             <p className="mt-1 text-2xl font-black text-[#198f49]">
-                                                                ৳{" "}
+                                                                €{" "}
                                                                 {itemTotal.toLocaleString(
-                                                                    "en-BD"
+                                                                    "de-DE"
                                                                 )}
                                                             </p>
 
@@ -1015,9 +1136,9 @@ const OrderDetailsModal = ({ order, onClose }) => {
                                                             </p>
 
                                                             <p className="mt-1 text-sm font-bold text-slate-700">
-                                                                ৳{" "}
+                                                                €{" "}
                                                                 {price.toLocaleString(
-                                                                    "en-BD"
+                                                                    "de-DE"
                                                                 )}
                                                             </p>
 

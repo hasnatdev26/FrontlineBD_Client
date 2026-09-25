@@ -371,11 +371,13 @@ const Navbar = () => {
                         "
                     >
                         {/* =================================================
-                            CALL US
+                            WHATSAPP US
                         ================================================== */}
 
                         <a
-                            href="tel:+4917621496590"
+                            href="https://wa.me/4917621496590"
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="
                                 hidden
                                 lg:flex
@@ -384,62 +386,30 @@ const Navbar = () => {
                                 justify-center
                                 leading-tight
                                 transition
+                                hover:opacity-85
 
                                 xl:min-w-[145px]
                             "
-                            style={{
-                                color: PRIMARY,
-                            }}
                         >
-                            {/* ICON + CALL US */}
-
-                            <div
-                                className="
-                                    flex
-                                    items-center
-                                    justify-center
-                                    gap-1.5
-
-                                    xl:gap-2
-                                "
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="currentColor"
-                                    className="
-                                        h-4
-                                        w-4
-
-                                        lg:h-[18px]
-                                        lg:w-[18px]
-
-                                        xl:h-5
-                                        xl:w-5
-                                    "
-                                >
-                                    <path d="M6.6 2.5 9.2 2a1.7 1.7 0 0 1 2 1.1l1.2 3.2a1.7 1.7 0 0 1-.4 1.8L10.5 9.6a13.5 13.5 0 0 0 3.9 3.9l1.5-1.5a1.7 1.7 0 0 1 1.8-.4l3.2 1.2a1.7 1.7 0 0 1 1.1 2l-.5 2.6a1.8 1.8 0 0 1-1.8 1.5C10.5 18.9 5.1 13.5 4.1 4.3A1.8 1.8 0 0 1 5.6 2.5h1Z" />
-                                </svg>
-
-                                <span
-                                    className="
-                                        text-[10px]
-                                        font-medium
-                                        text-gray-500
-
-                                        lg:text-[11px]
-
-                                        xl:text-[12px]
-                                    "
-                                >
-                                    Call Us
-                                </span>
-                            </div>
-
-                            {/* PHONE NUMBER */}
-
+                            {/* WHATSAPP US TEXT */}
                             <span
                                 className="
-                                    mt-1
+                                    text-[10px]
+                                    font-medium
+                                    text-gray-500
+
+                                    lg:text-[11px]
+
+                                    xl:text-[12px]
+                                "
+                            >
+                                WhatsApp Us
+                            </span>
+
+                            {/* PHONE NUMBER */}
+                            <span
+                                className="
+                                    mt-0.5
                                     whitespace-nowrap
                                     text-[11px]
                                     font-semibold
@@ -539,182 +509,128 @@ const Navbar = () => {
                             ACCOUNT / LOGOUT
                         ================================================== */}
 
-                        {loading ? (
-                            // =================================================
-                            // LOADING
-                            // =================================================
+                        {(() => {
+                            const hasToken = typeof window !== "undefined" && Boolean(localStorage.getItem("access-token") || localStorage.getItem("token"));
+                            const isLoggedIn = Boolean(user) || (loading && hasToken);
 
-                            <div
-                                className="
-                                    flex
-                                    shrink-0
-                                    flex-col
-                                    items-center
-                                    justify-center
-                                    gap-0
-                                "
-                                style={{
-                                    color: PRIMARY,
-                                }}
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="currentColor"
+                            if (isLoggedIn) {
+                                return (
+                                    <NavLink
+                                        to="/profile"
+                                        className="
+                                            flex
+                                            shrink-0
+                                            cursor-pointer
+                                            flex-col
+                                            items-center
+                                            justify-center
+                                            gap-0
+                                            transition
+                                            hover:opacity-80
+                                        "
+                                        style={{
+                                            color: PRIMARY,
+                                        }}
+                                        aria-label={language === "German" ? "Profil" : "Profile"}
+                                    >
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="currentColor"
+                                            className="
+                                                h-[21px]
+                                                w-[21px]
+
+                                                sm:h-[23px]
+                                                sm:w-[23px]
+
+                                                md:h-6
+                                                md:w-6
+                                            "
+                                        >
+                                            <circle
+                                                cx="12"
+                                                cy="7"
+                                                r="4"
+                                            />
+
+                                            <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
+                                        </svg>
+
+                                        <span
+                                            className="
+                                                text-[7px]
+                                                font-medium
+                                                leading-none
+
+                                                sm:text-[8px]
+
+                                                md:text-[9px]
+
+                                                lg:text-[10px]
+                                            "
+                                        >
+                                            {language === "German" ? "Profil" : "Profile"}
+                                        </span>
+                                    </NavLink>
+                                );
+                            }
+
+                            return (
+                                <NavLink
+                                    to="/signup"
                                     className="
-                                        h-[21px]
-                                        w-[21px]
-
-                                        sm:h-[23px]
-                                        sm:w-[23px]
-
-                                        md:h-6
-                                        md:w-6
+                                        flex
+                                        shrink-0
+                                        flex-col
+                                        items-center
+                                        justify-center
+                                        gap-0
                                     "
+                                    style={{
+                                        color: PRIMARY,
+                                    }}
                                 >
-                                    <circle
-                                        cx="12"
-                                        cy="7"
-                                        r="4"
-                                    />
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                        className="
+                                            h-[21px]
+                                            w-[21px]
 
-                                    <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
-                                </svg>
+                                            sm:h-[23px]
+                                            sm:w-[23px]
 
-                                <span
-                                    className="
-                                        text-[7px]
-                                        font-medium
-                                        leading-none
+                                            md:h-6
+                                            md:w-6
+                                        "
+                                    >
+                                        <circle
+                                            cx="12"
+                                            cy="7"
+                                            r="4"
+                                        />
 
-                                        sm:text-[8px]
+                                        <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
+                                    </svg>
 
-                                        md:text-[9px]
-                                    "
-                                >
-                                    Account
-                                </span>
-                            </div>
-                        ) : user ? (
-                            // =================================================
-                            // USER EXISTS → PROFILE
-                            // =================================================
+                                    <span
+                                        className="
+                                            text-[7px]
+                                            font-medium
+                                            leading-none
 
-                            <NavLink
-                                to="/profile"
-                                className="
-                                    flex
-                                    shrink-0
-                                    cursor-pointer
-                                    flex-col
-                                    items-center
-                                    justify-center
-                                    gap-0
-                                    transition
-                                    hover:opacity-80
-                                "
-                                style={{
-                                    color: PRIMARY,
-                                }}
-                                aria-label={language === "German" ? "Profil" : "Profile"}
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="currentColor"
-                                    className="
-                                        h-[21px]
-                                        w-[21px]
+                                            sm:text-[8px]
 
-                                        sm:h-[23px]
-                                        sm:w-[23px]
+                                            md:text-[9px]
 
-                                        md:h-6
-                                        md:w-6
-                                    "
-                                >
-                                    <circle
-                                        cx="12"
-                                        cy="7"
-                                        r="4"
-                                    />
-
-                                    <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
-                                </svg>
-
-                                <span
-                                    className="
-                                        text-[7px]
-                                        font-medium
-                                        leading-none
-
-                                        sm:text-[8px]
-
-                                        md:text-[9px]
-
-                                        lg:text-[10px]
-                                    "
-                                >
-                                    {language === "German" ? "Profil" : "Profile"}
-                                </span>
-                            </NavLink>
-                        ) : (
-                            // =================================================
-                            // USER DOES NOT EXIST → ACCOUNT
-                            // =================================================
-
-                            <NavLink
-                                to="/signup"
-                                className="
-                                    flex
-                                    shrink-0
-                                    flex-col
-                                    items-center
-                                    justify-center
-                                    gap-0
-                                "
-                                style={{
-                                    color: PRIMARY,
-                                }}
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="currentColor"
-                                    className="
-                                        h-[21px]
-                                        w-[21px]
-
-                                        sm:h-[23px]
-                                        sm:w-[23px]
-
-                                        md:h-6
-                                        md:w-6
-                                    "
-                                >
-                                    <circle
-                                        cx="12"
-                                        cy="7"
-                                        r="4"
-                                    />
-
-                                    <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
-                                </svg>
-
-                                <span
-                                    className="
-                                        text-[7px]
-                                        font-medium
-                                        leading-none
-
-                                        sm:text-[8px]
-
-                                        md:text-[9px]
-
-                                        lg:text-[10px]
-                                    "
-                                >
-                                    Account
-                                </span>
-                            </NavLink>
-                        )}
+                                            lg:text-[10px]
+                                        "
+                                    >
+                                        Account
+                                    </span>
+                                </NavLink>
+                            );
+                        })()}
                     </div>
                 </div>
             </div>

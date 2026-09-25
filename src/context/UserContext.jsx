@@ -4,8 +4,46 @@ import axios from "axios";
 export const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const getInitialUser = () => {
+    try {
+      const token =
+        typeof window !== "undefined" &&
+        (localStorage.getItem("access-token") || localStorage.getItem("token"));
+      const cachedUser =
+        typeof window !== "undefined" &&
+        localStorage.getItem("user_data_cache");
+      if (token && cachedUser) {
+        return JSON.parse(cachedUser);
+      }
+    } catch (error) {
+      console.error("User cache read error:", error);
+    }
+    return null;
+  };
+
+  const [user, setUserState] = useState(getInitialUser);
+  const [loading, setLoading] = useState(() => {
+    const token =
+      typeof window !== "undefined" &&
+      (localStorage.getItem("access-token") || localStorage.getItem("token"));
+    const cachedUser =
+      typeof window !== "undefined" &&
+      localStorage.getItem("user_data_cache");
+    return Boolean(token && !cachedUser);
+  });
+
+  const setUser = (userData) => {
+    setUserState(userData);
+    try {
+      if (userData) {
+        localStorage.setItem("user_data_cache", JSON.stringify(userData));
+      } else {
+        localStorage.removeItem("user_data_cache");
+      }
+    } catch (error) {
+      console.error("User cache write error:", error);
+    }
+  };
 
   // Some protected requests (notably dashboard requests) only specify
   // `withCredentials`. Attach the bearer token centrally so every Axios call
@@ -32,8 +70,6 @@ export const UserProvider = ({ children }) => {
 
   const fetchUser = async () => {
     try {
-      setLoading(true);
-
       const token =
         localStorage.getItem("access-token") ||
         localStorage.getItem("token");
@@ -43,6 +79,10 @@ export const UserProvider = ({ children }) => {
         setUser(null);
         setLoading(false);
         return;
+      }
+
+      if (!user) {
+        setLoading(true);
       }
 
       const config = {
@@ -67,6 +107,7 @@ export const UserProvider = ({ children }) => {
         // Token expired or invalid: clear localStorage
         localStorage.removeItem("access-token");
         localStorage.removeItem("token");
+        localStorage.removeItem("user_data_cache");
       } else {
         console.error("User Fetch Error:", error);
       }
@@ -104,6 +145,7 @@ export const UserProvider = ({ children }) => {
     } finally {
       localStorage.removeItem("access-token");
       localStorage.removeItem("token");
+      localStorage.removeItem("user_data_cache");
       localStorage.removeItem("user_cart_cache");
       localStorage.removeItem("user_wishlist_cache");
       setUser(null);
