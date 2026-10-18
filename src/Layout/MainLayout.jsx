@@ -3,6 +3,7 @@ import Navbar from "../Shared/Navbar";
 import Footer from "../Shared/Footer";
 import ScrollToTop from "../Components/ScrollToTop";
 import Seo from "../Components/Seo";
+import WhatsAppFloat from "../Shared/WhatsAppFloat";
 
 const MainLayout = () => {
     return (
@@ -12,6 +13,7 @@ const MainLayout = () => {
             <Navbar></Navbar>
             <Outlet></Outlet>
             <Footer></Footer>
+            <WhatsAppFloat />
         </div>
     );
 };

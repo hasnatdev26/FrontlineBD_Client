@@ -64,10 +64,15 @@ export const getProducts = async ({ force = false } = {}) => {
     const cacheIsFresh = productsCache && Date.now() - productsCacheTime < CACHE_DURATION;
 
     if (!force && cacheIsFresh) return productsCache;
-    if (!force && productsRequest) return productsRequest;
+    if (productsRequest) return productsRequest;
 
+    const requestUrl = force
+        ? `${API}/products?summary=1&_=${Date.now()}`
+        : `${API}/products?summary=1`;
     productsRequest = axios
-        .get(`${API}/products?summary=1`)
+        .get(requestUrl, {
+            headers: force ? { "Cache-Control": "no-cache" } : undefined,
+        })
         .then((response) => {
             const data = response.data?.products || response.data || [];
             const productList = Array.isArray(data) ? data : [];

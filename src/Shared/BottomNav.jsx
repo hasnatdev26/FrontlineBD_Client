@@ -21,7 +21,7 @@ const BottomNav = () => {
     const [searchProducts, setSearchProducts] = useState([]);
     const [searchFocused, setSearchFocused] = useState(false);
 
-    const { user, loading, logout } = useUser();
+    const { user, loading, logout, setUser } = useUser();
     const { wishlistCount } = useWishlist();
     const { cartCount } = useCart();
 
@@ -303,7 +303,7 @@ const BottomNav = () => {
        Instant preview is supported here.
     ========================================================= */
 
-    const handleProfilePhotoChange = (event) => {
+    const handleProfilePhotoChange = async (event) => {
         const file = event.target.files?.[0];
 
         if (!file) return;
@@ -325,49 +325,34 @@ const BottomNav = () => {
         }
 
         setProfileUploading(true);
+        const previousPreview = profilePreview;
+        const previewUrl = URL.createObjectURL(file);
+        setProfilePreview(previewUrl);
 
-        const reader = new FileReader();
-
-        reader.onloadend = () => {
-            setProfilePreview(reader.result);
+        try {
+            const apiBase =
+                typeof window !== "undefined" &&
+                window.location.hostname === "localhost"
+                    ? "https://api.kolystore.com"
+                    : import.meta.env.VITE_API_URL || "https://api.kolystore.com";
+            const formData = new FormData();
+            formData.append("profileImage", file);
+            const response = await axios.post(`${apiBase}/profile/photo`, formData, {
+                withCredentials: true,
+            });
+            const updatedUser = response.data?.user;
+            if (!response.data?.success || !updatedUser) {
+                throw new Error(response.data?.message || "Unable to save profile photo.");
+            }
+            setUser(updatedUser);
+        } catch (error) {
+            setProfilePreview(previousPreview);
+            alert(error.response?.data?.message || error.message || "Unable to save profile photo.");
+        } finally {
+            URL.revokeObjectURL(previewUrl);
             setProfileUploading(false);
-        };
-
-        reader.onerror = () => {
-            console.error(
-                "Profile image preview error"
-            );
-
-            setProfileUploading(false);
-        };
-
-        reader.readAsDataURL(file);
-
-        /*
-         * =====================================================
-         * IMPORTANT
-         * =====================================================
-         *
-         * If you have a backend upload endpoint, call it here.
-         *
-         * Example:
-         *
-         * const formData = new FormData();
-         * formData.append("photo", file);
-         *
-         * await axios.post(
-         *     "https://api.kolystore.com/users/profile-photo",
-         *     formData,
-         *     {
-         *         headers: {
-         *             "Content-Type":
-         *                 "multipart/form-data",
-         *         },
-         *     }
-         * );
-         *
-         * =====================================================
-         */
+            event.target.value = "";
+        }
     };
 
     return (
@@ -1215,7 +1200,7 @@ const BottomNav = () => {
                     bg-white
                     shadow-2xl
                     transition-transform
-                    duration-300
+                    duration-150
                     ease-in-out
                     sm:w-[320px]
                     md:w-[350px]
@@ -1478,7 +1463,7 @@ const BottomNav = () => {
     <input
         id="profile-photo-upload"
         type="file"
-        accept="image/png,image/jpeg,image/jpg,image/webp"
+        accept="image/*"
         className="hidden"
         onChange={handleProfilePhotoChange}
     />

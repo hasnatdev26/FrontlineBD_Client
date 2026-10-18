@@ -25,9 +25,49 @@ const API_BASE =
         ? "https://api.kolystore.com"
         : (import.meta.env.VITE_API_URL || "https://api.kolystore.com");
 
+const getCachedCategories = () => {
+    try {
+        const stored = localStorage.getItem("catalog_categories_cache");
+        return stored ? JSON.parse(stored) : DEFAULT_CATEGORIES;
+    } catch {
+        return DEFAULT_CATEGORIES;
+    }
+};
+
+const getCachedProducts = () => {
+    try {
+        const stored = localStorage.getItem("catalog_products_cache");
+        return stored ? JSON.parse(stored) : [];
+    } catch {
+        return [];
+    }
+};
+
+const getCachedCounts = () => {
+    try {
+        const stored = localStorage.getItem("category_counts_cache");
+        if (stored) return JSON.parse(stored);
+        const prods = getCachedProducts();
+        if (prods.length > 0) {
+            const map = {};
+            prods.forEach((p) => {
+                if (p?.category) {
+                    const key = p.category.trim().toLowerCase();
+                    map[key] = (map[key] || 0) + 1;
+                }
+            });
+            return map;
+        }
+        return null;
+    } catch {
+        return null;
+    }
+};
+
 const Category = () => {
-    const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
-    const [products, setProducts] = useState([]);
+    const [categories, setCategories] = useState(getCachedCategories);
+    const [products, setProducts] = useState(getCachedProducts);
+    const [countsMap, setCountsMap] = useState(getCachedCounts);
     const [loading, setLoading] = useState(false);
 
     const categoryImages = {
@@ -39,36 +79,91 @@ const Category = () => {
         Cosmetic: cosmetic,
     };
 
+    const updateCountsCache = (productList) => {
+        if (!Array.isArray(productList)) return;
+        const map = {};
+        productList.forEach((product) => {
+            if (product?.category) {
+                const key = product.category.trim().toLowerCase();
+                map[key] = (map[key] || 0) + 1;
+            }
+        });
+        setCountsMap(map);
+        try {
+            localStorage.setItem("category_counts_cache", JSON.stringify(map));
+        } catch {
+            // ignore
+        }
+    };
+
     useEffect(() => {
-        const getData = async () => {
+        let active = true;
+
+        const loadData = async (forceRefresh = false) => {
             try {
-                const [categoryResponse, allProducts] =
-                    await Promise.all([
-                        axios.get(`${API_BASE}/categories`).catch(() => null),
-                        getProducts().catch(() => []),
-                    ]);
+                // 1. Fetch categories in parallel without blocking product counts
+                axios
+                    .get(`${API_BASE}/categories`)
+                    .then((res) => {
+                        if (active && res?.data?.categories?.length > 0) {
+                            setCategories(res.data.categories);
+                            try {
+                                localStorage.setItem(
+                                    "catalog_categories_cache",
+                                    JSON.stringify(res.data.categories)
+                                );
+                            } catch {}
+                        }
+                    })
+                    .catch(() => null);
 
-                if (categoryResponse?.data?.categories?.length > 0) {
-                    setCategories(categoryResponse.data.categories);
-                }
+                // 2. Load products (shares cache with other homepage sections)
+                const allProducts = await getProducts({ force: forceRefresh });
 
-                if (Array.isArray(allProducts)) {
+                if (active && Array.isArray(allProducts)) {
                     setProducts(allProducts);
+                    updateCountsCache(allProducts);
                 }
             } catch (error) {
                 console.error("CATEGORY ERROR:", error);
             } finally {
-                setLoading(false);
+                if (active) {
+                    setLoading(false);
+                }
             }
         };
 
-        getData();
+        loadData();
+
+        // Listen for product changes across app (admin add/edit/delete)
+        const handleProductChange = () => {
+            loadData(true);
+        };
+
+        window.addEventListener("productChanged", handleProductChange);
+
+        return () => {
+            active = false;
+            window.removeEventListener("productChanged", handleProductChange);
+        };
     }, []);
 
     const getCategoryCount = (categoryName) => {
-        return products.filter(
-            (product) => product.category === categoryName
-        ).length;
+        if (!categoryName) return 0;
+        const normalized = categoryName.trim().toLowerCase();
+
+        if (products.length > 0) {
+            return products.filter(
+                (product) =>
+                    product.category?.trim().toLowerCase() === normalized
+            ).length;
+        }
+
+        if (countsMap && countsMap[normalized] !== undefined) {
+            return countsMap[normalized];
+        }
+
+        return 0;
     };
 
     const skeletonCategories = Array.from({ length: 6 });
@@ -308,10 +403,16 @@ const Category = () => {
                                                     sm:text-xs
                                                 "
                                             >
-                                                {count}{" "}
-                                                {count === 1
-                                                    ? "Item"
-                                                    : "Items"}
+                                                {products.length === 0 && !countsMap ? (
+                                                    <span className="inline-block h-3.5 w-12 animate-pulse rounded bg-gray-200 align-middle" />
+                                                ) : (
+                                                    <>
+                                                        {count}{" "}
+                                                        {count === 1
+                                                            ? "Item"
+                                                            : "Items"}
+                                                    </>
+                                                )}
                                             </p>
                                         </Link>
                                     );

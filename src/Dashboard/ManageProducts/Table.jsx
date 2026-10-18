@@ -10,6 +10,7 @@ import {
     FiCheckCircle,
     FiXCircle,
     FiTruck,
+    FiZap,
 } from "react-icons/fi";
 
 import axios from "axios";
@@ -19,6 +20,7 @@ import DescriptionEditor, {
     getCleanDescription,
 } from "../Add Product/DescriptionEditor";
 import { clearProductsCache } from "../../services/catalogApi";
+import { compressImage, formatFileSize } from "../../utils/imageCompressor";
 
 const Table = ({ products, onRefresh }) => {
     // =====================================================
@@ -83,6 +85,14 @@ const Table = ({ products, onRefresh }) => {
     // =====================================================
 
     const [imagePreviews, setImagePreviews] = useState([
+        null,
+        null,
+        null,
+    ]);
+
+    const [compressingSingleIndex, setCompressingSingleIndex] = useState(null);
+    const [editTargetSizeKB, setEditTargetSizeKB] = useState(50);
+    const [editImageCompressionInfo, setEditImageCompressionInfo] = useState([
         null,
         null,
         null,
@@ -688,6 +698,12 @@ const handleStockToggle = async (product) => {
             null,
             null,
         ]);
+
+        setEditImageCompressionInfo([
+            null,
+            null,
+            null,
+        ]);
     };
 
     // =====================================================
@@ -784,7 +800,7 @@ const handleStockToggle = async (product) => {
     // CHANGE ONE IMAGE
     // =====================================================
 
-    const handleSingleImageChange = (
+    const handleSingleImageChange = async (
         index,
         e
     ) => {
@@ -800,101 +816,140 @@ const handleStockToggle = async (product) => {
         // =================================================
 
         if (
+            !file.type ||
             !file.type.startsWith(
                 "image/"
             )
         ) {
             Swal.fire({
                 icon: "warning",
-
                 title: "Invalid Image",
-
-                text:
-                    "Please select a valid image file.",
-
-                confirmButtonColor:
-                    "#498520",
+                text: "Please select a valid image file.",
+                confirmButtonColor: "#498520",
             });
 
             e.target.value = "";
-
             return;
         }
 
-        // =================================================
-        // IMAGE SIZE
-        // =================================================
-
-        if (
-            file.size >
-            5 * 1024 * 1024
-        ) {
+        if (file.size > 20 * 1024 * 1024) {
             Swal.fire({
                 icon: "warning",
-
-                title:
-                    "Image Too Large",
-
-                text:
-                    "Each image must be less than 5MB.",
-
-                confirmButtonColor:
-                    "#498520",
+                title: "Image Too Large",
+                text: "Source image must be less than 20MB.",
+                confirmButtonColor: "#498520",
             });
 
             e.target.value = "";
-
             return;
         }
 
-        // =================================================
-        // PREVIEW
-        // =================================================
+        setCompressingSingleIndex(index);
 
-        const preview =
-            URL.createObjectURL(
-                file
+        try {
+            // Compress to target size (default 50 KB)
+            const result = await compressImage(file, {
+                targetSizeKB: editTargetSizeKB || 50,
+                maxWidth: 1200,
+                maxHeight: 1200,
+                mimeType: "image/jpeg",
+            });
+
+            const finalFile = result.file;
+            const preview = URL.createObjectURL(finalFile);
+            const savedPercent = Math.max(
+                0,
+                Math.round(
+                    ((result.originalSize - result.compressedSize) /
+                        result.originalSize) *
+                        100
+                )
             );
 
-        // =================================================
-        // SAVE FILE
-        // =================================================
+            setImageChanges((prev) => {
+                const updated = [...prev];
+                updated[index] = finalFile;
+                return updated;
+            });
+
+            setImagePreviews((prev) => {
+                const updated = [...prev];
+                if (updated[index]) {
+                    URL.revokeObjectURL(updated[index]);
+                }
+                updated[index] = preview;
+                return updated;
+            });
+
+            setEditImageCompressionInfo((prev) => {
+                const updated = [...prev];
+                updated[index] = {
+                    originalSize: result.originalSize,
+                    compressedSize: result.compressedSize,
+                    savedPercent,
+                };
+                return updated;
+            });
+        } catch (compressionErr) {
+            console.error("Compression error:", compressionErr);
+            const preview = URL.createObjectURL(file);
+
+            setImageChanges((prev) => {
+                const updated = [...prev];
+                updated[index] = file;
+                return updated;
+            });
+
+            setImagePreviews((prev) => {
+                const updated = [...prev];
+                if (updated[index]) {
+                    URL.revokeObjectURL(updated[index]);
+                }
+                updated[index] = preview;
+                return updated;
+            });
+
+            setEditImageCompressionInfo((prev) => {
+                const updated = [...prev];
+                updated[index] = {
+                    originalSize: file.size,
+                    compressedSize: file.size,
+                    savedPercent: 0,
+                };
+                return updated;
+            });
+        } finally {
+            setCompressingSingleIndex(null);
+            e.target.value = "";
+        }
+    };
+
+    const handleRevertSingleImage = (index, e) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
 
         setImageChanges((prev) => {
-            const updated = [
-                ...prev,
-            ];
-
-            updated[index] =
-                file;
-
+            const updated = [...prev];
+            updated[index] = null;
             return updated;
         });
-
-        // =================================================
-        // SAVE PREVIEW
-        // =================================================
 
         setImagePreviews((prev) => {
-            const updated = [
-                ...prev,
-            ];
-
-            if (
-                updated[index]
-            ) {
-                URL.revokeObjectURL(
-                    updated[index]
-                );
+            const updated = [...prev];
+            if (updated[index]) {
+                URL.revokeObjectURL(updated[index]);
             }
-
-            updated[index] =
-                preview;
-
+            updated[index] = null;
             return updated;
         });
 
-        e.target.value = "";
+        setEditImageCompressionInfo((prev) => {
+            const updated = [...prev];
+            updated[index] = null;
+            return updated;
+        });
     };
 
     // =====================================================
@@ -1357,6 +1412,12 @@ const handleStockToggle = async (product) => {
                 ]);
 
                 setImagePreviews([
+                    null,
+                    null,
+                    null,
+                ]);
+
+                setEditImageCompressionInfo([
                     null,
                     null,
                     null,
@@ -1980,9 +2041,66 @@ const handleStockToggle = async (product) => {
 
                             <div className="mb-6">
 
-                                <label className="block text-sm font-semibold text-gray-700 mb-3">
-                                    Product Images
-                                </label>
+                                {/* COMPRESSOR HEADER */}
+                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-3 border-b border-gray-100">
+                                    <div>
+                                        <div className="flex items-center gap-2">
+                                            <label className="block text-sm font-bold text-gray-800">
+                                                Product Images
+                                            </label>
+                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#498520] bg-green-50 border border-green-200 px-2 py-0.5 rounded-full">
+                                                <FiZap className="text-[#498520]" size={11} /> Auto Compressor (50 KB)
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            You can change each image separately. Replaced images are automatically compressed to 50 KB.
+                                        </p>
+                                    </div>
+
+                                    {/* COMPRESSOR SETTINGS */}
+                                    <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+                                        <span className="text-xs font-medium text-gray-600">
+                                            Target Size:
+                                        </span>
+
+                                        <div className="flex items-center gap-1">
+                                            <input
+                                                type="number"
+                                                min="20"
+                                                max="500"
+                                                step="5"
+                                                value={editTargetSizeKB}
+                                                onChange={(e) =>
+                                                    setEditTargetSizeKB(
+                                                        Math.max(10, Number(e.target.value) || 50)
+                                                    )
+                                                }
+                                                className="w-14 px-1.5 py-0.5 text-xs text-center font-bold text-[#498520] bg-white border border-gray-300 rounded focus:border-[#498520] focus:outline-none"
+                                            />
+                                            <span className="text-xs font-semibold text-gray-500">
+                                                KB
+                                            </span>
+                                        </div>
+
+                                        {/* Preset Buttons */}
+                                        <div className="flex items-center gap-1 pl-2 border-l border-gray-200">
+                                            {[30, 50, 80].map((size) => (
+                                                <button
+                                                    key={size}
+                                                    type="button"
+                                                    onClick={() => setEditTargetSizeKB(size)}
+                                                    className={`px-1.5 py-0.5 text-[11px] font-semibold rounded transition ${
+                                                        editTargetSizeKB === size
+                                                            ? "bg-[#498520] text-white"
+                                                            : "text-gray-500 hover:bg-gray-200"
+                                                    }`}
+                                                >
+                                                    {size}K
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
@@ -2001,19 +2119,35 @@ const handleStockToggle = async (product) => {
                                                     index
                                                 ];
 
+                                            const isCompressing =
+                                                compressingSingleIndex ===
+                                                index;
+
+                                            const info =
+                                                editImageCompressionInfo[
+                                                    index
+                                                ];
+
                                             return (
                                                 <div
                                                     key={
                                                         index
                                                     }
-                                                    className="border border-gray-200 rounded-xl overflow-hidden bg-white"
+                                                    className="border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm flex flex-col"
                                                 >
 
                                                     {/* IMAGE */}
 
-                                                    <div className="relative h-44 bg-white">
+                                                    <div className="relative h-44 bg-gray-50 flex items-center justify-center p-2">
 
-                                                        {preview ? (
+                                                        {isCompressing ? (
+                                                            <div className="flex flex-col items-center justify-center gap-2 py-6">
+                                                                <div className="w-8 h-8 border-3 border-[#498520] border-t-transparent rounded-full animate-spin" />
+                                                                <span className="text-xs font-medium text-[#498520]">
+                                                                    Compressing to ~{editTargetSizeKB} KB...
+                                                                </span>
+                                                            </div>
+                                                        ) : preview ? (
                                                             <img
                                                                 src={
                                                                     preview
@@ -2052,7 +2186,7 @@ const handleStockToggle = async (product) => {
 
                                                         {/* IMAGE NUMBER */}
 
-                                                        <div className="absolute top-2 left-2 px-3 py-1 rounded-full bg-black/60 text-white text-xs font-semibold">
+                                                        <div className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/60 text-white text-xs font-semibold">
                                                             Image{" "}
                                                             {index +
                                                                 1}
@@ -2060,45 +2194,88 @@ const handleStockToggle = async (product) => {
 
                                                         {/* NEW BADGE */}
 
-                                                        {preview && (
-                                                            <div className="absolute top-2 right-2 px-3 py-1 rounded-full bg-[#498520] text-white text-xs font-semibold">
-                                                                New
+                                                        {preview && !isCompressing && (
+                                                            <div className="absolute top-2 right-2 px-2.5 py-0.5 rounded-full bg-[#498520] text-white text-xs font-semibold shadow">
+                                                                New (~{editTargetSizeKB} KB)
                                                             </div>
                                                         )}
 
                                                     </div>
 
-                                                    {/* CHANGE BUTTON */}
+                                                    {/* CHANGE BUTTON & STATS */}
 
-                                                    <div className="p-3">
+                                                    <div className="p-3 bg-white flex flex-col gap-2 mt-auto border-t border-gray-100">
 
-                                                        <label className="w-full px-4 py-2.5 rounded-lg bg-[#498520] text-white text-sm font-semibold hover:bg-[#3d701b] transition cursor-pointer flex items-center justify-center gap-2">
+                                                        {info && preview && !isCompressing && (
+                                                            <div className="flex items-center justify-between text-xs bg-green-50 px-2.5 py-1 rounded border border-green-100">
+                                                                <span className="font-bold text-gray-800">
+                                                                    {formatFileSize(info.compressedSize)}
+                                                                </span>
+                                                                {info.originalSize !== info.compressedSize && (
+                                                                    <span className="text-[10px] text-gray-400 line-through">
+                                                                        {formatFileSize(info.originalSize)}
+                                                                    </span>
+                                                                )}
+                                                                {info.savedPercent > 0 && (
+                                                                    <span className="text-[10px] font-bold text-green-700">
+                                                                        -{info.savedPercent}%
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        )}
 
-                                                            <FiUpload />
+                                                        <div className="flex items-center gap-2">
+                                                            <label
+                                                                className={`flex-1 px-3 py-2 rounded-lg text-white text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                                                                    isCompressing
+                                                                        ? "bg-gray-400 cursor-not-allowed"
+                                                                        : "bg-[#498520] hover:bg-[#3d701b]"
+                                                                }`}
+                                                            >
 
-                                                            {preview
-                                                                ? "Change Again"
-                                                                : "Change Image"}
+                                                                <FiUpload size={14} />
 
-                                                            <input
-                                                                type="file"
-                                                                accept="image/*"
-                                                                className="hidden"
-                                                                onChange={(
-                                                                    e
-                                                                ) =>
-                                                                    handleSingleImageChange(
-                                                                        index,
+                                                                {isCompressing
+                                                                    ? "Compressing..."
+                                                                    : preview
+                                                                    ? "Change Again"
+                                                                    : currentImage
+                                                                    ? "Change Image"
+                                                                    : "Upload Image"}
+
+                                                                <input
+                                                                    type="file"
+                                                                    accept="image/*"
+                                                                    disabled={isCompressing}
+                                                                    className="hidden"
+                                                                    onChange={(
                                                                         e
-                                                                    )
-                                                                }
-                                                            />
+                                                                    ) =>
+                                                                        handleSingleImageChange(
+                                                                            index,
+                                                                            e
+                                                                        )
+                                                                    }
+                                                                />
 
-                                                        </label>
+                                                            </label>
 
-                                                        <p className="text-[11px] text-gray-400 text-center mt-2">
-                                                            JPG, PNG, WEBP • Max 5MB
-                                                        </p>
+                                                            {preview && !isCompressing && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) =>
+                                                                        handleRevertSingleImage(
+                                                                            index,
+                                                                            e
+                                                                        )
+                                                                    }
+                                                                    title="Revert to original image"
+                                                                    className="px-2.5 py-2 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+                                                                >
+                                                                    Revert
+                                                                </button>
+                                                            )}
+                                                        </div>
 
                                                     </div>
 

@@ -206,7 +206,7 @@ const Login = () => {
             await Swal.fire({
                 icon: 'success',
                 title: 'OTP Sent!',
-                text: 'A 6-digit OTP has been sent to your email address via Nodemailer.',
+                text: 'A 6-digit OTP has been sent to your email address.',
                 confirmButtonColor: '#498520',
                 timer: 2000,
                 showConfirmButton: false,
