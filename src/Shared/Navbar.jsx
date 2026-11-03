@@ -8,12 +8,10 @@ import MobileBottom from "./MobileBottom";
 
 import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
-import { useLanguage } from "../context/LanguageContext";
 import { getProducts } from "../services/catalogApi";
 import { matchProductSearch } from "../utils/productSearch";
 
-const PRIMARY = "#498520";
-
+const PRIMARY = "#2563EB";
 const Navbar = () => {
     const [scrolled, setScrolled] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
@@ -32,7 +30,6 @@ const Navbar = () => {
     } = useUser();
 
     const { wishlistCount } = useWishlist();
-    const { language } = useLanguage();
 
     // =====================================================
     // SCROLL
@@ -333,15 +330,15 @@ const Navbar = () => {
                                                 type="button"
                                                 onMouseDown={(event) => event.preventDefault()}
                                                 onClick={() => openProductFromSuggestion(product)}
-                                                className="flex w-full items-center gap-3 px-3 py-2 text-left transition hover:bg-[#498520]/5"
+                                                className="flex w-full items-center gap-3 px-3 py-2 text-left transition hover:bg-[#2563EB]/5"
                                             >
                                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-gray-50">
-                                                    {product.images?.[0] ? <img src={product.images[0].startsWith("http") ? product.images[0] : `https://api.kolystore.com${product.images[0]}`} alt="" className="h-full w-full object-contain" /> : <span className="text-xs text-gray-400">No image</span>}
+                                                    {product.images?.[0] ? <img src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`} alt="" className="h-full w-full object-contain" /> : <span className="text-xs text-gray-400">No image</span>}
                                                 </div>
                                                 <span className="min-w-0"><span className="block truncate text-sm font-medium text-gray-800">{product.productName}</span><span className="block truncate text-xs text-gray-500">{product.category}</span></span>
                                             </button>
                                         ))}
-                                        <button type="submit" className="w-full border-t border-gray-100 px-3 py-2 text-left text-xs font-semibold text-[#498520] hover:bg-[#498520]/5">View all results for “{searchTerm.trim()}”</button>
+                                        <button type="submit" className="w-full border-t border-gray-100 px-3 py-2 text-left text-xs font-semibold text-[#2563EB] hover:bg-[#2563EB]/5">View all results for “{searchTerm.trim()}”</button>
                                     </div>
                                 )}
                             </form>
@@ -531,7 +528,7 @@ const Navbar = () => {
                                         style={{
                                             color: PRIMARY,
                                         }}
-                                        aria-label={language === "German" ? "Profil" : "Profile"}
+                                        aria-label="Profile"
                                     >
                                         <svg
                                             viewBox="0 0 24 24"
@@ -569,7 +566,7 @@ const Navbar = () => {
                                                 lg:text-[10px]
                                             "
                                         >
-                                            {language === "German" ? "Profil" : "Profile"}
+                                            Profile
                                         </span>
                                     </NavLink>
                                 );

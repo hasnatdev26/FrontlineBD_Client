@@ -59,7 +59,7 @@ const Signup = () => {
                 icon: "warning",
                 title: "Name Required",
                 text: "Please enter your full name.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -74,7 +74,7 @@ const Signup = () => {
                 icon: "warning",
                 title: "Email Required",
                 text: "Please enter your email address.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -89,7 +89,7 @@ const Signup = () => {
                 icon: "warning",
                 title: "Phone Number Required",
                 text: "Please enter your phone number.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -106,7 +106,7 @@ const Signup = () => {
                 icon: "warning",
                 title: "Invalid Phone Number",
                 text: "Please enter a valid phone number.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -121,7 +121,7 @@ const Signup = () => {
                 icon: "warning",
                 title: "Password Required",
                 text: "Please enter a password.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -136,7 +136,7 @@ const Signup = () => {
                 icon: "warning",
                 title: "Weak Password",
                 text: "Password must be at least 6 characters.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -151,7 +151,7 @@ const Signup = () => {
                 icon: "warning",
                 title: "Confirm Password",
                 text: "Please confirm your password.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -166,7 +166,7 @@ const Signup = () => {
                 icon: "error",
                 title: "Password Mismatch",
                 text: "Passwords do not match.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -184,7 +184,7 @@ const Signup = () => {
             // =================================================
 
             const response = await fetch(
-                "https://api.kolystore.com/signup",
+                "http://localhost:5000/signup",
                 {
                     method: "POST",
                     headers: {
@@ -222,7 +222,7 @@ const Signup = () => {
                     text:
                         data.message ||
                         "Something went wrong. Please try again.",
-                    confirmButtonColor: "#498520",
+                    confirmButtonColor: "#2563EB",
                 });
 
                 return;
@@ -236,7 +236,7 @@ const Signup = () => {
                 icon: "success",
                 title: "Account Created!",
                 text: "Your account has been created successfully.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
                 confirmButtonText: "Continue",
             });
 
@@ -271,7 +271,7 @@ const Signup = () => {
                 title: "Server Error",
                 text:
                     "Unable to connect to the server. Please make sure the server is running.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         } finally {
             setLoading(false);
@@ -279,12 +279,12 @@ const Signup = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#f5f9f2] via-white to-[#eef6e9] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-gradient-to-br from-[#EFF6FF] via-white to-[#DBEAFE] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
 
             <div className="w-full max-w-5xl">
 
                 {/* Main Card */}
-                <div className="bg-white shadow-[0_20px_60px_rgba(73,133,32,0.12)] overflow-hidden border border-gray-100">
+                <div className="bg-white shadow-[0_20px_60px_rgba(37,99,235,0.12)] overflow-hidden border border-gray-100">
 
                     <div className="grid grid-cols-1 lg:grid-cols-2">
 
@@ -293,7 +293,7 @@ const Signup = () => {
                         {/* NO LOGO ON PC */}
                         {/* ================================================= */}
 
-                        <div className="hidden lg:flex relative bg-[#498520] min-h-[680px] items-center justify-center overflow-hidden">
+                        <div className="hidden lg:flex relative bg-[#2563EB] min-h-[680px] items-center justify-center overflow-hidden">
 
                             {/* Decorative Elements */}
 
@@ -462,7 +462,7 @@ const Signup = () => {
                                             value={formData.name}
                                             onChange={handleChange}
                                             placeholder="John Doe"
-                                            className="w-full h-12 pl-11 pr-4 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10 hover:border-gray-300"
+                                            className="w-full h-12 pl-11 pr-4 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 hover:border-gray-300"
                                         />
 
                                     </div>
@@ -497,7 +497,7 @@ const Signup = () => {
                                             value={formData.email}
                                             onChange={handleChange}
                                             placeholder="you@example.com"
-                                            className="w-full h-12 pl-11 pr-4 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10 hover:border-gray-300"
+                                            className="w-full h-12 pl-11 pr-4 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 hover:border-gray-300"
                                         />
 
                                     </div>
@@ -532,7 +532,7 @@ const Signup = () => {
                                             value={formData.phone}
                                             onChange={handleChange}
                                             placeholder="+49 151 23456789"
-                                            className="w-full h-12 pl-11 pr-4 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10 hover:border-gray-300"
+                                            className="w-full h-12 pl-11 pr-4 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 hover:border-gray-300"
                                         />
 
                                     </div>
@@ -575,7 +575,7 @@ const Signup = () => {
                                             value={formData.password}
                                             onChange={handleChange}
                                             placeholder="Minimum 6 characters"
-                                            className="w-full h-12 pl-11 pr-14 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10 hover:border-gray-300"
+                                            className="w-full h-12 pl-11 pr-14 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 hover:border-gray-300"
                                         />
 
                                         <button
@@ -585,7 +585,7 @@ const Signup = () => {
                                                     !showPassword
                                                 )
                                             }
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-[#498520] transition"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-[#2563EB] transition"
                                             aria-label={
                                                 showPassword
                                                     ? "Hide password"
@@ -637,7 +637,7 @@ const Signup = () => {
                                             }
                                             onChange={handleChange}
                                             placeholder="Re-enter your password"
-                                            className="w-full h-12 pl-11 pr-14 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10 hover:border-gray-300"
+                                            className="w-full h-12 pl-11 pr-14 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 hover:border-gray-300"
                                         />
 
                                         <button
@@ -647,7 +647,7 @@ const Signup = () => {
                                                     !showConfirmPassword
                                                 )
                                             }
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-[#498520] transition"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-[#2563EB] transition"
                                             aria-label={
                                                 showConfirmPassword
                                                     ? "Hide password"
@@ -672,7 +672,7 @@ const Signup = () => {
                                 <button
                                     type="submit"
                                     disabled={loading}
-                                    className="group w-full h-12 sm:h-[52px] mt-2 bg-[#498520] hover:bg-[#3d701b] active:bg-[#315d16] disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold text-sm sm:text-base transition-all duration-200 shadow-md shadow-[#498520]/20 hover:shadow-lg hover:shadow-[#498520]/25 flex items-center justify-center gap-2"
+                                    className="group w-full h-12 sm:h-[52px] mt-2 bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold text-sm sm:text-base transition-all duration-200 shadow-md shadow-[#2563EB]/20 hover:shadow-lg hover:shadow-[#2563EB]/25 flex items-center justify-center gap-2"
                                 >
 
                                     {loading ? (
@@ -741,7 +741,7 @@ const Signup = () => {
 
                           <Link
     to="/login"
-    className="inline-flex items-center justify-center w-full h-11 sm:h-12 border border-gray-200 hover:border-[#498520] hover:bg-[#498520]/5 text-gray-700 hover:text-[#498520] font-semibold text-sm transition-all duration-200"
+    className="inline-flex items-center justify-center w-full h-11 sm:h-12 border border-gray-200 hover:border-[#2563EB] hover:bg-[#2563EB]/5 text-gray-700 hover:text-[#2563EB] font-semibold text-sm transition-all duration-200"
 >
     Log in to your account
 </Link>

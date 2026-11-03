@@ -9,7 +9,7 @@ import {
 } from "react-icons/fa";
 
 const WhyChooseUs = () => {
-    const primaryColor = "#498520";
+    const primaryColor = "#2563EB";
 
     const features = [
         {

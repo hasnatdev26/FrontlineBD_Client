@@ -1,6 +1,6 @@
 import React from "react";
 
-const API = "https://api.kolystore.com";
+const API = "http://localhost:5000";
 
 const Card = ({ orders = [] }) => {
     /* =========================================
@@ -18,10 +18,7 @@ const Card = ({ orders = [] }) => {
             return "N/A";
         }
 
-        const timeZone =
-            Intl.DateTimeFormat()
-                .resolvedOptions()
-                .timeZone;
+        const timeZone = "Asia/Dhaka";
 
         const dateText =
             new Intl.DateTimeFormat(
@@ -408,7 +405,7 @@ const Card = ({ orders = [] }) => {
                                         </span>
 
                                         <strong>
-                                            €
+                                            ৳
                                             {Number(
                                                 order?.total ||
                                                     0
@@ -658,7 +655,7 @@ const Card = ({ orders = [] }) => {
                 }
 
                 .card-product-quantity {
-                    color: #498520;
+                    color: #2563EB;
                     font-size: 10px;
                     font-weight: 700;
                 }

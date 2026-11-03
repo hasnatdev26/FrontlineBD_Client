@@ -6,14 +6,12 @@ import { NavLink, useNavigate } from "react-router-dom";
 import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
 import useCart from "../Hooks/useCart";
-import { useLanguage } from "../context/LanguageContext";
 import { getProducts } from "../services/catalogApi";
 import { matchProductSearch } from "../utils/productSearch";
 
 import logo from "../assets/Logo/logo.png";
 
-const PRIMARY = "#498520";
-
+const PRIMARY = "#2563EB";
 const BottomNav = () => {
     const navigate = useNavigate();
 
@@ -47,13 +45,6 @@ const BottomNav = () => {
         useState(false);
 
     /* =========================================================
-       LANGUAGE
-    ========================================================= */
-
-    const { language, setLanguage } = useLanguage();
-    const [languageOpen, setLanguageOpen] = useState(false);
-
-    /* =========================================================
        PROFILE PHOTO
     ========================================================= */
 
@@ -83,9 +74,9 @@ const BottomNav = () => {
                 const apiBase =
                     typeof window !== "undefined" &&
                     window.location.hostname === "localhost"
-                        ? "https://api.kolystore.com"
+                        ? "http://localhost:5000"
                         : import.meta.env.VITE_API_URL ||
-                          "https://api.kolystore.com";
+                          "http://localhost:5000";
 
                 const response = await axios.get(
                     `${apiBase}/categories`
@@ -141,7 +132,7 @@ const BottomNav = () => {
             savedImage
                 ? savedImage.startsWith("http")
                     ? savedImage
-                    : `https://api.kolystore.com${savedImage}`
+                    : `http://localhost:5000${savedImage}`
                 : ""
         );
     }, [user]);
@@ -282,7 +273,6 @@ const BottomNav = () => {
         setSidebarTab("profile");
         setMobileCategoriesOpen(false);
         setMobilePagesOpen(false);
-        setLanguageOpen(false);
     };
 
     /* =========================================================
@@ -333,8 +323,8 @@ const BottomNav = () => {
             const apiBase =
                 typeof window !== "undefined" &&
                 window.location.hostname === "localhost"
-                    ? "https://api.kolystore.com"
-                    : import.meta.env.VITE_API_URL || "https://api.kolystore.com";
+                    ? "http://localhost:5000"
+                    : import.meta.env.VITE_API_URL || "http://localhost:5000";
             const formData = new FormData();
             formData.append("profileImage", file);
             const response = await axios.post(`${apiBase}/profile/photo`, formData, {
@@ -612,7 +602,7 @@ const BottomNav = () => {
                                     2xl:text-lg
                                     ${
                                         isActive
-                                            ? "font-semibold border-b-2 border-[#498520] pb-0.5"
+                                            ? "font-semibold border-b-2 border-[#2563EB] pb-0.5"
                                             : "font-medium opacity-80 hover:opacity-100"
                                     }
                                 `}
@@ -797,151 +787,6 @@ const BottomNav = () => {
 
                             <span>Cart</span>
                         </NavLink>
-
-                        {/* LANGUAGE */}
-                        <div className="relative" data-no-translate>
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setLanguageOpen(
-                                        (previous) => !previous
-                                    )
-                                }
-                                className="
-                                    flex
-                                    items-center
-                                    gap-1.5
-                                    whitespace-nowrap
-                                    text-sm
-                                    font-medium
-                                    transition
-                                    xl:gap-2
-                                    xl:text-base
-                                    2xl:text-lg
-                                "
-                                style={{ color: PRIMARY }}
-                                aria-label="Select language"
-                                aria-expanded={languageOpen}
-                            >
-                                {/* Globe Icon */}
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    className="
-                                        h-5
-                                        w-5
-                                        shrink-0
-                                        xl:h-6
-                                        xl:w-6
-                                    "
-                                >
-                                    <circle cx="12" cy="12" r="9" />
-                                    <path d="M3 12h18" />
-                                    <path d="M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9" />
-                                    <path d="M12 3c-2.5 2.7-3.5 5.7-3.5 9s1 6.3 3.5 9" />
-                                </svg>
-
-                                <span>{language}</span>
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2.5"
-                                    className={`
-                                        h-3.5
-                                        w-3.5
-                                        transition-transform
-                                        xl:h-4
-                                        xl:w-4
-                                        ${
-                                            languageOpen
-                                                ? "rotate-180"
-                                                : ""
-                                        }
-                                    `}
-                                >
-                                    <path
-                                        d="m7 10 5 5 5-5"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                </svg>
-                            </button>
-
-                            {/* DESKTOP LANGUAGE DROPDOWN */}
-                            {languageOpen && (
-                                <div
-                                    className="
-                                        absolute
-                                        right-0
-                                        top-[calc(100%+10px)]
-                                        z-[200]
-                                        w-[170px]
-                                        overflow-hidden
-                                        border
-                                        border-gray-100
-                                        bg-white
-                                        shadow-xl
-                                    "
-                                >
-                                    {["English", "German"].map(
-                                        (item) => (
-                                            <button
-                                                key={item}
-                                                type="button"
-                                                onClick={() => {
-                                                    setLanguage(item);
-                                                    setLanguageOpen(false);
-                                                }}
-                                                className="
-                                                    flex
-                                                    min-h-[44px]
-                                                    w-full
-                                                    items-center
-                                                    justify-between
-                                                    px-4
-                                                    text-left
-                                                    text-sm
-                                                    transition
-                                                    hover:bg-gray-50
-                                                "
-                                                style={
-                                                    language === item
-                                                        ? {
-                                                              color: PRIMARY,
-                                                              fontWeight: 600,
-                                                          }
-                                                        : {
-                                                              color: "#4b5563",
-                                                          }
-                                                }
-                                            >
-                                                <span>{item}</span>
-
-                                                {language === item && (
-                                                    <svg
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="2.5"
-                                                        className="h-4 w-4"
-                                                    >
-                                                        <path
-                                                            d="m5 12 4 4L19 6"
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                        />
-                                                    </svg>
-                                                )}
-                                            </button>
-                                        )
-                                    )}
-                                </div>
-                            )}
-                        </div>
                     </div>
                 </div>
             </nav>
@@ -1132,14 +977,14 @@ const BottomNav = () => {
                                                     px-3
                                                     py-2
                                                     text-left
-                                                    hover:bg-[#498520]/5
+                                                    hover:bg-[#2563EB]/5
                                                 "
                                             >
                                                 <div className="h-8 w-8 shrink-0 overflow-hidden bg-gray-50">
                                                     {product
                                                         .images?.[0] && (
                                                         <img
-                                                            src={product.images[0].startsWith("http") ? product.images[0] : `https://api.kolystore.com${product.images[0]}`}
+                                                            src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
                                                             alt=""
                                                             className="h-full w-full object-contain"
                                                         />
@@ -1428,7 +1273,7 @@ const BottomNav = () => {
                 justify-center
                 overflow-hidden
                 rounded-full
-                bg-[#498520]
+                bg-[#2563EB]
                 text-white
                 shadow-sm
                 sm:h-[100px]
@@ -1445,7 +1290,7 @@ const BottomNav = () => {
                     }}
                 />
             ) : (
-                <div className="flex h-full w-full items-center justify-center bg-[#498520] text-white">
+                <div className="flex h-full w-full items-center justify-center bg-[#2563EB] text-white">
                     <svg
                         viewBox="0 0 24 24"
                         fill="currentColor"
@@ -1894,142 +1739,6 @@ const BottomNav = () => {
                                                         />
                                                     </svg>
                                                 </NavLink>
-                                            )
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* =================================================
-                                LANGUAGE
-                            ================================================== */}
-
-                            <div className="border-b border-gray-100">
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setLanguageOpen(
-                                            (previous) => !previous
-                                        )
-                                    }
-                                    className="
-                                        flex
-                                        min-h-[50px]
-                                        w-full
-                                        items-center
-                                        justify-between
-                                        px-4
-                                        text-left
-                                        text-sm
-                                        font-medium
-                                        text-gray-800
-                                        sm:px-5
-                                        sm:min-h-[52px]
-                                    "
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <svg
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            className="h-5 w-5"
-                                            style={{ color: PRIMARY }}
-                                        >
-                                            <circle cx="12" cy="12" r="9" />
-                                            <path d="M3 12h18" />
-                                            <path d="M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9" />
-                                            <path d="M12 3c-2.5 2.7-3.5 5.7-3.5 9s1 6.3 3.5 9" />
-                                        </svg>
-
-                                        <span>Language</span>
-                                    </div>
-
-                                    <div className="flex items-center gap-2">
-                                        <span
-                                            className="text-xs font-medium"
-                                            style={{ color: PRIMARY }}
-                                        >
-                                            {language}
-                                        </span>
-
-                                        <svg
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            className={`
-                                                h-4
-                                                w-4
-                                                transition-transform
-                                                ${
-                                                    languageOpen
-                                                        ? "rotate-180"
-                                                        : ""
-                                                }
-                                            `}
-                                        >
-                                            <path
-                                                d="m6 9 6 6 6-6"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                            />
-                                        </svg>
-                                    </div>
-                                </button>
-
-                                {languageOpen && (
-                                    <div className="pb-2">
-                                        {["English", "German"].map(
-                                            (item) => (
-                                                <button
-                                                    key={item}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setLanguage(item);
-                                                        setLanguageOpen(false);
-                                                    }}
-                                                    className="
-                                                        flex
-                                                        min-h-[42px]
-                                                        w-full
-                                                        items-center
-                                                        justify-between
-                                                        px-7
-                                                        text-sm
-                                                        transition
-                                                        hover:bg-gray-50
-                                                        sm:px-8
-                                                    "
-                                                    style={
-                                                        language === item
-                                                            ? {
-                                                                  color: PRIMARY,
-                                                                  fontWeight: 600,
-                                                              }
-                                                            : {
-                                                                  color: "#4b5563",
-                                                              }
-                                                    }
-                                                >
-                                                    <span>{item}</span>
-
-                                                    {language === item && (
-                                                        <svg
-                                                            viewBox="0 0 24 24"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            strokeWidth="2.5"
-                                                            className="h-4 w-4"
-                                                        >
-                                                            <path
-                                                                d="m5 12 4 4L19 6"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                            />
-                                                        </svg>
-                                                    )}
-                                                </button>
                                             )
                                         )}
                                     </div>

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Fragment } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import {
     ShoppingCart,
@@ -7,7 +7,6 @@ import {
     Minus,
     Plus,
     Heart,
-    Truck,
     ShieldCheck,
     RotateCcw,
     ChevronLeft,
@@ -23,6 +22,8 @@ import useWishlist from "../Hooks/useWishlist";
 import useCart from "../Hooks/useCart";
 import Card from "../Components/card";
 
+const PRIMARY = "#2563EB";
+const PRIMARY_HOVER = "#1D4ED8";
 
 const isProductOutOfStock = (product) => {
     if (product?.stockStatus) {
@@ -129,7 +130,7 @@ const ProductDetails = () => {
                 }
 
                 const response = await axios.get(
-                    `https://api.kolystore.com/products/${id}`
+                    `http://localhost:5000/products/${id}`
                 );
 
                 const foundProduct = response.data?.product;
@@ -156,6 +157,19 @@ const ProductDetails = () => {
                     }
 
                     setQuantity(1);
+
+                    const hasSpecs =
+                        (Array.isArray(foundProduct.specifications) &&
+                            foundProduct.specifications.length > 0) ||
+                        (typeof foundProduct.specifications === "string" &&
+                            foundProduct.specifications.trim() !== "[]" &&
+                            foundProduct.specifications.trim() !== "");
+
+                    if (hasSpecs) {
+                        setActiveTab("specification");
+                    } else {
+                        setActiveTab("description");
+                    }
                 } else {
                     const maxQty = Number(
                         foundProduct.quantity || 0
@@ -233,7 +247,7 @@ const ProductDetails = () => {
                 setRelatedLoading(true);
 
                 const response = await axios.get(
-                    "https://api.kolystore.com/products"
+                    "http://localhost:5000/products"
                 );
 
                 if (!isMounted) return;
@@ -446,6 +460,7 @@ const ProductDetails = () => {
         productName,
         description,
         keyFeatures = [],
+        specifications = [],
         images = [],
         price,
         discountedPrice,
@@ -458,6 +473,80 @@ const ProductDetails = () => {
         hasSizes,
         category,
     } = product;
+
+    const parsedSpecifications = (() => {
+        if (!specifications) return [];
+        let list = specifications;
+        if (typeof list === "string") {
+            try {
+                list = JSON.parse(list);
+            } catch {
+                return [];
+            }
+        }
+        if (!Array.isArray(list)) return [];
+
+        const grouped = [];
+        list.forEach((item) => {
+            if (!item) return;
+            if (Array.isArray(item.fields)) {
+                const validFields = item.fields
+                    .map((f) => ({
+                        key: String(f?.key || "").trim(),
+                        value: String(f?.value || "").trim(),
+                    }))
+                    .filter((f) => f.key && f.value);
+
+                if (validFields.length > 0) {
+                    const groupName = String(
+                        item.groupName || "General"
+                    ).trim();
+                    const existing = grouped.find(
+                        (g) =>
+                            g.groupName.toLowerCase() ===
+                            groupName.toLowerCase()
+                    );
+                    if (existing) {
+                        existing.fields.push(...validFields);
+                    } else {
+                        grouped.push({
+                            groupName: groupName || "General",
+                            fields: validFields,
+                        });
+                    }
+                }
+            } else if (item.key && item.value) {
+                const groupName = String(item.group || "General").trim();
+                const key = String(item.key || "").trim();
+                const value = String(item.value || "").trim();
+                if (key && value) {
+                    const existing = grouped.find(
+                        (g) =>
+                            g.groupName.toLowerCase() ===
+                            groupName.toLowerCase()
+                    );
+                    if (existing) {
+                        existing.fields.push({ key, value });
+                    } else {
+                        grouped.push({
+                            groupName: groupName || "General",
+                            fields: [{ key, value }],
+                        });
+                    }
+                }
+            }
+        });
+
+        return grouped;
+    })();
+
+    const quickHighlightSpecs = parsedSpecifications
+        .flatMap((g) => g.fields)
+        .slice(0, 5);
+    const totalSpecCount = parsedSpecifications.reduce(
+        (acc, g) => acc + g.fields.length,
+        0
+    );
 
 
     // ================= PRODUCT TYPE =================
@@ -484,7 +573,7 @@ const ProductDetails = () => {
     // ================= IMAGE URL =================
 
     const currentImage = images[selectedImage]
-        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `https://api.kolystore.com${images[selectedImage]}`)
+        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `http://localhost:5000${images[selectedImage]}`)
         : null;
 
 
@@ -555,7 +644,7 @@ const ProductDetails = () => {
                 text:
                     error.response?.data?.message ||
                     "Please try again.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: PRIMARY,
             });
         }
     };
@@ -605,7 +694,7 @@ const ProductDetails = () => {
                 icon: "info",
                 title: "Please login",
                 text: "Login to ask a question about this product.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: PRIMARY,
             });
 
             navigate("/login");
@@ -620,7 +709,7 @@ const ProductDetails = () => {
                 icon: "warning",
                 title: "Question is required",
                 text: "Please write your question before submitting.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: PRIMARY,
             });
 
             return;
@@ -658,7 +747,7 @@ const ProductDetails = () => {
             };
 
             const response = await axios.post(
-                "https://api.kolystore.com/product-questions",
+                "http://localhost:5000/product-questions",
                 questionData
             );
 
@@ -669,7 +758,7 @@ const ProductDetails = () => {
                     text:
                         response.data.message ||
                         "Thank you! Your question has been submitted successfully.",
-                    confirmButtonColor: "#498520",
+                    confirmButtonColor: PRIMARY,
                 });
 
                 setQuestionText("");
@@ -686,7 +775,7 @@ const ProductDetails = () => {
                 text:
                     err.response?.data?.message ||
                     "Something went wrong. Please try again.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: PRIMARY,
             });
         } finally {
             setQuestionSubmitting(false);
@@ -738,7 +827,7 @@ const ProductDetails = () => {
                             {/* Discount Badge */}
 
                             {Number(discount || 0) > 0 && (
-                                <div className="absolute left-4 top-4 z-20 bg-[#498520] px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+                                <div className="absolute left-4 top-4 z-20 bg-[#2563EB] px-3 py-1.5 text-xs font-bold text-white shadow-sm">
                                     {discount}% OFF
                                 </div>
                             )}
@@ -767,7 +856,7 @@ const ProductDetails = () => {
                                                     ?.message ||
                                                 "Please try again.",
                                             confirmButtonColor:
-                                                "#498520",
+                                                PRIMARY,
                                         });
                                     }
                                 }}
@@ -795,7 +884,7 @@ const ProductDetails = () => {
                                 <button
                                     type="button"
                                     onClick={previousImage}
-                                    className="absolute left-4 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-gray-100 bg-white/90 text-gray-600 shadow-sm backdrop-blur transition hover:bg-white hover:text-[#498520]"
+                                    className="absolute left-4 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-gray-100 bg-white/90 text-gray-600 shadow-sm backdrop-blur transition hover:bg-white hover:text-[#2563EB]"
                                     aria-label="Previous image"
                                 >
                                     <ChevronLeft size={20} />
@@ -827,7 +916,7 @@ const ProductDetails = () => {
                                 <button
                                     type="button"
                                     onClick={nextImage}
-                                    className="absolute right-4 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-gray-100 bg-white/90 text-gray-600 shadow-sm backdrop-blur transition hover:bg-white hover:text-[#498520]"
+                                    className="absolute right-4 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-gray-100 bg-white/90 text-gray-600 shadow-sm backdrop-blur transition hover:bg-white hover:text-[#2563EB]"
                                     aria-label="Next image"
                                 >
                                     <ChevronRight size={20} />
@@ -855,7 +944,7 @@ const ProductDetails = () => {
                                         const thumbnailUrl =
                                             image && (image.startsWith("http://") || image.startsWith("https://"))
                                                 ? image
-                                                : `https://api.kolystore.com${image}`;
+                                                : `http://localhost:5000${image}`;
 
                                         return (
                                             <button
@@ -869,8 +958,8 @@ const ProductDetails = () => {
                                                 className={`relative h-20 w-20 shrink-0 overflow-hidden bg-white transition-all duration-200 sm:h-24 sm:w-24 ${
                                                     selectedImage ===
                                                     index
-                                                        ? "border-2 border-[#498520] shadow-sm"
-                                                        : "border border-gray-200 hover:border-[#498520]"
+                                                        ? "border-2 border-[#2563EB] shadow-sm"
+                                                        : "border border-gray-200 hover:border-[#2563EB]"
                                                 }`}
                                             >
                                                 <img
@@ -885,7 +974,7 @@ const ProductDetails = () => {
 
                                                 {selectedImage ===
                                                     index && (
-                                                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#498520]" />
+                                                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#2563EB]" />
                                                 )}
                                             </button>
                                         );
@@ -914,7 +1003,7 @@ const ProductDetails = () => {
 
                             {category && (
                                 <div className="mt-2">
-                                    <span className="text-xs font-medium uppercase tracking-wider text-[#498520]">
+                                    <span className="text-xs font-medium uppercase tracking-wider text-[#2563EB]">
                                         {category}
                                     </span>
                                 </div>
@@ -932,7 +1021,7 @@ const ProductDetails = () => {
                                         </span>
                                     </div>
                                 ) : (
-                                    <div className="flex h-8 items-center bg-[#498520] px-3">
+                                    <div className="flex h-8 items-center bg-[#2563EB] px-3">
                                         <span className="text-xs font-bold uppercase tracking-wide text-white">
                                             In Stock
                                         </span>
@@ -941,7 +1030,7 @@ const ProductDetails = () => {
 
 
                                 {!isOutOfStock && (
-                                    <div className="flex h-8 items-center bg-[#498520] px-3">
+                                    <div className="flex h-8 items-center bg-[#2563EB] px-3">
                                         <span className="text-xs font-semibold text-white">
                                             {stockText}
                                         </span>
@@ -965,14 +1054,14 @@ const ProductDetails = () => {
 
                                         <div className="flex items-baseline gap-3">
                                             <span className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-                                                €{finalPrice.toFixed(2)}
+                                                ৳{finalPrice.toFixed(2)}
                                             </span>
 
                                             {Number(
                                                 discount || 0
                                             ) > 0 && (
                                                 <span className="text-sm text-gray-400 line-through sm:text-base">
-                                                    €{Number(
+                                                    ৳{Number(
                                                         price || 0
                                                     ).toFixed(2)}
                                                 </span>
@@ -990,7 +1079,7 @@ const ProductDetails = () => {
                                     {Number(
                                         discount || 0
                                     ) > 0 && (
-                                        <div className="bg-[#498520] px-4 py-2.5 text-center">
+                                        <div className="bg-[#2563EB] px-4 py-2.5 text-center">
                                             <p className="text-[10px] font-medium uppercase tracking-wider text-white/80">
                                                 Special Offer
                                             </p>
@@ -1023,8 +1112,8 @@ const ProductDetails = () => {
                                             </p>
                                         </div>
 
-                                        <span className="text-base font-bold text-[#498520]">
-                                            €{(
+                                        <span className="text-base font-bold text-[#2563EB]">
+                                            ৳{(
                                                 Number(
                                                     price || 0
                                                 ) -
@@ -1040,7 +1129,7 @@ const ProductDetails = () => {
 
                                 {Number(discount || 0) >
                                     0 && (
-                                    <div className="mt-4 border-l-4 border-[#3d701b] bg-[#498520] px-3 py-2.5">
+                                    <div className="mt-4 border-l-4 border-[#1D4ED8] bg-[#2563EB] px-3 py-2.5">
                                         <p className="text-xs leading-5 text-white">
                                             Great value! Enjoy this special price while the offer is available.
                                         </p>
@@ -1069,7 +1158,7 @@ const ProductDetails = () => {
                                                 key={index}
                                                 className="flex items-start gap-3 text-sm leading-6 text-gray-600"
                                             >
-                                                <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#498520]" />
+                                                <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#2563EB]" />
 
                                                 <span className="break-words">
                                                     {feature}
@@ -1077,6 +1166,43 @@ const ProductDetails = () => {
                                             </li>
                                         )
                                     )}
+                                </ul>
+                            </div>
+                        )}
+
+                        {/* ================= KEY SPECIFICATIONS (FALLBACK WHEN NO KEY FEATURES) ================= */}
+
+                        {keyFeatures.length === 0 && quickHighlightSpecs.length > 0 && (
+                            <div className="mt-6 border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+                                <div className="flex items-center justify-between">
+                                    <h2 className="text-base font-semibold text-gray-900">
+                                        Key Specifications
+                                    </h2>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setActiveTab("specification");
+                                            const el = document.getElementById("product-tabs-section");
+                                            if (el) el.scrollIntoView({ behavior: "smooth" });
+                                        }}
+                                        className="text-xs text-[#2563EB] hover:underline font-medium"
+                                    >
+                                        View All
+                                    </button>
+                                </div>
+
+                                <ul className="mt-4 space-y-2.5">
+                                    {quickHighlightSpecs.map((item, index) => (
+                                        <li
+                                            key={index}
+                                            className="flex items-start gap-3 text-sm leading-6 text-gray-600"
+                                        >
+                                            <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#2563EB]" />
+                                            <span className="break-words">
+                                                <strong className="text-gray-800 font-medium">{item.key}:</strong> {item.value}
+                                            </span>
+                                        </li>
+                                    ))}
                                 </ul>
                             </div>
                         )}
@@ -1125,8 +1251,8 @@ const ProductDetails = () => {
                                                             className={`border px-4 py-2 text-sm font-medium transition ${
                                                                 selectedColor ===
                                                                 color
-                                                                    ? "border-[#498520] bg-[#498520] text-white shadow-sm"
-                                                                    : "border-gray-200 bg-white text-gray-700 hover:border-[#498520] hover:text-[#498520]"
+                                                                    ? "border-[#2563EB] bg-[#2563EB] text-white shadow-sm"
+                                                                    : "border-gray-200 bg-white text-gray-700 hover:border-[#2563EB] hover:text-[#2563EB]"
                                                             }`}
                                                         >
                                                             {
@@ -1183,8 +1309,8 @@ const ProductDetails = () => {
                                                             className={`min-w-12 border px-4 py-2 text-sm font-medium transition ${
                                                                 selectedSize ===
                                                                 size
-                                                                    ? "border-[#498520] bg-[#498520] text-white shadow-sm"
-                                                                    : "border-gray-200 bg-white text-gray-700 hover:border-[#498520] hover:text-[#498520]"
+                                                                    ? "border-[#2563EB] bg-[#2563EB] text-white shadow-sm"
+                                                                    : "border-gray-200 bg-white text-gray-700 hover:border-[#2563EB] hover:text-[#2563EB]"
                                                             }`}
                                                         >
                                                             {
@@ -1277,8 +1403,8 @@ const ProductDetails = () => {
                                             Total
                                         </p>
 
-                                        <p className="text-lg font-bold text-[#498520]">
-                                            €{totalPrice.toFixed(2)}
+                                        <p className="text-lg font-bold text-[#2563EB]">
+                                            ৳{totalPrice.toFixed(2)}
                                         </p>
                                     </div>
                                 )}
@@ -1306,7 +1432,7 @@ const ProductDetails = () => {
                                 onClick={
                                     handleAddToCart
                                 }
-                                className="flex h-12 items-center justify-center gap-2 border border-[#498520] bg-white px-5 text-sm font-semibold text-[#498520] transition-all duration-200 hover:bg-[#498520] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex h-12 items-center justify-center gap-2 border border-[#2563EB] bg-white px-5 text-sm font-semibold text-[#2563EB] transition-all duration-200 hover:bg-[#2563EB] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <ShoppingCart size={18} />
                                 Add to Cart
@@ -1319,7 +1445,7 @@ const ProductDetails = () => {
                                 type="button"
                                 disabled={isOutOfStock}
                                 onClick={handleBuyNow}
-                                className="flex h-12 items-center justify-center gap-2 bg-[#498520] px-5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#3d701b] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex h-12 items-center justify-center gap-2 bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#1D4ED8] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 Buy Now
                                 <ArrowRight size={18} />
@@ -1329,36 +1455,13 @@ const ProductDetails = () => {
 
                         {/* ================= SERVICE FEATURES ================= */}
 
-                        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-
-                            {/* Delivery */}
-
-                            <div className="flex items-center gap-3 border border-gray-100 bg-white p-3">
-
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#498520] text-white">
-                                    <Truck
-                                        size={17}
-                                        strokeWidth={2}
-                                    />
-                                </div>
-
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-800">
-                                        Free Shipping
-                                    </p>
-
-                                    <p className="text-[11px] text-[#498520] font-medium">
-                                        On orders over €5
-                                    </p>
-                                </div>
-                            </div>
-
+                        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
 
                             {/* Secure Payment */}
 
                             <div className="flex items-center gap-3 border border-gray-100 bg-white p-3">
 
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#498520] text-white">
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2563EB] text-white">
                                     <ShieldCheck
                                         size={17}
                                         strokeWidth={2}
@@ -1381,7 +1484,7 @@ const ProductDetails = () => {
 
                             <div className="flex items-center gap-3 border border-gray-100 bg-white p-3">
 
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#498520] text-white">
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2563EB] text-white">
                                     <RotateCcw
                                         size={17}
                                         strokeWidth={2}
@@ -1407,11 +1510,35 @@ const ProductDetails = () => {
                     DESCRIPTION & QUESTIONS
                 ====================================================== */}
 
-                <section className="mt-10 border border-gray-100 bg-white shadow-sm sm:mt-14">
+                <section
+                    id="product-tabs-section"
+                    className="mt-10 border border-gray-100 bg-white shadow-sm sm:mt-14"
+                >
 
                     {/* Tabs */}
 
                     <div className="flex items-center gap-8 overflow-x-auto border-b border-gray-100 px-5 sm:px-7">
+
+                        {/* Specification Tab */}
+
+                        {parsedSpecifications.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setActiveTab(
+                                        "specification"
+                                    )
+                                }
+                                className={`shrink-0 border-b-2 py-4 text-sm transition-all duration-200 ${
+                                    activeTab ===
+                                    "specification"
+                                        ? "border-[#2563EB] font-semibold text-[#2563EB]"
+                                        : "border-transparent font-medium text-gray-500 hover:text-[#2563EB]"
+                                }`}
+                            >
+                                Specification
+                            </button>
+                        )}
 
                         {/* Description Tab */}
 
@@ -1425,8 +1552,8 @@ const ProductDetails = () => {
                             className={`shrink-0 border-b-2 py-4 text-sm transition-all duration-200 ${
                                 activeTab ===
                                 "description"
-                                    ? "border-[#498520] font-semibold text-[#498520]"
-                                    : "border-transparent font-medium text-gray-500 hover:text-[#498520]"
+                                    ? "border-[#2563EB] font-semibold text-[#2563EB]"
+                                    : "border-transparent font-medium text-gray-500 hover:text-[#2563EB]"
                             }`}
                         >
                             Description
@@ -1445,13 +1572,102 @@ const ProductDetails = () => {
                             className={`shrink-0 border-b-2 py-4 text-sm transition-all duration-200 ${
                                 activeTab ===
                                 "questions"
-                                    ? "border-[#498520] font-semibold text-[#498520]"
-                                    : "border-transparent font-medium text-gray-500 hover:text-[#498520]"
+                                    ? "border-[#2563EB] font-semibold text-[#2563EB]"
+                                    : "border-transparent font-medium text-gray-500 hover:text-[#2563EB]"
                             }`}
                         >
                             Questions
                         </button>
                     </div>
+
+
+                    {/* =================================================
+                        SPECIFICATION CONTENT (GROUPED)
+                    ================================================== */}
+
+                    {activeTab === "specification" &&
+                        parsedSpecifications.length > 0 && (
+                            <div className="p-4 sm:p-7">
+                                <div className="border border-gray-200 bg-white shadow-sm overflow-hidden">
+                                    <div className="bg-gray-50/80 px-4 sm:px-6 py-3 border-b border-gray-200 flex items-center justify-between">
+                                        <h3 className="font-bold text-gray-900 text-sm sm:text-base">
+                                            Specification
+                                        </h3>
+                                        <span className="text-xs font-medium text-gray-500">
+                                            {totalSpecCount} Details Across{" "}
+                                            {parsedSpecifications.length} Categories
+                                        </span>
+                                    </div>
+
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left text-sm border-collapse">
+                                            <tbody>
+                                                {parsedSpecifications.map(
+                                                    (group, groupIndex) => (
+                                                        <Fragment
+                                                            key={groupIndex}
+                                                        >
+                                                            {group.fields.map(
+                                                                (
+                                                                    field,
+                                                                    fieldIndex
+                                                                ) => (
+                                                                    <tr
+                                                                        key={
+                                                                            fieldIndex
+                                                                        }
+                                                                        className={`border-b border-gray-100 hover:bg-gray-50/70 transition-colors ${
+                                                                            fieldIndex ===
+                                                                                0 &&
+                                                                            groupIndex >
+                                                                                0
+                                                                                ? "border-t border-gray-200"
+                                                                                : ""
+                                                                        }`}
+                                                                    >
+                                                                        {/* GROUP TITLE (Left Column - Spans All Rows in the Group) */}
+                                                                        {fieldIndex ===
+                                                                            0 && (
+                                                                            <th
+                                                                                rowSpan={
+                                                                                    group
+                                                                                        .fields
+                                                                                        .length
+                                                                                }
+                                                                                scope="rowgroup"
+                                                                                className="w-36 sm:w-48 py-3.5 px-4 sm:px-6 align-top font-bold text-gray-900 text-sm sm:text-base border-r border-gray-100 bg-gray-50/30"
+                                                                            >
+                                                                                {
+                                                                                    group.groupName
+                                                                                }
+                                                                            </th>
+                                                                        )}
+
+                                                                        {/* ATTRIBUTE KEY (Middle Column) */}
+                                                                        <td className="w-44 sm:w-60 py-3 px-3 sm:px-5 font-bold text-gray-900 align-top">
+                                                                            {
+                                                                                field.key
+                                                                            }
+                                                                        </td>
+
+                                                                        {/* ATTRIBUTE VALUE (Right Column) */}
+                                                                        <td className="py-3 px-3 sm:px-5 text-gray-700 align-top break-words">
+                                                                            {
+                                                                                field.value
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                )
+                                                            )}
+                                                        </Fragment>
+                                                    )
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
 
                     {/* =================================================
@@ -1480,7 +1696,7 @@ const ProductDetails = () => {
 
                                 <div className="mb-7 flex items-start gap-3">
 
-                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#498520] text-white">
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#2563EB] text-white">
                                         <MessageCircle
                                             size={20}
                                         />
@@ -1514,7 +1730,7 @@ const ProductDetails = () => {
                                                     "/login"
                                                 )
                                             }
-                                            className="mt-4 bg-[#498520] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3d701b]"
+                                            className="mt-4 bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
                                         >
                                             Login to Ask a Question
                                         </button>
@@ -1641,7 +1857,7 @@ const ProductDetails = () => {
                                                     1000
                                                 }
                                                 placeholder="Write your question about this product..."
-                                                className="w-full resize-none border border-gray-200 bg-white px-3 py-3 text-sm text-gray-700 outline-none transition focus:border-[#498520] focus:ring-1 focus:ring-[#498520]/20"
+                                                className="w-full resize-none border border-gray-200 bg-white px-3 py-3 text-sm text-gray-700 outline-none transition focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]/20"
                                             />
 
                                             <div className="mt-1 flex justify-end">
@@ -1664,7 +1880,7 @@ const ProductDetails = () => {
                                                     questionSubmitting ||
                                                     !questionText.trim()
                                                 }
-                                                className="flex h-11 items-center justify-center gap-2 bg-[#498520] px-6 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#3d701b] disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="flex h-11 items-center justify-center gap-2 bg-[#2563EB] px-6 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 <MessageCircle
                                                     size={17}

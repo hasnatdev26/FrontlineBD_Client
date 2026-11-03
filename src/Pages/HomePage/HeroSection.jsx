@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import {
@@ -16,6 +17,7 @@ import image1 from "../../assets/Hero_Section/Hero_1-97kb.jpg";
 import image2 from "../../assets/Hero_Section/Hero_2-99kb.jpg";
 import image3 from "../../assets/Hero_Section/Hero_3-96kb.jpg";
 
+const PRIMARY = "#2563EB";
 const HeroSection = () => {
     const images = [image1, image2, image3];
 
@@ -127,10 +129,10 @@ const HeroSection = () => {
                         className="
                             shrink-0
                             border
-                            border-[#498520]
                             bg-white
                             p-3
                         "
+                        style={{ borderColor: PRIMARY }}
                     >
                         <h3
                             className="
@@ -139,10 +141,10 @@ const HeroSection = () => {
                                 gap-2
                                 text-sm
                                 font-semibold
-                                text-[#498520]
                             "
+                            style={{ color: PRIMARY }}
                         >
-                            <FaShoppingCart className="text-[#498520]" />
+                            <FaShoppingCart style={{ color: PRIMARY }} />
 
                             <span>Online Shopping</span>
                         </h3>
@@ -155,54 +157,44 @@ const HeroSection = () => {
                             flex-1
                             overflow-hidden
                             border
-                            border-[#498520]
                             bg-white
                             p-2
                             text-xs
                         "
+                        style={{ borderColor: PRIMARY }}
                     >
                         <div className="flex h-full flex-col justify-between gap-1.5">
+
                             <Feature
-                                icon={
-                                    <FaShoppingBag  className="text-[#498520]" />
-                                }
+                                icon={<FaShoppingBag style={{ color: PRIMARY }} />}
                                 text="Easy Shopping"
                             />
 
                             <Feature
-                                icon={
-                                    <FaTruck className="text-[#498520]" />
-                                }
+                                icon={<FaTruck style={{ color: PRIMARY }} />}
                                 text="Fast Delivery"
                             />
 
                             <Feature
-                                icon={
-                                    <FaLock className="text-[#498520]" />
-                                }
+                                icon={<FaLock style={{ color: PRIMARY }} />}
                                 text="100% Secure Payment"
                             />
 
                             <Feature
-                                icon={
-                                    <FaPhoneAlt className="text-[#498520]" />
-                                }
+                                icon={<FaPhoneAlt style={{ color: PRIMARY }} />}
                                 text="24/7 Customer Support"
                             />
 
                             <Feature
-                                icon={
-                                    <FaUndoAlt className="text-[#498520]" />
-                                }
+                                icon={<FaUndoAlt style={{ color: PRIMARY }} />}
                                 text="Easy Return Policy"
                             />
 
                             <Feature
-                                icon={
-                                    <FaStar className="text-[#498520]" />
-                                }
+                                icon={<FaStar style={{ color: PRIMARY }} />}
                                 text="Trusted Quality Products"
                             />
+
                         </div>
                     </div>
 
@@ -211,10 +203,10 @@ const HeroSection = () => {
                         className="
                             shrink-0
                             border
-                            border-[#498520]
                             bg-white
                             p-2
                         "
+                        style={{ borderColor: PRIMARY }}
                     >
                         <Link
                             to="/all-products"
@@ -224,14 +216,14 @@ const HeroSection = () => {
                                 type="button"
                                 className="
                                     w-full
-                                    bg-[#498520]
                                     py-2.5
                                     text-xs
                                     font-semibold
                                     text-white
                                     transition
-                                    hover:bg-[#3d701b]
+                                    hover:opacity-90
                                 "
+                                style={{ backgroundColor: PRIMARY }}
                             >
                                 Shop Now
                             </button>
@@ -254,12 +246,12 @@ const Feature = ({ icon, text }) => {
                 items-center
                 gap-2
                 border
-                border-[#498520]/30
                 px-2
                 py-1.5
             "
+            style={{ borderColor: `${PRIMARY}4D` }}
         >
-            <span className="shrink-0 text-[#498520]">
+            <span className="shrink-0" style={{ color: PRIMARY }}>
                 {icon}
             </span>
 

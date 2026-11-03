@@ -7,7 +7,7 @@ import {
 } from "react-icons/fa";
 
 const CustomerSupport = () => {
-    const primaryColor = "#498520";
+    const primaryColor = "#2563EB";
 
     const supportItems = [
         {
@@ -88,7 +88,7 @@ const CustomerSupport = () => {
                     {supportItems.map((item, index) => (
                         <div
                             key={index}
-                            className="group border border-gray-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#498520]/30 hover:shadow-[0_10px_35px_rgba(0,0,0,0.06)] sm:p-6"
+                            className="group border border-gray-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB]/30 hover:shadow-[0_10px_35px_rgba(0,0,0,0.06)] sm:p-6"
                         >
 
                             {/* Icon */}

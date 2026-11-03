@@ -24,7 +24,7 @@ const PrivateRoute = ({ children }) => {
             width: 40px;
             height: 40px;
 
-            --c: no-repeat linear-gradient(#498520 0 0);
+            --c: no-repeat linear-gradient(#2563EB 0 0);
 
             background:
               var(--c),

@@ -124,8 +124,8 @@ const Sidebar = ({ menuOpen, setMenuOpen }) => {
                                 className={({ isActive }) =>
                                     `flex items-center gap-3 px-4 py-3 rounded-lg mb-2 transition-all duration-200 ${
                                         isActive
-                                            ? "bg-[#498520] text-white"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-[#498520]"
+                                            ? "bg-[#2563EB] text-white"
+                                            : "text-gray-600 hover:bg-gray-100 hover:text-[#2563EB]"
                                     }`
                                 }
                             >
@@ -147,7 +147,7 @@ const Sidebar = ({ menuOpen, setMenuOpen }) => {
                     <NavLink
                         to="/"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-[#498520] transition-all"
+                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-[#2563EB] transition-all"
                     >
                         <FiHome className="text-lg" />
 

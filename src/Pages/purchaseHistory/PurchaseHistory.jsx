@@ -32,7 +32,7 @@ const PurchaseHistory = () => {
                 }
 
                 const response = await fetch(
-                    "https://api.kolystore.com/customer-only",
+                    "http://localhost:5000/customer-only",
                     {
                         method: "GET",
                         credentials: "include",
@@ -588,13 +588,13 @@ const PurchaseHistory = () => {
                 }
 
                 .order-tab:hover {
-                    border-color: #498520;
-                    color: #498520;
+                    border-color: #2563EB;
+                    color: #2563EB;
                 }
 
                 .order-tab.active {
-                    background: #498520;
-                    border-color: #498520;
+                    background: #2563EB;
+                    border-color: #2563EB;
                     color: #ffffff;
                 }
 

@@ -100,7 +100,7 @@ const Plants = () => {
                     </div>
                     <Link
                         to="/all-products"
-                        className="shrink-0 text-sm font-semibold text-[#498520] transition-colors duration-200 hover:text-[#3d701b]"
+                        className="shrink-0 text-sm font-semibold text-[#2563EB] transition-colors duration-200 hover:text-[#1D4ED8]"
                     >
                         View All →
                     </Link>

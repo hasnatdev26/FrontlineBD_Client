@@ -19,7 +19,7 @@ import {
 import useCart from "../Hooks/useCart";
 import useUser from "../Hooks/useUser";
 
-const API = "https://api.kolystore.com";
+const API = "http://localhost:5000";
 
 // ============================================================
 // PAYPAL LOGO
@@ -73,7 +73,7 @@ const getProductImage = (item) => {
 
     const host =
         typeof window !== "undefined" && window.location.hostname === "localhost"
-            ? "https://api.kolystore.com"
+            ? "http://localhost:5000"
             : API;
 
     const path = rawImage.startsWith("/") ? rawImage : `/${rawImage}`;
@@ -278,9 +278,7 @@ const Checkout = () => {
         );
     }, [items]);
 
-    const isFreeShipping = subtotal > 5;
-
-    const deliveryCharge = isFreeShipping ? 0 : globalDeliveryCharge;
+    const deliveryCharge = globalDeliveryCharge;
 
     const total = Number(
         (subtotal + deliveryCharge).toFixed(2)
@@ -344,7 +342,7 @@ const Checkout = () => {
                 icon: "warning",
                 title: "No products",
                 text: "There are no products to checkout.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -363,7 +361,7 @@ const Checkout = () => {
                 icon: "warning",
                 title: "Address required",
                 text: "Please enter your delivery address.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -377,7 +375,7 @@ const Checkout = () => {
                 icon: "warning",
                 title: "Transaction ID required",
                 text: "Please enter your PayPal transaction ID after completing the payment.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -471,7 +469,7 @@ const Checkout = () => {
                 icon: "success",
                 title: "Order Placed Successfully!",
                 text: `Order ${placedOrderId} has been placed. Redirecting to confirmation page...`,
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
                 confirmButtonText: "Continue",
                 timer: 1800,
                 timerProgressBar: true,
@@ -504,7 +502,7 @@ const Checkout = () => {
                     "Something went wrong. Please try again.",
 
                 confirmButtonColor:
-                    "#498520",
+                    "#2563EB",
             });
         } finally {
             setSubmitting(false);
@@ -541,7 +539,7 @@ const Checkout = () => {
                 <div className="w-full max-w-md  border border-gray-100 bg-white p-8 text-center shadow-sm">
 
                     <ShoppingBag
-                        className="mx-auto text-[#498520]"
+                        className="mx-auto text-[#2563EB]"
                         size={42}
                     />
 
@@ -556,7 +554,7 @@ const Checkout = () => {
                     <Link
                         to="/login"
                         state={{ from: "/checkout" }}
-                        className="mt-6 inline-flex h-11 items-center bg-[#498520] px-6 text-sm font-semibold text-white transition hover:bg-[#3d701b]"
+                        className="mt-6 inline-flex h-11 items-center bg-[#2563EB] px-6 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
                     >
                         Login
                     </Link>
@@ -577,7 +575,7 @@ const Checkout = () => {
                 <div className="w-full max-w-md  border border-gray-100 bg-white p-8 text-center shadow-sm">
 
                     <ShoppingBag
-                        className="mx-auto text-[#498520]"
+                        className="mx-auto text-[#2563EB]"
                         size={42}
                     />
 
@@ -591,7 +589,7 @@ const Checkout = () => {
 
                     <Link
                         to="/"
-                        className="mt-6 inline-flex text-sm font-semibold text-[#498520] hover:underline"
+                        className="mt-6 inline-flex text-sm font-semibold text-[#2563EB] hover:underline"
                     >
                         Continue shopping
                     </Link>
@@ -622,7 +620,7 @@ const Checkout = () => {
                                 : -1
                         )
                     }
-                    className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-[#498520]"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-[#2563EB]"
                 >
                     <ArrowLeft size={17} />
                     Back
@@ -648,7 +646,7 @@ const Checkout = () => {
                         ================================================= */}
                         <div className="flex items-center gap-3 border-b border-gray-100 pb-5">
 
-                            <div className="flex h-11 w-11 items-center justify-center  bg-[#498520]/10 text-[#498520]">
+                            <div className="flex h-11 w-11 items-center justify-center  bg-[#2563EB]/10 text-[#2563EB]">
                                 <ShoppingBag size={21} />
                             </div>
 
@@ -777,7 +775,7 @@ const Checkout = () => {
 
                                         <MapPin
                                             size={18}
-                                            className="text-[#498520]"
+                                            className="text-[#2563EB]"
                                         />
 
                                         <h2 className="text-base font-bold text-gray-900">
@@ -804,7 +802,7 @@ const Checkout = () => {
                                                     true
                                                 )
                                             }
-                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#498520] hover:underline"
+                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline"
                                         >
                                             <Pencil size={13} />
                                             Change
@@ -818,18 +816,18 @@ const Checkout = () => {
                             ================================================== */}
                             {hasSavedAddress &&
                             !editingAddress ? (
-                                <div className="mt-5  border border-[#498520]/30 bg-[#498520]/5 p-4">
+                                <div className="mt-5  border border-[#2563EB]/30 bg-[#2563EB]/5 p-4">
 
                                     <div className="flex items-start gap-3">
 
                                         <CheckCircle2
                                             size={18}
-                                            className="mt-0.5 shrink-0 text-[#498520]"
+                                            className="mt-0.5 shrink-0 text-[#2563EB]"
                                         />
 
                                         <div>
 
-                                            <p className="text-xs font-semibold uppercase tracking-wide text-[#498520]">
+                                            <p className="text-xs font-semibold uppercase tracking-wide text-[#2563EB]">
                                                 Saved address
                                             </p>
 
@@ -866,7 +864,7 @@ const Checkout = () => {
                                             }
                                             rows={5}
                                             placeholder="House number, street, city, postal code..."
-                                            className="mt-2 w-full resize-y  border border-gray-300 px-4 py-3 text-sm leading-6 outline-none transition focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10"
+                                            className="mt-2 w-full resize-y  border border-gray-300 px-4 py-3 text-sm leading-6 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
                                         />
 
                                     </label>
@@ -879,7 +877,7 @@ const Checkout = () => {
                                                     false
                                                 )
                                             }
-                                            className="mt-3 text-xs font-semibold text-[#498520] hover:underline"
+                                            className="mt-3 text-xs font-semibold text-[#2563EB] hover:underline"
                                         >
                                             Use saved address
                                         </button>
@@ -978,7 +976,7 @@ const Checkout = () => {
                                                     )
                                                 }
                                                 placeholder="Enter your transaction ID"
-                                                className="mt-2 h-11 w-full  border border-gray-300 px-3 text-sm outline-none transition focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10"
+                                                className="mt-2 h-11 w-full  border border-gray-300 px-3 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
                                             />
 
                                         </label>
@@ -1002,8 +1000,8 @@ const Checkout = () => {
                                     Total
                                 </span>
 
-                                <span className="text-xl font-bold text-[#498520]">
-                                    EUR {total.toFixed(2)}
+                                <span className="text-xl font-bold text-[#2563EB]">
+                                    ৳{total.toFixed(2)}
                                 </span>
 
                             </div>
@@ -1018,7 +1016,7 @@ const Checkout = () => {
                                 submitting
                             }
                             type="submit"
-                            className="mt-6 flex h-12 w-full items-center justify-center gap-2  bg-[#498520] px-4 text-sm font-bold text-white transition hover:bg-[#3d701b] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="mt-6 flex h-12 w-full items-center justify-center gap-2  bg-[#2563EB] px-4 text-sm font-bold text-white transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60"
                         >
 
                             {submitting
@@ -1127,7 +1125,7 @@ const Checkout = () => {
                                             </div>
 
                                             <p className="shrink-0 text-sm font-bold text-gray-800">
-                                                EUR{" "}
+                                                ৳
                                                 {lineTotal.toFixed(
                                                     2
                                                 )}
@@ -1151,7 +1149,7 @@ const Checkout = () => {
                                 <span>Subtotal</span>
 
                                 <span className="font-semibold text-gray-900">
-                                    EUR {subtotal.toFixed(2)}
+                                    ৳{subtotal.toFixed(2)}
                                 </span>
                             </div>
 
@@ -1159,11 +1157,7 @@ const Checkout = () => {
                                 <span>Delivery charge</span>
 
                                 <span className="font-semibold text-gray-900">
-                                    {isFreeShipping ? (
-                                        <span className="font-bold text-[#498520]">FREE</span>
-                                    ) : (
-                                        `EUR ${deliveryCharge.toFixed(2)}`
-                                    )}
+                                    ৳{deliveryCharge.toFixed(2)}
                                 </span>
                             </div>
 
@@ -1180,8 +1174,8 @@ const Checkout = () => {
                                 Total
                             </span>
 
-                            <span className="text-xl font-bold text-[#498520]">
-                                EUR{" "}
+                            <span className="text-xl font-bold text-[#2563EB]">
+                                ৳
                                 {total.toFixed(
                                     2
                                 )}
@@ -1225,7 +1219,7 @@ const Checkout = () => {
 
                             <ShieldCheck
                                 size={19}
-                                className="shrink-0 text-[#498520]"
+                                className="shrink-0 text-[#2563EB]"
                             />
 
                             <p className="text-xs leading-5 text-gray-500">

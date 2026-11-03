@@ -56,20 +56,21 @@ const Table = ({
     });
 
     // =====================================================
-    // FORMAT EURO TOTAL
+    // FORMAT BDT TOTAL
     // =====================================================
     const formatTotal = (total) => {
         const amount = Number(total);
 
         if (Number.isNaN(amount)) {
-            return "0,00 €";
+            return "৳0,00";
         }
 
         return (
+            "৳" +
             amount.toLocaleString("de-DE", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
-            }) + " €"
+            })
         );
     };
 
@@ -415,7 +416,7 @@ const Table = ({
                 {/* FILTER HEADER */}
                 <div className="flex flex-col gap-3 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center bg-[#498520] shadow-sm">
+                        <div className="flex h-10 w-10 items-center justify-center bg-[#2563EB] shadow-sm">
                             <FaFilter className="text-white" />
                         </div>
 
@@ -431,7 +432,7 @@ const Table = ({
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <span className=" bg-[#498520] px-3 py-1.5 text-xs font-semibold text-white">
+                        <span className=" bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white">
                             Showing{" "}
                             {filteredOrders.length} of{" "}
                             {orders.length} Orders
@@ -466,13 +467,13 @@ const Table = ({
                                     )
                                 }
                                 placeholder="Search order, customer..."
-                                className="h-11 w-full  border border-gray-200 bg-gray-50 pl-11 pr-4 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#498520] focus:bg-white focus:ring-2 focus:ring-[#498520]/10"
+                                className="h-11 w-full  border border-gray-200 bg-gray-50 pl-11 pr-4 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/10"
                             />
                         </div>
 
                         {/* ORDER STATUS */}
                         <div className="relative">
-                            <FaBoxOpen className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#498520]" />
+                            <FaBoxOpen className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#2563EB]" />
 
                             <select
                                 value={statusFilter}
@@ -481,7 +482,7 @@ const Table = ({
                                         event.target.value
                                     )
                                 }
-                                className="h-11 w-full appearance-none border border-gray-200 bg-gray-50 px-10 pr-9 text-sm font-medium capitalize text-gray-700 outline-none transition focus:border-[#498520] focus:bg-white focus:ring-2 focus:ring-[#498520]/10"
+                                className="h-11 w-full appearance-none border border-gray-200 bg-gray-50 px-10 pr-9 text-sm font-medium capitalize text-gray-700 outline-none transition focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/10"
                             >
                                 <option value="all">
                                     All Order Status
@@ -511,7 +512,7 @@ const Table = ({
 
                         {/* DATE */}
                         <div className="relative">
-                            <FaCalendarAlt className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#498520]" />
+                            <FaCalendarAlt className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#2563EB]" />
 
                             <input
                                 type="date"
@@ -521,7 +522,7 @@ const Table = ({
                                         event.target.value
                                     )
                                 }
-                                className="h-11 w-full  border border-gray-200 bg-gray-50 px-10 pr-4 text-sm font-medium text-gray-700 outline-none transition focus:border-[#498520] focus:bg-white focus:ring-2 focus:ring-[#498520]/10"
+                                className="h-11 w-full  border border-gray-200 bg-gray-50 px-10 pr-4 text-sm font-medium text-gray-700 outline-none transition focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/10"
                             />
                         </div>
                     </div>
@@ -577,7 +578,7 @@ const Table = ({
                     <button
                         type="button"
                         onClick={resetFilters}
-                        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#498520] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3d711b]"
+                        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8]"
                     >
                         <FaRedoAlt />
                         Reset Filters
@@ -591,7 +592,7 @@ const Table = ({
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[1100px]">
                             <thead>
-                                <tr className="border-b border-gray-200 bg-[#498520] text-white">
+                                <tr className="border-b border-gray-200 bg-[#2563EB] text-white">
                                     {/* ORDER */}
                                     <th className="px-5 py-4 text-center text-xs font-semibold uppercase tracking-wider">
                                         Order
@@ -689,7 +690,7 @@ const Table = ({
                                                 {/* ORDER */}
                                                 <td className="px-5 py-5 text-center">
                                                     <div className="flex items-center justify-center gap-3">
-                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#498520]">
+                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2563EB]">
                                                             <FaBoxOpen className="text-white" />
                                                         </div>
 
@@ -732,7 +733,7 @@ const Table = ({
 
                                                 {/* ITEMS */}
                                                 <td className="px-5 py-5 text-center">
-                                                    <span className="inline-flex bg-[#498520] px-3 py-1.5 text-sm font-semibold text-white">
+                                                    <span className="inline-flex bg-[#2563EB] px-3 py-1.5 text-sm font-semibold text-white">
                                                         {
                                                             itemsCount
                                                         }{" "}
@@ -813,7 +814,7 @@ const Table = ({
                                                 <td className="px-5 py-5 text-center">
                                                     <div className="flex flex-col items-center justify-center">
                                                         <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                                                            <FaCalendarAlt className="text-[#498520]" />
+                                                            <FaCalendarAlt className="text-[#2563EB]" />
 
                                                             <span>
                                                                 {

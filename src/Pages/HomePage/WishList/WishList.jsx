@@ -23,7 +23,7 @@ const WishList = () => {
 
                 try {
                     setLoading(true);
-                    const res = await axios.get("https://api.kolystore.com/products");
+                    const res = await axios.get("http://localhost:5000/products");
                     const allProducts = res.data?.products || (Array.isArray(res.data) ? res.data : []);
                     const filtered = allProducts.filter((p) =>
                         wishlistIds.includes(String(p._id))
@@ -42,7 +42,7 @@ const WishList = () => {
                 setLoading(true);
 
                 const response = await axios.get(
-                    "https://api.kolystore.com/wishlist",
+                    "http://localhost:5000/wishlist",
                     {
                         withCredentials: true,
                     }
@@ -162,14 +162,14 @@ const WishList = () => {
             inline-flex
             items-center
             justify-center
-            bg-[#498520]
+            bg-[#2563EB]
             px-5
             py-2.5
             text-xs
             font-medium
             text-white
             transition
-            hover:bg-[#3d701b]
+            hover:bg-[#1D4ED8]
             sm:text-sm
         "
                             >

@@ -157,7 +157,7 @@ const PageHero = ({ title = "Page Title" }) => {
                                 drop-shadow-[0_2px_7px_rgba(0,0,0,1)]
                                 transition-all
                                 duration-300
-                                hover:text-[#498520]
+                                hover:text-[#2563EB]
                             "
                         >
                             Home

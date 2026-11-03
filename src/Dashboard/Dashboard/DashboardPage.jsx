@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 
 import { useAdminLocale } from "../context/AdminLocaleContext";
+import DashboardCardSkeleton from "../Dashboard_page/DashboardCardSkeleton";
 
 import {
     FaUsers,
@@ -11,7 +12,6 @@ import {
     FaUserFriends,
     FaCalendarAlt,
     FaChartLine,
-    FaDollarSign,
     FaUserCheck,
     FaClock,
     FaCheckCircle,
@@ -21,6 +21,7 @@ import {
     FaClipboardCheck,
     FaTimesCircle,
 } from "react-icons/fa";
+import { FaBangladeshiTakaSign } from "react-icons/fa6";
 
 import {
     ResponsiveContainer,
@@ -90,7 +91,7 @@ const STAT_CONFIG = [
     {
         key: "totalSales",
         title: "Total Sales",
-        icon: FaDollarSign,
+        icon: FaBangladeshiTakaSign,
         description: "All-time sales",
         gradient: "from-rose-600 to-red-400",
         format: "currency",
@@ -304,54 +305,6 @@ const DashboardCard = ({
 };
 
 /* =========================================================
-   CARD SKELETON
-========================================================= */
-
-const DashboardCardSkeleton = ({ compact = false }) => (
-    <div
-        className={`
-            relative
-            min-w-0
-            overflow-hidden
-            bg-gray-200
-            shadow-sm
-            animate-pulse
-            ${compact ? "px-3 py-3 sm:px-4 sm:py-3.5" : "p-4 sm:p-5"}
-        `}
-    >
-        <div className="flex items-center justify-between gap-2 sm:gap-3">
-            <div className="min-w-0 flex-1 space-y-2">
-                <div
-                    className={`
-                        ${compact ? "h-3 w-16 sm:w-20" : "h-3 w-20 sm:h-4 sm:w-24"}
-                        bg-gray-300
-                    `}
-                />
-
-                <div
-                    className={`
-                        ${compact ? "h-6 w-10 sm:h-7 sm:w-12" : "h-7 w-16 sm:h-8 sm:w-20"}
-                        bg-gray-300
-                    `}
-                />
-
-                {!compact && (
-                    <div className="hidden h-3 w-32 bg-gray-300 sm:block" />
-                )}
-            </div>
-
-            <div
-                className={`
-                    shrink-0
-                    bg-gray-300
-                    ${compact ? "h-8 w-8 sm:h-9 sm:w-9" : "h-9 w-9 sm:h-12 sm:w-12"}
-                `}
-            />
-        </div>
-    </div>
-);
-
-/* =========================================================
    CHART SKELETON
 ========================================================= */
 
@@ -415,7 +368,7 @@ const DashboardPage = () => {
             setError("");
 
             const response = await axios.get(
-                "https://api.kolystore.com/admin/dashboard",
+                "http://localhost:5000/admin/dashboard",
                 {
                     withCredentials: true,
                 }
@@ -621,14 +574,14 @@ const DashboardPage = () => {
                     onClick={fetchDashboard}
                     className="
                         mt-4
-                        bg-[#498520]
+                        bg-[#2563EB]
                         px-5
                         py-2.5
                         text-sm
                         font-semibold
                         text-white
                         transition
-                        hover:bg-[#3d7019]
+                        hover:bg-[#1D4ED8]
                     "
                 >
                     Try again
@@ -671,7 +624,7 @@ const DashboardPage = () => {
                 "
             >
                 <span>
-                    Stats follow your login location timezone (
+                    Stats follow Bangladesh Time (
                     <span className="font-medium text-white">
                         {dashboardTimeZone}
                     </span>

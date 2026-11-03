@@ -24,7 +24,7 @@ body {
     aspect-ratio: 1 / 1;
     width: 1.5rem;
     background-color: currentColor;
-    color: #498520;
+    color: #2563EB;
 }
 
 .loading-sm {
@@ -71,7 +71,7 @@ body {
 /* Toolbar hover */
 .description-editor .ql-toolbar.ql-snow button:hover,
 .description-editor .ql-toolbar.ql-snow .ql-picker:hover {
-    color: #498520;
+    color: #2563EB;
 }
 
 
@@ -111,13 +111,13 @@ body {
 /* Editor focus */
 .description-editor:focus-within .ql-toolbar.ql-snow,
 .description-editor:focus-within .ql-container.ql-snow {
-    border-color: #498520;
+    border-color: #2563EB;
 }
 
 
 /* Editor focus shadow */
 .description-editor:focus-within .ql-container.ql-snow {
-    box-shadow: 0 0 0 3px rgba(73, 133, 32, 0.08);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
 }
 
 
@@ -293,7 +293,7 @@ body {
 ========================================================= */
 
 .description-preview .ql-editor a {
-    color: #498520;
+    color: #2563EB;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 2px;
@@ -302,7 +302,7 @@ body {
 
 
 .description-preview .ql-editor a:hover {
-    color: #3d701b;
+    color: #1D4ED8;
 }
 
 
@@ -398,10 +398,10 @@ body {
 
     padding: 1rem 1.25rem;
 
-    border-left: 4px solid #498520;
+    border-left: 4px solid #2563EB;
     border-radius: 0;
 
-    background: #f7faf5;
+    background: #eff6ff;
 
     color: #4b5563;
 
@@ -600,7 +600,7 @@ body {
 ========================================================= */
 
 .description-preview .ql-editor ::selection {
-    background: rgba(73, 133, 32, 0.18);
+    background: rgba(37, 99, 235, 0.18);
 }
 
 

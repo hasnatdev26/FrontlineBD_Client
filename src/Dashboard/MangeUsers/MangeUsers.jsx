@@ -18,6 +18,7 @@ import {
 } from "react-icons/fa";
 
 import Table from "./Table";
+import DashboardCardSkeleton from "../Dashboard_page/DashboardCardSkeleton";
 
 // =====================================================
 // USER SKELETON
@@ -31,23 +32,8 @@ const UserSkeleton = () => {
             ================================================= */}
 
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {[1, 2, 3, 4].map((item) => (
-                    <div
-                        key={item}
-                        className="rounded-xl bg-gray-200 p-5"
-                    >
-                        <div className="flex items-center justify-between">
-                            <div className="w-full">
-                                <div className="h-4 w-24 rounded bg-gray-300" />
-
-                                <div className="mt-3 h-8 w-16 rounded bg-gray-300" />
-
-                                <div className="mt-2 h-3 w-32 rounded bg-gray-300" />
-                            </div>
-
-                            <div className="ml-4 h-12 w-12 shrink-0 rounded-lg bg-gray-300" />
-                        </div>
-                    </div>
+                {Array.from({ length: 4 }).map((_, i) => (
+                    <DashboardCardSkeleton key={`user-card-skel-${i}`} />
                 ))}
             </div>
 
@@ -178,7 +164,7 @@ const MangeUsers = () => {
             setError("");
 
             const response = await axios.get(
-                "https://api.kolystore.com/admin/users",
+                "http://localhost:5000/admin/users",
                 {
                     withCredentials: true,
                 }
@@ -200,7 +186,7 @@ const MangeUsers = () => {
                         response.data.message ||
                         "Failed to get users",
                     confirmButtonColor:
-                        "#498520",
+                        "#2563EB",
                 });
             }
         } catch (error) {
@@ -223,7 +209,7 @@ const MangeUsers = () => {
                     title: "Login Required",
                     text: "Please login first.",
                     confirmButtonColor:
-                        "#498520",
+                        "#2563EB",
                 });
             } else if (
                 error.response?.status === 403
@@ -238,7 +224,7 @@ const MangeUsers = () => {
                     text:
                         "Only admin can access users.",
                     confirmButtonColor:
-                        "#498520",
+                        "#2563EB",
                 });
             } else {
                 const message =
@@ -253,7 +239,7 @@ const MangeUsers = () => {
                     title: "Something Went Wrong",
                     text: message,
                     confirmButtonColor:
-                        "#498520",
+                        "#2563EB",
                 });
             }
         } finally {
@@ -557,7 +543,7 @@ const MangeUsers = () => {
                         <button
                             type="button"
                             onClick={getUsers}
-                            className="mt-4 rounded-lg bg-[#498520] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#3d711b]"
+                            className="mt-4 rounded-lg bg-[#2563EB] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
                         >
                             Try Again
                         </button>
@@ -582,7 +568,7 @@ const MangeUsers = () => {
 
                             {/* TOTAL USERS */}
 
-                            <div className="rounded-xl bg-gradient-to-r from-[#a71919] to-[#ef3b3b] p-5 text-white shadow-md">
+                            <div className="bg-gradient-to-r from-[#a71919] to-[#ef3b3b] p-5 text-white shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm font-semibold">
@@ -606,7 +592,7 @@ const MangeUsers = () => {
 
                             {/* ACTIVE USERS */}
 
-                            <div className="rounded-xl bg-gradient-to-r from-[#185c2b] to-[#70c900] p-5 text-white shadow-md">
+                            <div className="bg-gradient-to-r from-[#185c2b] to-[#70c900] p-5 text-white shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm font-semibold">
@@ -630,7 +616,7 @@ const MangeUsers = () => {
 
                             {/* BLOCKED USERS */}
 
-                            <div className="rounded-xl bg-gradient-to-r from-[#006f6a] to-[#25c99b] p-5 text-white shadow-md">
+                            <div className="bg-gradient-to-r from-[#006f6a] to-[#25c99b] p-5 text-white shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm font-semibold">
@@ -654,7 +640,7 @@ const MangeUsers = () => {
 
                             {/* CUSTOMERS */}
 
-                            <div className="rounded-xl bg-gradient-to-r from-[#7f1d1d] to-[#ef6868] p-5 text-white shadow-md">
+                            <div className="bg-gradient-to-r from-[#7f1d1d] to-[#ef6868] p-5 text-white shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm font-semibold">
@@ -695,7 +681,7 @@ const MangeUsers = () => {
 
             {/* FILTER ICON */}
 
-            <div className="flex h-10 w-10 items-center justify-center bg-[#498520] text-white shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center bg-[#2563EB] text-white shadow-sm">
                 <FaFilter size={15} />
             </div>
 
@@ -716,7 +702,7 @@ const MangeUsers = () => {
 
         {/* SHOWING COUNT */}
 
-        <div className="bg-[#498520] px-4 py-2 text-xs font-bold text-white">
+        <div className="bg-[#2563EB] px-4 py-2 text-xs font-bold text-white">
             Showing {filteredUsers.length} of {users.length} Users
         </div>
 
@@ -747,7 +733,7 @@ const MangeUsers = () => {
                     )
                 }
                 placeholder="Search name, email, phone or customer ID..."
-                className="h-11 w-full border border-[#dfe4ea] bg-[#f8fafb] pl-11 pr-10 text-sm text-gray-700 outline-none transition placeholder:text-[#94a3b8] focus:border-[#498520] focus:bg-white"
+                className="h-11 w-full border border-[#dfe4ea] bg-[#f8fafb] pl-11 pr-10 text-sm text-gray-700 outline-none transition placeholder:text-[#94a3b8] focus:border-[#2563EB] focus:bg-white"
             />
 
             {search && (
@@ -774,7 +760,7 @@ const MangeUsers = () => {
                     e.target.value
                 )
             }
-            className="h-11 w-full cursor-pointer border border-[#dfe4ea] bg-[#f8fafb] px-4 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#498520] focus:bg-white sm:w-auto lg:min-w-[145px]"
+            className="h-11 w-full cursor-pointer border border-[#dfe4ea] bg-[#f8fafb] px-4 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#2563EB] focus:bg-white sm:w-auto lg:min-w-[145px]"
         >
             <option value="all">
                 All Status
@@ -795,7 +781,7 @@ const MangeUsers = () => {
         <div className="relative w-full sm:w-auto">
 
             <FaSortAmountDown
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#498520]"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#2563EB]"
                 size={12}
             />
 
@@ -806,7 +792,7 @@ const MangeUsers = () => {
                         e.target.value
                     )
                 }
-                className="h-11 w-full cursor-pointer appearance-none border border-[#dfe4ea] bg-[#f8fafb] pl-10 pr-9 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#498520] focus:bg-white sm:min-w-[160px]"
+                className="h-11 w-full cursor-pointer appearance-none border border-[#dfe4ea] bg-[#f8fafb] pl-10 pr-9 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#2563EB] focus:bg-white sm:min-w-[160px]"
             >
                 <option value="newest">
                     Newest First
@@ -832,7 +818,7 @@ const MangeUsers = () => {
 
         <div className="whitespace-nowrap px-2 text-xs text-gray-500">
 
-            <span className="font-semibold text-[#498520]">
+            <span className="font-semibold text-[#2563EB]">
                 {filteredUsers.length}
             </span>
 
@@ -900,7 +886,7 @@ const MangeUsers = () => {
                                             onClick={
                                                 resetFilters
                                             }
-                                            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#498520] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3d711b]"
+                                            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8]"
                                         >
                                             <FaTimes
                                                 size={11}
@@ -953,7 +939,7 @@ const MangeUsers = () => {
                                             )
                                         )
                                     }
-                                    className="h-8 cursor-pointer rounded-md border border-gray-200 bg-gray-50 px-2 text-sm font-medium text-gray-700 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                                    className="h-8 cursor-pointer rounded-md border border-gray-200 bg-gray-50 px-2 text-sm font-medium text-gray-700 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                                 >
                                     <option value={5}>
                                         5
@@ -1009,7 +995,7 @@ const MangeUsers = () => {
                                                     )
                                             )
                                         }
-                                        className="flex items-center gap-2 rounded-lg bg-[#498520] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#3d711b] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#498520]"
+                                        className="flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#2563EB]"
                                     >
                                         <FaArrowLeft
                                             size={12}
@@ -1080,7 +1066,7 @@ const MangeUsers = () => {
                                                     )
                                             )
                                         }
-                                        className="flex items-center gap-2 rounded-lg bg-[#498520] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#3d711b] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#498520]"
+                                        className="flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#2563EB]"
                                     >
                                         Next
 

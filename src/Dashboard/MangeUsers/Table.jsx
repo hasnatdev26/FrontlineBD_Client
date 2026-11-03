@@ -37,8 +37,8 @@ const getUserPhotoUrl = (user) => {
 
     const apiBase =
         typeof window !== "undefined" && window.location.hostname === "localhost"
-            ? "https://api.kolystore.com"
-            : (import.meta.env.VITE_API_URL || "https://api.kolystore.com");
+            ? "http://localhost:5000"
+            : (import.meta.env.VITE_API_URL || "http://localhost:5000");
 
     const cleanPath = rawPhoto.startsWith("/") ? rawPhoto : `/${rawPhoto}`;
     return `${apiBase}${cleanPath}`;
@@ -77,7 +77,7 @@ const Table = ({ users = [], setUsers }) => {
                 ? "Yes, Unblock"
                 : "Yes, Block",
             cancelButtonText: "Cancel",
-            confirmButtonColor: "#498520",
+            confirmButtonColor: "#2563EB",
             cancelButtonColor: "#6b7280",
             reverseButtons: true,
         });
@@ -94,7 +94,7 @@ const Table = ({ users = [], setUsers }) => {
             // =================================================
 
             const response = await axios.patch(
-                `https://api.kolystore.com/admin/users/${user._id}/status`,
+                `http://localhost:5000/admin/users/${user._id}/status`,
                 {
                     status: newStatus,
                 },
@@ -129,7 +129,7 @@ const Table = ({ users = [], setUsers }) => {
                     text: isBlocked
                         ? `${user.name} has been unblocked successfully.`
                         : `${user.name} has been blocked successfully.`,
-                    confirmButtonColor: "#498520",
+                    confirmButtonColor: "#2563EB",
                     timer: 1800,
                     showConfirmButton: false,
                 });
@@ -151,7 +151,7 @@ const Table = ({ users = [], setUsers }) => {
                 text:
                     error.response?.data?.message ||
                     "Failed to update user status",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         } finally {
             setLoadingId(null);
@@ -195,7 +195,7 @@ const Table = ({ users = [], setUsers }) => {
             // =================================================
 
             const response = await axios.delete(
-                `https://api.kolystore.com/admin/users/${user._id}`,
+                `http://localhost:5000/admin/users/${user._id}`,
                 {
                     withCredentials: true,
                 }
@@ -217,7 +217,7 @@ const Table = ({ users = [], setUsers }) => {
                     icon: "success",
                     title: "User Deleted",
                     text: `${user.name} has been deleted successfully.`,
-                    confirmButtonColor: "#498520",
+                    confirmButtonColor: "#2563EB",
                     timer: 1800,
                     showConfirmButton: false,
                 });
@@ -239,7 +239,7 @@ const Table = ({ users = [], setUsers }) => {
                 text:
                     error.response?.data?.message ||
                     "Failed to delete user",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         } finally {
             setLoadingId(null);
@@ -260,7 +260,7 @@ const Table = ({ users = [], setUsers }) => {
                 ================================================= */}
 
                 <thead>
-                    <tr className="border-b border-gray-200 bg-[#498520]">
+                    <tr className="border-b border-gray-200 bg-[#2563EB]">
 
                         {/* # */}
 
@@ -376,7 +376,7 @@ const Table = ({ users = [], setUsers }) => {
                                                         })
                                                     }
                                                     title="Click to view photo"
-                                                    className="group relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-[#498520] shadow-sm transition-transform duration-200 hover:scale-110"
+                                                    className="group relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-[#2563EB] shadow-sm transition-transform duration-200 hover:scale-110"
                                                 >
                                                     <img
                                                         src={userPhotoUrl}
@@ -399,7 +399,7 @@ const Table = ({ users = [], setUsers }) => {
                                                         })
                                                     }
                                                     title="Click to view avatar"
-                                                    className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#498520] text-sm font-bold text-white shadow-md transition-transform duration-200 hover:scale-110 hover:bg-[#3b6c19] hover:shadow-lg"
+                                                    className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white shadow-md transition-transform duration-200 hover:scale-110 hover:bg-[#1D4ED8] hover:shadow-lg"
                                                 >
                                                     {user.name ? (
                                                         user.name.charAt(0).toUpperCase()
@@ -414,7 +414,7 @@ const Table = ({ users = [], setUsers }) => {
 
                                     {/* Customer ID */}
 
-                                    <td className="px-6 py-4 text-center text-sm font-medium text-[#498520]">
+                                    <td className="px-6 py-4 text-center text-sm font-medium text-[#2563EB]">
                                         {user.customerId || "-"}
                                     </td>
 
@@ -475,7 +475,7 @@ const Table = ({ users = [], setUsers }) => {
                                             className={`inline-flex items-center justify-center px-3 py-1 text-xs font-semibold text-white ${
                                                 isBlocked
                                                     ? "bg-red-600"
-                                                    : "bg-[#498520]"
+                                                    : "bg-[#2563EB]"
                                             }`}
                                         >
                                             {isBlocked
@@ -525,7 +525,7 @@ const Table = ({ users = [], setUsers }) => {
                                                 }
                                                 className={`inline-flex h-9 w-9 items-center justify-center text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
                                                     isBlocked
-                                                        ? "bg-[#498520] hover:bg-[#3d711b]"
+                                                        ? "bg-[#2563EB] hover:bg-[#1D4ED8]"
                                                         : "bg-orange-500 hover:bg-orange-600"
                                                 }`}
                                             >
@@ -630,7 +630,7 @@ const Table = ({ users = [], setUsers }) => {
                                 </p>
                             )}
                             {selectedUserPhoto.customerId && (
-                                <span className="mt-2 inline-block rounded-full bg-[#498520]/10 px-3 py-0.5 text-xs font-semibold text-[#498520]">
+                                <span className="mt-2 inline-block rounded-full bg-[#2563EB]/10 px-3 py-0.5 text-xs font-semibold text-[#2563EB]">
                                     ID: {selectedUserPhoto.customerId}
                                 </span>
                             )}
@@ -645,7 +645,7 @@ const Table = ({ users = [], setUsers }) => {
                                     className="max-h-[380px] w-full rounded-lg object-contain shadow-md"
                                 />
                             ) : (
-                                <div className="flex h-48 w-48 flex-col items-center justify-center rounded-full bg-[#498520] text-white shadow-xl border-4 border-[#3b6c19]/40">
+                                <div className="flex h-48 w-48 flex-col items-center justify-center rounded-full bg-[#2563EB] text-white shadow-xl border-4 border-[#1D4ED8]/40">
                                     <FaUser size={56} className="text-white drop-shadow-md" />
                                     <span className="mt-2 text-xs font-semibold text-white/90">
                                         No Custom Photo

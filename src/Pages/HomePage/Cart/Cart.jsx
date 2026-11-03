@@ -11,14 +11,12 @@ import {
     ShieldCheck,
     Truck,
     PackageCheck,
-    Sparkles,
-    CheckCircle2,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import useUser from "../../../Hooks/useUser";
 import useCart from "../../../Hooks/useCart";
 
-const API = "https://api.kolystore.com";
+const API = "http://localhost:5000";
 
 const getLinePrice = (product) => {
     const discount = Number(product?.discount || 0);
@@ -69,7 +67,7 @@ const getProductImage = (item) => {
 
     const host =
         typeof window !== "undefined" && window.location.hostname === "localhost"
-            ? "https://api.kolystore.com"
+            ? "http://localhost:5000"
             : API;
 
     const path = rawImage.startsWith("/") ? rawImage : `/${rawImage}`;
@@ -141,7 +139,7 @@ const Cart = () => {
                 text:
                     error.response?.data?.message ||
                     "Please try again.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         }
     };
@@ -158,7 +156,7 @@ const Cart = () => {
                 "This item will be removed from your cart.",
             showCancelButton: true,
             confirmButtonColor: "#e11d48",
-            cancelButtonColor: "#498520",
+            cancelButtonColor: "#2563EB",
             confirmButtonText: "Yes, remove it",
             cancelButtonText: "Keep it",
             reverseButtons: true,
@@ -182,7 +180,7 @@ const Cart = () => {
                 text:
                     error.response?.data?.message ||
                     "Please try again.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         }
     };
@@ -211,7 +209,7 @@ const Cart = () => {
                 text:
                     error.response?.data?.message ||
                     "Please try again.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         }
     };
@@ -266,8 +264,7 @@ const Cart = () => {
         0
     );
 
-    const isFreeShipping = subtotal > 5;
-    const deliveryCharge = isFreeShipping ? 0 : globalDeliveryCharge;
+    const deliveryCharge = globalDeliveryCharge;
     const total = subtotal + deliveryCharge;
 
     return (
@@ -282,7 +279,7 @@ const Cart = () => {
         <div className="flex items-center gap-2">
             <ShoppingBag
                 size={25}
-                className="text-[#498520]"
+                className="text-[#2563EB]"
             />
 
             <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
@@ -296,7 +293,7 @@ const Cart = () => {
     </div>
 
     {cartItems.length > 0 && (
-        <div className="w-fit border border-[#498520]/20 bg-[#498520]/10 px-4 py-2 text-sm font-medium text-[#498520]">
+        <div className="w-fit border border-[#2563EB]/20 bg-[#2563EB]/10 px-4 py-2 text-sm font-medium text-[#2563EB]">
             {cartItems.length}{" "}
             {cartItems.length === 1 ? "item" : "items"}
         </div>
@@ -311,10 +308,10 @@ const Cart = () => {
     <div className="mx-auto flex min-h-screen max-w-7xl items-center justify-center">
         <div className="w-full max-w-xl border border-gray-100 bg-white px-6 py-16 text-center shadow-sm sm:py-20">
 
-            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center bg-[#498520]/10">
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center bg-[#2563EB]/10">
                 <ShoppingBag
                     size={36}
-                    className="text-[#498520]"
+                    className="text-[#2563EB]"
                 />
             </div>
 
@@ -331,7 +328,7 @@ const Cart = () => {
 
             <Link
                 to="/"
-                className="mt-7 inline-flex items-center gap-2 bg-[#498520] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#3d701b]"
+                className="mt-7 inline-flex items-center gap-2 bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
             >
                 Start Shopping
                 <ArrowRight size={17} />
@@ -341,76 +338,6 @@ const Cart = () => {
 </section>
                 ) : (
                     <div>
-                        {/* =========================
-                            FREE SHIPPING PROGRESS BANNER
-                        ========================= */}
-                        <div className="mb-6  border border-[#498520]/25 bg-gradient-to-r from-emerald-50/90 via-green-50/80 to-emerald-50/90 p-4 shadow-xs">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div className="flex items-center gap-3">
-                                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all ${
-                                        isFreeShipping 
-                                            ? "bg-[#498520] text-white shadow-sm" 
-                                            : "bg-[#498520]/15 text-[#498520]"
-                                    }`}>
-                                        {isFreeShipping ? (
-                                            <Sparkles size={22} className="animate-pulse" />
-                                        ) : (
-                                            <Truck size={22} />
-                                        )}
-                                    </div>
-                                    <div>
-                                        {isFreeShipping ? (
-                                            <div>
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="text-base font-bold text-[#498520]">
-                                                    You qualify for FREE Shipping!
-                                                    </span>
-                                                    <span className="rounded-full bg-[#498520]/15 px-2.5 py-0.5 text-xs font-semibold text-[#498520] border border-[#498520]/20">
-                                                        Orders over €5
-                                                    </span>
-                                                </div>
-                                                <p className="text-xs text-gray-600 mt-0.5">
-                                                    Your order subtotal exceeds €5. Enjoy free delivery on us!
-                                                </p>
-                                            </div>
-                                        ) : (
-                                            <div>
-                                                <p className="text-sm font-semibold text-gray-800">
-                                                    Add <span className="text-[#498520] font-bold text-base">€{(5 - subtotal).toFixed(2)}</span> more to qualify for <span className="text-[#498520] font-bold">FREE Shipping!</span>
-                                                </p>
-                                                <p className="text-xs text-gray-500 mt-0.5">
-                                                    Free shipping on all orders over 5 euros
-                                                </p>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="self-start sm:self-center">
-                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold border shadow-2xs ${
-                                        isFreeShipping
-                                            ? "bg-[#498520] text-white border-[#498520]"
-                                            : "bg-white text-[#498520] border-[#498520]/30"
-                                    }`}>
-                                        {isFreeShipping ? (
-                                            <>
-                                                <CheckCircle2 size={14} />
-                                                <span>Free Shipping Unlocked</span>
-                                            </>
-                                        ) : (
-                                            <span>{Math.min(100, Math.round((subtotal / 5) * 100))}% Completed</span>
-                                        )}
-                                    </span>
-                                </div>
-                            </div>
-                            {/* Progress Bar Track */}
-                            <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-gray-200/80">
-                                <div
-                                    className="h-full bg-gradient-to-r from-[#498520] to-emerald-500 transition-all duration-500 ease-out rounded-full"
-                                    style={{ width: `${Math.min(100, (subtotal / 5) * 100)}%` }}
-                                />
-                            </div>
-                        </div>
-
                         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
 
                         {/* =========================
@@ -519,7 +446,7 @@ const Cart = () => {
                                                     <div className="min-w-0">
                                                         <Link
                                                             to={`/product/${item.productId}`}
-                                                            className="line-clamp-2 text-sm font-semibold leading-5 text-gray-800 transition hover:text-[#498520] sm:text-base"
+                                                            className="line-clamp-2 text-sm font-semibold leading-5 text-gray-800 transition hover:text-[#2563EB] sm:text-base"
                                                         >
                                                             {
                                                                 product.productName
@@ -567,8 +494,8 @@ const Cart = () => {
                                                 ================= */}
                                                 <div className="mt-2 flex flex-wrap items-center gap-2">
 
-                                                    <span className="text-base font-bold text-[#498520]">
-                                                        €
+                                                    <span className="text-base font-bold text-[#2563EB]">
+                                                        ৳
                                                         {unitPrice.toFixed(
                                                             2
                                                         )}
@@ -576,7 +503,7 @@ const Cart = () => {
 
                                                     {hasDiscount && (
                                                         <span className="text-xs text-gray-400 line-through">
-                                                            €
+                                                            ৳
                                                             {originalPrice.toFixed(
                                                                 2
                                                             )}
@@ -728,7 +655,7 @@ const Cart = () => {
                                                                 quantity <=
                                                                 minQty
                                                             }
-                                                            className="flex h-9 w-9 items-center justify-center text-gray-600 transition hover:bg-white hover:text-[#498520] disabled:cursor-not-allowed disabled:opacity-30"
+                                                            className="flex h-9 w-9 items-center justify-center text-gray-600 transition hover:bg-white hover:text-[#2563EB] disabled:cursor-not-allowed disabled:opacity-30"
                                                             aria-label="Decrease quantity"
                                                         >
                                                             <Minus
@@ -763,7 +690,7 @@ const Cart = () => {
                                                                 quantity >=
                                                                     stock
                                                             }
-                                                            className="flex h-9 w-9 items-center justify-center text-gray-600 transition hover:bg-white hover:text-[#498520] disabled:cursor-not-allowed disabled:opacity-30"
+                                                            className="flex h-9 w-9 items-center justify-center text-gray-600 transition hover:bg-white hover:text-[#2563EB] disabled:cursor-not-allowed disabled:opacity-30"
                                                             aria-label="Increase quantity"
                                                         >
                                                             <Plus
@@ -780,7 +707,7 @@ const Cart = () => {
                                                         </p>
 
                                                         <p className="text-base font-bold text-gray-900">
-                                                            €
+                                                            ৳
                                                             {(
                                                                 unitPrice *
                                                                 quantity
@@ -810,43 +737,6 @@ const Cart = () => {
                                 Your order details
                             </p>
 
-                            {/* FREE SHIPPING BANNER */}
-                            <div className={`mt-4 rounded-xl border p-3.5 text-xs transition-all ${
-                                isFreeShipping 
-                                    ? "border-[#498520]/30 bg-emerald-50/60 text-emerald-950" 
-                                    : "border-[#498520]/20 bg-[#498520]/5 text-gray-800"
-                            }`}>
-                                {isFreeShipping ? (
-                                    <div className="space-y-1">
-                                        <div className="flex items-center gap-1.5 font-bold text-[#498520] text-sm">
-                                            <span>You qualify for FREE Shipping!</span>
-                                        </div>
-                                        <div className="flex items-center justify-between text-[11px] text-gray-600 pt-0.5">
-                                            <span>Orders over €5 qualify</span>
-                                            <span className="font-bold text-[#498520]">€0.00 Shipping</span>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="space-y-1.5">
-                                        <div className="flex items-center justify-between font-semibold">
-                                            <span className="flex items-center gap-1.5 text-gray-800">
-                                                <Truck size={15} className="text-[#498520]" />
-                                                <span>Add <strong className="text-[#498520]">€{(5 - subtotal).toFixed(2)}</strong> for FREE Shipping</span>
-                                            </span>
-                                        </div>
-                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
-                                            <div
-                                                className="h-full bg-[#498520] transition-all duration-300 rounded-full"
-                                                style={{ width: `${Math.min(100, (subtotal / 5) * 100)}%` }}
-                                            />
-                                        </div>
-                                        <p className="text-[11px] text-gray-500">
-                                            Free shipping on orders over 5 euros
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
-
                             <div className="my-5 h-px bg-gray-100" />
 
                             {/* ITEMS & DELIVERY */}
@@ -858,7 +748,7 @@ const Cart = () => {
                                     </span>
 
                                     <span className="font-medium text-gray-800">
-                                        €
+                                        ৳
                                         {subtotal.toFixed(
                                             2
                                         )}
@@ -869,11 +759,7 @@ const Cart = () => {
                                     <span>Delivery Charge</span>
 
                                     <span className="font-medium text-gray-800">
-                                        {isFreeShipping ? (
-                                            <span className="font-bold text-[#498520]">FREE</span>
-                                        ) : (
-                                            `€${deliveryCharge.toFixed(2)}`
-                                        )}
+                                        ৳{deliveryCharge.toFixed(2)}
                                     </span>
                                 </div>
                             </div>
@@ -887,8 +773,8 @@ const Cart = () => {
                                     Total
                                 </span>
 
-                                <span className="text-xl font-bold text-[#498520]">
-                                    €
+                                <span className="text-xl font-bold text-[#2563EB]">
+                                    ৳
                                     {total.toFixed(2)}
                                 </span>
                             </div>
@@ -904,7 +790,7 @@ const Cart = () => {
                                         },
                                     })
                                 }
-                                className="mt-5 flex h-12 w-full items-center justify-center gap-2 bg-[#498520] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#3d701b] active:scale-[0.99]"
+                                className="mt-5 flex h-12 w-full items-center justify-center gap-2 bg-[#2563EB] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8] active:scale-[0.99]"
                             >
                                 Proceed to Checkout
 
@@ -919,10 +805,10 @@ const Cart = () => {
                                 {/* DELIVERY */}
                                 <div className="flex items-center gap-3">
 
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#498520]/10">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2563EB]/10">
                                         <Truck
                                             size={17}
-                                            className="text-[#498520]"
+                                            className="text-[#2563EB]"
                                         />
                                     </div>
 
@@ -940,10 +826,10 @@ const Cart = () => {
                                 {/* SECURITY */}
                                 <div className="flex items-center gap-3">
 
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#498520]/10">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2563EB]/10">
                                         <ShieldCheck
                                             size={17}
-                                            className="text-[#498520]"
+                                            className="text-[#2563EB]"
                                         />
                                     </div>
 
@@ -961,10 +847,10 @@ const Cart = () => {
                                 {/* QUALITY */}
                                 <div className="flex items-center gap-3">
 
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#498520]/10">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2563EB]/10">
                                         <PackageCheck
                                             size={17}
-                                            className="text-[#498520]"
+                                            className="text-[#2563EB]"
                                         />
                                     </div>
 

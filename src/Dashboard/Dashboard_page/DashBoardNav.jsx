@@ -12,8 +12,8 @@ import { useAdminLocale } from "../context/AdminLocaleContext";
 
 const API_BASE =
     typeof window !== "undefined" && window.location.hostname === "localhost"
-        ? "https://api.kolystore.com"
-        : "https://api.kolystore.com";
+        ? "http://localhost:5000"
+        : "http://localhost:5000";
 
 const DashBoardNav = ({ setMenuOpen }) => {
     const { liveDateTime, timeZone } = useAdminLocale();
@@ -183,7 +183,7 @@ const DashBoardNav = ({ setMenuOpen }) => {
                                         setNotifOpen(false);
                                         navigate("/Control_Panel/0398736/manage-order");
                                     }}
-                                    className="text-xs font-semibold text-[#498520] hover:underline"
+                                    className="text-xs font-semibold text-[#2563EB] hover:underline"
                                 >
                                     View All
                                 </button>
@@ -218,7 +218,7 @@ const DashBoardNav = ({ setMenuOpen }) => {
                                                 }}
                                                 className="flex cursor-pointer items-start gap-3 p-3.5 transition hover:bg-gray-50"
                                             >
-                                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#498520]/10 text-[#498520]">
+                                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/10 text-[#2563EB]">
                                                     <FiPackage size={17} />
                                                 </div>
 
@@ -233,7 +233,7 @@ const DashBoardNav = ({ setMenuOpen }) => {
                                                     </div>
 
                                                     <p className="mt-0.5 truncate text-xs text-gray-600">
-                                                        {customerName} • <span className="font-semibold text-gray-800">€{amount}</span>
+                                                        {customerName} • <span className="font-semibold text-gray-800">৳{amount}</span>
                                                     </p>
 
                                                     <div className="mt-1 flex items-center gap-1.5">
@@ -262,7 +262,7 @@ const DashBoardNav = ({ setMenuOpen }) => {
                                         setNotifOpen(false);
                                         navigate("/Control_Panel/0398736/manage-order");
                                     }}
-                                    className="text-xs font-semibold text-gray-700 transition hover:text-[#498520]"
+                                    className="text-xs font-semibold text-gray-700 transition hover:text-[#2563EB]"
                                 >
                                     Go to Manage Orders →
                                 </button>
@@ -275,7 +275,7 @@ const DashBoardNav = ({ setMenuOpen }) => {
                 {/* Admin */}
                 <div className="flex items-center gap-2">
 
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#498520] text-white">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB] text-white">
                         <FiUser />
                     </div>
 

@@ -56,7 +56,7 @@ const ContactFrom = () => {
                 icon: "warning",
                 title: "Fields Required",
                 text: "Please enter your name, email, and message.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
             return;
         }
@@ -65,7 +65,7 @@ const ContactFrom = () => {
             setSubmitting(true);
 
             const response = await axios.post(
-                "https://api.kolystore.com/contact-us",
+                "http://localhost:5000/contact-us",
                 formData
             );
 
@@ -74,7 +74,7 @@ const ContactFrom = () => {
                     icon: "success",
                     title: "Message Sent!",
                     text: response.data.message || "Your message has been sent to our team.",
-                    confirmButtonColor: "#498520",
+                    confirmButtonColor: "#2563EB",
                 });
 
                 setFormData((prev) => ({
@@ -92,7 +92,7 @@ const ContactFrom = () => {
                 text:
                     error.response?.data?.message ||
                     "Something went wrong. Please try again later.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         } finally {
             setSubmitting(false);
@@ -112,7 +112,7 @@ const ContactFrom = () => {
                     <div className="mb-7 w-full max-w-2xl sm:mb-9">
 
                         <div
-    className="mb-2.5 flex w-fit items-center gap-2.5  bg-[#498520] px-3 py-2 sm:mb-3 sm:gap-3"
+    className="mb-2.5 flex w-fit items-center gap-2.5  bg-[#2563EB] px-3 py-2 sm:mb-3 sm:gap-3"
 >
     <span
         className="text-[10px] font-bold uppercase tracking-[0.18em] text-white sm:text-[11px]"
@@ -155,7 +155,7 @@ const ContactFrom = () => {
 
                         {/* ================= CONTACT INFORMATION ================= */}
 
-                        <div className="relative min-w-0 overflow-hidden bg-[#498520] p-5 text-white shadow-[0_15px_45px_rgba(73,133,32,0.16)] sm:p-7 md:p-8 lg:col-span-2">
+                        <div className="relative min-w-0 overflow-hidden bg-[#2563EB] p-5 text-white shadow-[0_15px_45px_rgba(37,99,235,0.16)] sm:p-7 md:p-8 lg:col-span-2">
 
                             {/* Decorative Shapes */}
 
@@ -350,7 +350,7 @@ const ContactFrom = () => {
                             <div className="mb-6 sm:mb-7">
 
                                 <span
-                                    className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#498520] sm:text-[10px]"
+                                    className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#2563EB] sm:text-[10px]"
                                     style={{
                                         fontFamily: "'Poppins', sans-serif",
                                     }}
@@ -403,7 +403,7 @@ const ContactFrom = () => {
                                                     ? "Loading..."
                                                     : "Enter your name"
                                             }
-                                            className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#498520] focus:bg-white focus:ring-4 focus:ring-[#498520]/10 sm:h-12 sm:px-4 sm:text-sm"
+                                            className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:h-12 sm:px-4 sm:text-sm"
                                         />
 
                                     </div>
@@ -426,7 +426,7 @@ const ContactFrom = () => {
                                                     ? "Loading..."
                                                     : "Enter your email"
                                             }
-                                            className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#498520] focus:bg-white focus:ring-4 focus:ring-[#498520]/10 sm:h-12 sm:px-4 sm:text-sm"
+                                            className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:h-12 sm:px-4 sm:text-sm"
                                         />
 
                                     </div>
@@ -454,7 +454,7 @@ const ContactFrom = () => {
                                                     ? "Loading..."
                                                     : "Enter phone number"
                                             }
-                                            className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#498520] focus:bg-white focus:ring-4 focus:ring-[#498520]/10 sm:h-12 sm:px-4 sm:text-sm"
+                                            className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:h-12 sm:px-4 sm:text-sm"
                                         />
 
                                     </div>
@@ -472,7 +472,7 @@ const ContactFrom = () => {
                                             value={formData.subject}
                                             onChange={handleChange}
                                             placeholder="What is this about?"
-                                            className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#498520] focus:bg-white focus:ring-4 focus:ring-[#498520]/10 sm:h-12 sm:px-4 sm:text-sm"
+                                            className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:h-12 sm:px-4 sm:text-sm"
                                         />
 
                                     </div>
@@ -503,7 +503,7 @@ const ContactFrom = () => {
                                         onChange={handleChange}
                                         rows={5}
                                         placeholder="Write your message here..."
-                                        className="min-h-[130px] w-full resize-y border border-gray-200 bg-gray-50 px-3.5 py-3 text-xs leading-5 text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#498520] focus:bg-white focus:ring-4 focus:ring-[#498520]/10 sm:min-h-[145px] sm:px-4 sm:py-3.5 sm:text-sm sm:leading-6"
+                                        className="min-h-[130px] w-full resize-y border border-gray-200 bg-gray-50 px-3.5 py-3 text-xs leading-5 text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:min-h-[145px] sm:px-4 sm:py-3.5 sm:text-sm sm:leading-6"
                                     />
 
                                 </div>
@@ -514,7 +514,7 @@ const ContactFrom = () => {
                                 <button
                                     disabled={submitting}
                                     type="submit"
-                                    className="group flex h-11 w-full items-center justify-center gap-2 bg-[#498520] px-4 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#3d701b] hover:shadow-md active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:h-12 sm:text-sm"
+                                    className="group flex h-11 w-full items-center justify-center gap-2 bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#1D4ED8] hover:shadow-md active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:h-12 sm:text-sm"
                                 >
                                     <span>
                                         {submitting ? "Sending..." : "Send Message"}

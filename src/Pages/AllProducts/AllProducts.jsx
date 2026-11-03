@@ -137,7 +137,7 @@ const AllProducts = () => {
 
                             <button
                                 onClick={() => window.location.reload()}
-                                className="mt-6 inline-flex items-center justify-center bg-[#498520] px-6 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#3d701b]"
+                                className="mt-6 inline-flex items-center justify-center bg-[#2563EB] px-6 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#1D4ED8]"
                             >
                                 Try Again
                             </button>
@@ -151,9 +151,9 @@ const AllProducts = () => {
 
 <div className="flex min-h-screen w-full items-center justify-center bg-gray-50 px-4">
     <div className="w-full max-w-lg bg-white p-6 text-center shadow-sm sm:p-10">
-        <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#498520]/10">
+        <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#2563EB]/10">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
-                <FaLeaf className="text-3xl text-[#498520]" />
+                <FaLeaf className="text-3xl text-[#2563EB]" />
             </div>
         </div>
 
@@ -167,14 +167,14 @@ const AllProducts = () => {
         </p>
 
         <div className="mx-auto mt-6 flex items-center justify-center gap-2">
-            <span className="h-1 w-8 rounded-full bg-[#498520]" />
-            <span className="h-1 w-2 rounded-full bg-[#498520]/40" />
-            <span className="h-1 w-2 rounded-full bg-[#498520]/20" />
+            <span className="h-1 w-8 rounded-full bg-[#2563EB]" />
+            <span className="h-1 w-2 rounded-full bg-[#2563EB]/40" />
+            <span className="h-1 w-2 rounded-full bg-[#2563EB]/20" />
         </div>
 
         <Link
             to="/"
-            className="mt-8 inline-flex items-center gap-2 bg-[#498520] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#3d701b] hover:shadow-md"
+            className="mt-8 inline-flex items-center gap-2 bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#1D4ED8] hover:shadow-md"
         >
             <FaHome />
             Back to Home

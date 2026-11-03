@@ -19,7 +19,7 @@ const ProductTableSkeleton = () => {
                 <table className="w-full">
 
                     {/* Header */}
-                    <thead className="bg-[#498520]">
+                    <thead className="bg-[#2563EB]">
                         <tr>
                             <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-white">
                                 Product
@@ -149,7 +149,7 @@ const ManageProducts = () => {
             setError("");
 
             const response = await axios.get(
-                "https://api.kolystore.com/admin/products",
+                "http://localhost:5000/admin/products",
                 {
                     withCredentials: true,
                 }
@@ -325,7 +325,7 @@ const ManageProducts = () => {
                 {/* HEADER */}
                 <div className="flex flex-col gap-3 border-b border-gray-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center bg-[#498520] text-white shadow-sm">
+                        <div className="flex h-10 w-10 items-center justify-center bg-[#2563EB] text-white shadow-sm">
                             <FaFilter size={15} />
                         </div>
                         <div>
@@ -338,7 +338,7 @@ const ManageProducts = () => {
                         </div>
                     </div>
 
-                    <div className="self-start bg-[#498520] px-4 py-2 text-xs font-bold text-white sm:self-auto">
+                    <div className="self-start bg-[#2563EB] px-4 py-2 text-xs font-bold text-white sm:self-auto">
                         Showing {filteredProducts.length} of {products.length} Products
                     </div>
                 </div>
@@ -356,7 +356,7 @@ const ManageProducts = () => {
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search Product Name, ID, Category..."
-                            className="h-11 w-full border border-[#dfe4ea] bg-[#f8fafb] pl-11 pr-10 text-sm text-gray-700 outline-none transition placeholder:text-[#94a3b8] focus:border-[#498520] focus:bg-white"
+                            className="h-11 w-full border border-[#dfe4ea] bg-[#f8fafb] pl-11 pr-10 text-sm text-gray-700 outline-none transition placeholder:text-[#94a3b8] focus:border-[#2563EB] focus:bg-white"
                         />
                         {search && (
                             <button
@@ -373,22 +373,24 @@ const ManageProducts = () => {
                     <select
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
-                        className="h-11 w-full cursor-pointer border border-[#dfe4ea] bg-[#f8fafb] px-4 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#498520] focus:bg-white sm:w-auto lg:min-w-[150px]"
+                        className="h-11 w-full cursor-pointer border border-[#dfe4ea] bg-[#f8fafb] px-4 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#2563EB] focus:bg-white sm:w-auto lg:min-w-[150px]"
                     >
                         <option value="all">All Categories</option>
-                        <option value="Seeds">Seeds</option>
-                        <option value="Plants">Plants</option>
-                        <option value="Vegetables">Vegetables</option>
-                        <option value="Toys">Toys</option>
-                        <option value="Clothes">Clothes</option>
-                        <option value="Cosmetic">Cosmetic</option>
+                        <option value="Laptop">Laptop</option>
+                        <option value="Desktop">Desktop</option>
+                        <option value="Printer">Printer</option>
+                        <option value="CCTV">CCTV</option>
+                        <option value="Router">Router</option>
+                        <option value="Monitor">Monitor</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Gaming">Gaming</option>
                     </select>
 
                     {/* STOCK STATUS FILTER */}
                     <select
                         value={stockFilter}
                         onChange={(e) => setStockFilter(e.target.value)}
-                        className="h-11 w-full cursor-pointer border border-[#dfe4ea] bg-[#f8fafb] px-4 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#498520] focus:bg-white sm:w-auto lg:min-w-[140px]"
+                        className="h-11 w-full cursor-pointer border border-[#dfe4ea] bg-[#f8fafb] px-4 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#2563EB] focus:bg-white sm:w-auto lg:min-w-[140px]"
                     >
                         <option value="all">All Stock</option>
                         <option value="in-stock">In Stock</option>
@@ -398,13 +400,13 @@ const ManageProducts = () => {
                     {/* SORT BY DROPDOWN */}
                     <div className="relative w-full sm:w-auto">
                         <FaSortAmountDown
-                            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#498520]"
+                            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#2563EB]"
                             size={12}
                         />
                         <select
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value)}
-                            className="h-11 w-full cursor-pointer appearance-none border border-[#dfe4ea] bg-[#f8fafb] pl-10 pr-9 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#498520] focus:bg-white sm:min-w-[160px]"
+                            className="h-11 w-full cursor-pointer appearance-none border border-[#dfe4ea] bg-[#f8fafb] pl-10 pr-9 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#2563EB] focus:bg-white sm:min-w-[160px]"
                         >
                             <option value="newest">Newest First</option>
                             <option value="oldest">Oldest First</option>
@@ -450,7 +452,7 @@ const ManageProducts = () => {
                         <select
                             value={itemsPerPage}
                             onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                            className="h-8 cursor-pointer rounded-md border border-gray-200 bg-gray-50 px-2 text-sm font-medium text-gray-700 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                            className="h-8 cursor-pointer rounded-md border border-gray-200 bg-gray-50 px-2 text-sm font-medium text-gray-700 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                         >
                             <option value={5}>5</option>
                             <option value={10}>10</option>
@@ -471,7 +473,7 @@ const ManageProducts = () => {
                                 type="button"
                                 disabled={currentPage === 1}
                                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                                className="flex items-center gap-2 rounded-lg bg-[#498520] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#3d711b] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#498520]"
+                                className="flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#2563EB]"
                             >
                                 <FaArrowLeft size={12} />
                                 Previous
@@ -493,7 +495,7 @@ const ManageProducts = () => {
                                             onClick={() => setCurrentPage(page)}
                                             className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
                                                 currentPage === page
-                                                    ? "bg-[#498520] text-white shadow-sm"
+                                                    ? "bg-[#2563EB] text-white shadow-sm"
                                                     : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                                             }`}
                                         >
@@ -507,7 +509,7 @@ const ManageProducts = () => {
                                 type="button"
                                 disabled={currentPage === totalPages}
                                 onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                                className="flex items-center gap-2 rounded-lg bg-[#498520] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#3d711b] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#498520]"
+                                className="flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#2563EB]"
                             >
                                 Next
                                 <FaArrowRight size={12} />

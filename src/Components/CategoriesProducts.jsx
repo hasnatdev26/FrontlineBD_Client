@@ -133,7 +133,7 @@ const CategoriesProducts = () => {
                             font-medium
                             text-gray-600
                             transition
-                            hover:text-[#498520]
+                            hover:text-[#2563EB]
                         "
                     >
                         <ArrowLeft size={17} />

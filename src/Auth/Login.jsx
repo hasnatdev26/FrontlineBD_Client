@@ -53,7 +53,7 @@ const Login = () => {
                 icon: 'warning',
                 title: 'Missing Information',
                 text: 'Please enter both your email address and password.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
                 confirmButtonText: 'OK',
             });
             return;
@@ -64,7 +64,7 @@ const Login = () => {
                 icon: 'warning',
                 title: 'Missing Email',
                 text: 'Please enter your email address.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
                 confirmButtonText: 'OK',
             });
             return;
@@ -75,7 +75,7 @@ const Login = () => {
                 icon: 'warning',
                 title: 'Missing Password',
                 text: 'Please enter your password.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
                 confirmButtonText: 'OK',
             });
             return;
@@ -85,7 +85,7 @@ const Login = () => {
 
         try {
             const response = await fetch(
-                'https://api.kolystore.com/login',
+                'http://localhost:5000/login',
                 {
                     method: 'POST',
                     headers: {
@@ -120,7 +120,7 @@ const Login = () => {
                     text:
                         data.message ||
                         'Incorrect email or password. Please try again.',
-                    confirmButtonColor: '#498520',
+                    confirmButtonColor: '#2563EB',
                     confirmButtonText: 'Try Again',
                 });
 
@@ -138,7 +138,7 @@ const Login = () => {
                 icon: 'success',
                 title: 'Login Successful',
                 text: 'Welcome back! Redirecting...',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
                 confirmButtonText: 'Continue',
                 timer: 1500,
                 timerProgressBar: true,
@@ -159,7 +159,7 @@ const Login = () => {
                 title: 'Connection Error',
                 text:
                     'Unable to connect to the server. Please make sure the server is running.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
                 confirmButtonText: 'OK',
             });
 
@@ -179,14 +179,14 @@ const Login = () => {
                 icon: 'warning',
                 title: 'Email Required',
                 text: 'Please enter your registered email address.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
             });
             return;
         }
 
         setForgotLoading(true);
         try {
-            const res = await fetch('https://api.kolystore.com/forgot-password/send-otp', {
+            const res = await fetch('http://localhost:5000/forgot-password/send-otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: forgotEmail.trim() }),
@@ -198,7 +198,7 @@ const Login = () => {
                     icon: 'error',
                     title: 'Email Check Failed',
                     text: data.message || 'Email address not found.',
-                    confirmButtonColor: '#498520',
+                    confirmButtonColor: '#2563EB',
                 });
                 return;
             }
@@ -207,7 +207,7 @@ const Login = () => {
                 icon: 'success',
                 title: 'OTP Sent!',
                 text: 'A 6-digit OTP has been sent to your email address.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
                 timer: 2000,
                 showConfirmButton: false,
             });
@@ -218,7 +218,7 @@ const Login = () => {
                 icon: 'error',
                 title: 'Error',
                 text: 'Failed to send OTP. Please check server connection.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
             });
         } finally {
             setForgotLoading(false);
@@ -232,14 +232,14 @@ const Login = () => {
                 icon: 'warning',
                 title: 'OTP Required',
                 text: 'Please enter the 6-digit OTP sent to your email.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
             });
             return;
         }
 
         setForgotLoading(true);
         try {
-            const res = await fetch('https://api.kolystore.com/forgot-password/verify-otp', {
+            const res = await fetch('http://localhost:5000/forgot-password/verify-otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: forgotEmail.trim(), otp: forgotOtp.trim() }),
@@ -251,7 +251,7 @@ const Login = () => {
                     icon: 'error',
                     title: 'Verification Failed',
                     text: data.message || 'Invalid OTP.',
-                    confirmButtonColor: '#498520',
+                    confirmButtonColor: '#2563EB',
                 });
                 return;
             }
@@ -263,7 +263,7 @@ const Login = () => {
                 icon: 'error',
                 title: 'Error',
                 text: 'Failed to verify OTP. Please try again.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
             });
         } finally {
             setForgotLoading(false);
@@ -277,7 +277,7 @@ const Login = () => {
                 icon: 'warning',
                 title: 'Invalid Password',
                 text: 'New password must be at least 6 characters long.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
             });
             return;
         }
@@ -286,14 +286,14 @@ const Login = () => {
                 icon: 'warning',
                 title: 'Password Mismatch',
                 text: 'New password and confirm password do not match.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
             });
             return;
         }
 
         setForgotLoading(true);
         try {
-            const res = await fetch('https://api.kolystore.com/forgot-password/reset-password', {
+            const res = await fetch('http://localhost:5000/forgot-password/reset-password', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -309,7 +309,7 @@ const Login = () => {
                     icon: 'error',
                     title: 'Reset Failed',
                     text: data.message || 'Failed to reset password.',
-                    confirmButtonColor: '#498520',
+                    confirmButtonColor: '#2563EB',
                 });
                 return;
             }
@@ -318,7 +318,7 @@ const Login = () => {
                 icon: 'success',
                 title: 'Password Reset Successful!',
                 text: 'Your password has been reset successfully. You can now log in.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
             });
 
             setFormData((prev) => ({ ...prev, email: forgotEmail }));
@@ -329,7 +329,7 @@ const Login = () => {
                 icon: 'error',
                 title: 'Error',
                 text: 'Failed to reset password. Please try again.',
-                confirmButtonColor: '#498520',
+                confirmButtonColor: '#2563EB',
             });
         } finally {
             setForgotLoading(false);
@@ -347,11 +347,11 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#f5f9f2] via-white to-[#eef6e9] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-gradient-to-br from-[#EFF6FF] via-white to-[#DBEAFE] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
 
             <div className="w-full max-w-5xl">
 
-                <div className="bg-white shadow-[0_20px_60px_rgba(73,133,32,0.12)] overflow-hidden border border-gray-100">
+                <div className="bg-white shadow-[0_20px_60px_rgba(37,99,235,0.12)] overflow-hidden border border-gray-100">
 
                     <div className="grid grid-cols-1 lg:grid-cols-2">
 
@@ -359,7 +359,7 @@ const Login = () => {
                         {/* LEFT SIDE - DESKTOP */}
                         {/* ================================================= */}
 
-                        <div className="hidden lg:flex relative bg-[#498520] min-h-[620px] items-center justify-center overflow-hidden">
+                        <div className="hidden lg:flex relative bg-[#2563EB] min-h-[620px] items-center justify-center overflow-hidden">
 
                             {/* Decorative Shapes */}
                             <div className="absolute -top-24 -left-24 w-72 h-72 bg-white/10"></div>
@@ -486,7 +486,7 @@ const Login = () => {
                                             value={formData.email}
                                             onChange={handleChange}
                                             placeholder="you@example.com"
-                                            className="w-full h-12 sm:h-[52px] pl-11 pr-4 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10 hover:border-gray-300"
+                                            className="w-full h-12 sm:h-[52px] pl-11 pr-4 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 hover:border-gray-300"
                                         />
 
                                     </div>
@@ -511,7 +511,7 @@ const Login = () => {
                                                 setForgotStep(1);
                                                 setShowForgotModal(true);
                                             }}
-                                            className="text-xs sm:text-sm font-medium text-[#498520] hover:text-[#3d701b] hover:underline transition cursor-pointer"
+                                            className="text-xs sm:text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8] hover:underline transition cursor-pointer"
                                         >
                                             Forgot password?
                                         </button>
@@ -537,7 +537,7 @@ const Login = () => {
                                             value={formData.password}
                                             onChange={handleChange}
                                             placeholder="Enter your password"
-                                            className="w-full h-12 sm:h-[52px] pl-11 pr-16 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10 hover:border-gray-300"
+                                            className="w-full h-12 sm:h-[52px] pl-11 pr-16 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 hover:border-gray-300"
                                         />
 
                                         <button
@@ -547,7 +547,7 @@ const Login = () => {
                                                     !showPassword
                                                 )
                                             }
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-medium text-gray-500 hover:text-[#498520] transition"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-medium text-gray-500 hover:text-[#2563EB] transition"
                                         >
                                             {showPassword
                                                 ? 'Hide'
@@ -563,7 +563,7 @@ const Login = () => {
                                     <input
                                         id="remember"
                                         type="checkbox"
-                                        className="w-4 h-4 accent-[#498520] border-gray-300 cursor-pointer"
+                                        className="w-4 h-4 accent-[#2563EB] border-gray-300 cursor-pointer"
                                     />
 
                                     <label
@@ -579,7 +579,7 @@ const Login = () => {
                                 <button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="group w-full h-12 sm:h-[52px] bg-[#498520] hover:bg-[#3d701b] active:bg-[#315d16] disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold transition-all duration-200 shadow-md shadow-[#498520]/20 hover:shadow-lg hover:shadow-[#498520]/25 flex items-center justify-center gap-2"
+                                    className="group w-full h-12 sm:h-[52px] bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold transition-all duration-200 shadow-md shadow-[#2563EB]/20 hover:shadow-lg hover:shadow-[#2563EB]/25 flex items-center justify-center gap-2"
                                 >
 
                                     {isLoading ? (
@@ -644,7 +644,7 @@ const Login = () => {
 
                                 <Link
                                     to="/signup"
-                                    className="inline-flex items-center justify-center w-full h-11 sm:h-12 border border-gray-200 hover:border-[#498520] hover:bg-[#498520]/5 text-gray-700 hover:text-[#498520] font-semibold text-sm transition-all duration-200"
+                                    className="inline-flex items-center justify-center w-full h-11 sm:h-12 border border-gray-200 hover:border-[#2563EB] hover:bg-[#2563EB]/5 text-gray-700 hover:text-[#2563EB] font-semibold text-sm transition-all duration-200"
                                 >
                                     Create a new account
                                 </Link>
@@ -671,7 +671,7 @@ const Login = () => {
                     <div className="relative w-full max-w-md bg-white shadow-2xl overflow-hidden border border-gray-200">
 
                         {/* Header */}
-                        <div className="bg-[#498520] px-5 sm:px-6 py-4 text-white flex items-center justify-between">
+                        <div className="bg-[#2563EB] px-5 sm:px-6 py-4 text-white flex items-center justify-between">
 
                             <div className="flex items-center gap-3">
 
@@ -718,13 +718,13 @@ const Login = () => {
 
                                 <div
                                     className={`flex items-center gap-1.5 ${forgotStep === 1
-                                            ? 'text-[#498520]'
+                                            ? 'text-[#2563EB]'
                                             : 'text-gray-400'
                                         }`}
                                 >
                                     <span
                                         className={`w-5 h-5 flex items-center justify-center border ${forgotStep === 1
-                                                ? 'border-[#498520] bg-[#498520] text-white'
+                                                ? 'border-[#2563EB] bg-[#2563EB] text-white'
                                                 : 'border-gray-300 text-gray-400'
                                             }`}
                                     >
@@ -740,13 +740,13 @@ const Login = () => {
 
                                 <div
                                     className={`flex items-center gap-1.5 ${forgotStep === 2
-                                            ? 'text-[#498520]'
+                                            ? 'text-[#2563EB]'
                                             : 'text-gray-400'
                                         }`}
                                 >
                                     <span
                                         className={`w-5 h-5 flex items-center justify-center border ${forgotStep === 2
-                                                ? 'border-[#498520] bg-[#498520] text-white'
+                                                ? 'border-[#2563EB] bg-[#2563EB] text-white'
                                                 : 'border-gray-300 text-gray-400'
                                             }`}
                                     >
@@ -762,13 +762,13 @@ const Login = () => {
 
                                 <div
                                     className={`flex items-center gap-1.5 ${forgotStep === 3
-                                            ? 'text-[#498520]'
+                                            ? 'text-[#2563EB]'
                                             : 'text-gray-400'
                                         }`}
                                 >
                                     <span
                                         className={`w-5 h-5 flex items-center justify-center border ${forgotStep === 3
-                                                ? 'border-[#498520] bg-[#498520] text-white'
+                                                ? 'border-[#2563EB] bg-[#2563EB] text-white'
                                                 : 'border-gray-300 text-gray-400'
                                             }`}
                                     >
@@ -828,7 +828,7 @@ const Login = () => {
                                                     setForgotEmail(e.target.value)
                                                 }
                                                 placeholder="Enter your registered email"
-                                                className="w-full h-12 pl-10 pr-4 bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10"
+                                                className="w-full h-12 pl-10 pr-4 bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
                                             />
 
                                         </div>
@@ -838,7 +838,7 @@ const Login = () => {
                                     <button
                                         type="submit"
                                         disabled={forgotLoading}
-                                        className="w-full h-12 bg-[#498520] hover:bg-[#3d701b] disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm"
+                                        className="w-full h-12 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm"
                                     >
 
                                         {forgotLoading ? (
@@ -934,7 +934,7 @@ const Login = () => {
                                                     )
                                                 }
                                                 placeholder="123456"
-                                                className="w-full h-13 pl-10 pr-4 tracking-[0.35em] font-mono text-center text-xl font-bold bg-gray-50 border border-gray-200 text-gray-900 placeholder:text-gray-400 outline-none transition focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10"
+                                                className="w-full h-13 pl-10 pr-4 tracking-[0.35em] font-mono text-center text-xl font-bold bg-gray-50 border border-gray-200 text-gray-900 placeholder:text-gray-400 outline-none transition focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
                                             />
 
                                         </div>
@@ -951,7 +951,7 @@ const Login = () => {
                                             type="button"
                                             onClick={handleSendOtp}
                                             disabled={forgotLoading}
-                                            className="font-semibold text-[#498520] hover:text-[#3d701b] hover:underline disabled:opacity-50"
+                                            className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline disabled:opacity-50"
                                         >
                                             Resend OTP
                                         </button>
@@ -961,7 +961,7 @@ const Login = () => {
                                     <button
                                         type="submit"
                                         disabled={forgotLoading}
-                                        className="w-full h-12 bg-[#498520] hover:bg-[#3d701b] disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm"
+                                        className="w-full h-12 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm"
                                     >
 
                                         {forgotLoading ? (
@@ -1053,7 +1053,7 @@ const Login = () => {
                                                     setNewPassword(e.target.value)
                                                 }
                                                 placeholder="Minimum 6 characters"
-                                                className="w-full h-12 pl-10 pr-14 bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10"
+                                                className="w-full h-12 pl-10 pr-14 bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
                                             />
 
                                             <button
@@ -1063,7 +1063,7 @@ const Login = () => {
                                                         !showForgotNewPassword
                                                     )
                                                 }
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium hover:text-[#498520]"
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium hover:text-[#2563EB]"
                                             >
                                                 {showForgotNewPassword
                                                     ? 'Hide'
@@ -1102,7 +1102,7 @@ const Login = () => {
                                                     )
                                                 }
                                                 placeholder="Re-enter new password"
-                                                className="w-full h-12 pl-10 pr-4 bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:bg-white focus:border-[#498520] focus:ring-2 focus:ring-[#498520]/10"
+                                                className="w-full h-12 pl-10 pr-4 bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
                                             />
 
                                         </div>
@@ -1112,7 +1112,7 @@ const Login = () => {
                                     <button
                                         type="submit"
                                         disabled={forgotLoading}
-                                        className="w-full h-12 bg-[#498520] hover:bg-[#3d701b] disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm"
+                                        className="w-full h-12 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm"
                                     >
 
                                         {forgotLoading ? (

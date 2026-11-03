@@ -1,9 +1,14 @@
+
 import { Heart, ShoppingCart } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
 import useCart from "../Hooks/useCart";
+
+const PRIMARY = "#2563EB";
+const PRIMARY_HOVER = "#1D4ED8";
+const DISCOUNT_COLOR = "#EF4444";
 
 const Card = ({ product }) => {
     const {
@@ -18,12 +23,16 @@ const Card = ({ product }) => {
     const { user } = useUser();
     const { isWished, toggleWishlist } = useWishlist();
     const { addToCart } = useCart();
-    const navigate = useNavigate();
 
     const wished = isWished(_id);
 
     const imageUrl = images?.[0]
-        ? (images[0].startsWith("http://") || images[0].startsWith("https://") ? images[0] : `https://api.kolystore.com${images[0]}`)
+        ? (
+            images[0].startsWith("http://") ||
+            images[0].startsWith("https://")
+                ? images[0]
+                : `http://localhost:5000${images[0]}`
+        )
         : null;
 
     const handleWishlist = async (e) => {
@@ -41,7 +50,7 @@ const Card = ({ product }) => {
                 text:
                     error.response?.data?.message ||
                     "Please try again.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: PRIMARY,
             });
         }
     };
@@ -51,7 +60,11 @@ const Card = ({ product }) => {
         e.stopPropagation();
 
         try {
-            await addToCart({ productId: _id, quantity: 1, product });
+            await addToCart({
+                productId: _id,
+                quantity: 1,
+                product,
+            });
 
             await Swal.fire({
                 icon: "success",
@@ -68,7 +81,7 @@ const Card = ({ product }) => {
                 text:
                     error.response?.data?.message ||
                     "Please try again.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: PRIMARY,
             });
         }
     };
@@ -78,8 +91,9 @@ const Card = ({ product }) => {
             to={`/product/${_id}`}
             className="block h-full w-full"
         >
-            <div className="group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[#498520] bg-white p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-
+            <div
+                className="group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[#2563EB] bg-white p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+            >
                 {/* Product Image */}
                 <div className="relative mb-3 h-[195px] w-full bg-white">
 
@@ -90,7 +104,7 @@ const Card = ({ product }) => {
                         className={`absolute -left-1 -top-1 z-10 flex h-7 w-7 items-center justify-center transition-all duration-200 hover:scale-110 ${
                             wished
                                 ? "text-red-500"
-                                : "text-[#498520] hover:text-red-500"
+                                : "text-[#2563EB] hover:text-red-500"
                         }`}
                         aria-label={
                             wished
@@ -109,14 +123,16 @@ const Card = ({ product }) => {
                         />
                     </button>
 
-                    {/* Discount */}
+                    {/* Discount Badge */}
                     {discount > 0 && (
-                        <span className="absolute -right-1 -top-1 z-10 rounded bg-[#498520] px-2 py-1 text-[11px] font-bold text-white">
+                        <span
+                            className="absolute -right-1 -top-1 z-10 rounded bg-red-600 px-2 py-1 text-[11px] font-bold text-white"
+                        >
                             {discount}%
                         </span>
                     )}
 
-                    {/* Image */}
+                    {/* Product Image */}
                     {imageUrl ? (
                         <img
                             src={imageUrl}
@@ -134,9 +150,9 @@ const Card = ({ product }) => {
                 <div className="relative flex flex-1 flex-col">
 
                     {/* Product Name */}
-                 <h3 className="mb-2 truncate text-xs font-medium leading-4 text-gray-800">
-    {productName}
-</h3>
+                    <h3 className="mb-2 truncate text-xs font-medium leading-4 text-gray-800">
+                        {productName}
+                    </h3>
 
                     {/* Price + Cart */}
                     <div className="mt-auto flex items-center justify-between">
@@ -146,28 +162,31 @@ const Card = ({ product }) => {
                             {discount > 0 ? (
                                 <>
                                     <span className="text-xs text-gray-400 line-through">
-                                        €{Number(price || 0).toFixed(2)}
+                                        ৳{Number(price || 0).toFixed(2)}
                                     </span>
 
-                                    <p className="text-sm font-semibold text-[#498520]">
-                                        €{Number(discountedPrice || 0).toFixed(2)}
+                                    <p className="text-sm font-semibold text-[#2563EB]">
+                                        ৳{Number(discountedPrice || 0).toFixed(2)}
                                     </p>
                                 </>
                             ) : (
-                                <p className="text-sm font-semibold text-[#498520]">
-                                    €{Number(price || 0).toFixed(2)}
+                                <p className="text-sm font-semibold text-[#2563EB]">
+                                    ৳{Number(price || 0).toFixed(2)}
                                 </p>
                             )}
                         </div>
 
-                        {/* Cart */}
+                        {/* Add to Cart */}
                         <button
                             type="button"
                             onClick={handleCart}
-                            className="flex h-[32px] w-[32px] items-center justify-center rounded-full bg-[#498520] text-white transition-all duration-200 hover:scale-105 hover:bg-[#3d701b] active:scale-95"
+                            className="flex h-[32px] w-[32px] items-center justify-center rounded-full bg-[#2563EB] text-white transition-all duration-200 hover:scale-105 hover:bg-[#1D4ED8] active:scale-95"
                             aria-label="Add to cart"
                         >
-                            <ShoppingCart size={16} strokeWidth={2} />
+                            <ShoppingCart
+                                size={16}
+                                strokeWidth={2}
+                            />
                         </button>
                     </div>
                 </div>

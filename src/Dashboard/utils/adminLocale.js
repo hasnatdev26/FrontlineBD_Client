@@ -1,14 +1,9 @@
-export const ADMIN_LOCALE = "de-DE";
-export const ADMIN_CURRENCY = "EUR";
+export const ADMIN_TIMEZONE = "Asia/Dhaka";
+export const ADMIN_LOCALE = "en-US";
+export const ADMIN_CURRENCY = "BDT";
 
 export const getVisitorTimeZone = () => {
-    try {
-        return (
-            Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
-        );
-    } catch {
-        return "UTC";
-    }
+    return ADMIN_TIMEZONE;
 };
 
 const toDate = (value) => {
@@ -60,7 +55,7 @@ export const formatAdminTime = (
         hour: "2-digit",
         minute: "2-digit",
         second: withSeconds ? "2-digit" : undefined,
-        hour12: false,
+        hour12: true,
     });
 };
 
@@ -79,6 +74,7 @@ export const formatAdminDateTime = (
         year: "numeric",
         hour: "2-digit",
         minute: "2-digit",
+        hour12: true,
     });
 };
 
@@ -95,6 +91,7 @@ export const formatVisitorNowDateTime = (
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
+        hour12: true,
     });
 };
 
@@ -102,6 +99,7 @@ export const formatAdminCurrency = (value) => {
     return new Intl.NumberFormat(ADMIN_LOCALE, {
         style: "currency",
         currency: ADMIN_CURRENCY,
+        currencyDisplay: "narrowSymbol",
     }).format(Number(value) || 0);
 };
 
@@ -110,7 +108,7 @@ export const formatAdminChartAxis = (value) => {
     if (Math.abs(num) >= 1000) {
         return `${(num / 1000).toLocaleString(ADMIN_LOCALE, {
             maximumFractionDigits: 1,
-        })}\u00A0k\u00A0€`;
+        })}\u00A0k\u00A0৳`;
     }
     return formatAdminCurrency(num);
 };

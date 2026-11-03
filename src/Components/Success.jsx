@@ -21,27 +21,27 @@ const Success = () => {
   const total = location.state?.total;
 
   return (
-    <section className="min-h-screen bg-gradient-to-b from-[#f7faf5] via-white to-white px-4 py-10 sm:py-16 flex items-center justify-center">
+    <section className="min-h-screen bg-gradient-to-b from-[#EFF6FF] via-white to-white px-4 py-10 sm:py-16 flex items-center justify-center">
       <div className="w-full max-w-2xl">
         {/* Main Card */}
         <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_10px_40px_rgba(0,0,0,0.06)]">
           
           {/* Top Accent */}
-          <div className="h-1.5 w-full bg-[#498520]" />
+          <div className="h-1.5 w-full bg-[#2563EB]" />
 
           <div className="px-5 py-8 text-center sm:px-10 sm:py-12">
 
             {/* Success Icon */}
             <div className="relative mx-auto mb-6 flex h-24 w-24 items-center justify-center">
-              <div className="absolute inset-0 rounded-full bg-[#498520]/10 animate-pulse" />
+              <div className="absolute inset-0 rounded-full bg-[#2563EB]/10 animate-pulse" />
 
-              <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#498520] text-white shadow-lg shadow-[#498520]/20">
+              <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-lg shadow-[#2563EB]/20">
                 <CheckCircle2 size={48} strokeWidth={2.2} />
               </div>
             </div>
 
             {/* Badge */}
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#498520]/15 bg-[#498520]/10 px-4 py-1.5 text-xs font-bold text-[#498520]">
+            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/15 bg-[#2563EB]/10 px-4 py-1.5 text-xs font-bold text-[#2563EB]">
               <CheckCircle2 size={14} />
               Order Confirmed
             </div>
@@ -73,7 +73,7 @@ const Success = () => {
                   )}
                 </div>
 
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#498520]/10 text-[#498520]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB]/10 text-[#2563EB]">
                   <PackageCheck size={20} />
                 </div>
               </div>
@@ -109,8 +109,8 @@ const Success = () => {
                       </p>
                     </div>
 
-                    <p className="text-lg font-extrabold text-[#498520]">
-                      €{total.toFixed(2)}
+                    <p className="text-lg font-extrabold text-[#2563EB]">
+                      ৳{total.toFixed(2)}
                     </p>
                   </div>
                 )}
@@ -139,8 +139,8 @@ const Success = () => {
             </div>
 
             {/* Trust Message */}
-            <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#498520]/10 bg-[#498520]/5 px-4 py-3 text-left">
-              <div className="mt-0.5 shrink-0 text-[#498520]">
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#2563EB]/10 bg-[#2563EB]/5 px-4 py-3 text-left">
+              <div className="mt-0.5 shrink-0 text-[#2563EB]">
                 <ShieldCheck size={19} />
               </div>
 
@@ -155,7 +155,7 @@ const Success = () => {
 
               <Link
                 to="/purchase-history"
-                className="group flex h-12 items-center justify-center gap-2 rounded-lg bg-[#498520] px-5 text-sm font-bold text-white shadow-md shadow-[#498520]/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#3d701b] hover:shadow-lg"
+                className="group flex h-12 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-bold text-white shadow-md shadow-[#2563EB]/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:shadow-lg"
               >
                 View Purchase History
                 <ArrowRight
@@ -166,7 +166,7 @@ const Success = () => {
 
               <Link
                 to="/all-products"
-                className="flex h-12 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-5 text-sm font-bold text-gray-700 transition-all duration-200 hover:border-[#498520]/30 hover:bg-[#498520]/5 hover:text-[#498520]"
+                className="flex h-12 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-5 text-sm font-bold text-gray-700 transition-all duration-200 hover:border-[#2563EB]/30 hover:bg-[#2563EB]/5 hover:text-[#2563EB]"
               >
                 <ShoppingBag size={17} />
                 Continue Shopping

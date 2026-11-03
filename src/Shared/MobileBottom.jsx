@@ -3,8 +3,7 @@ import axios from "axios";
 import { NavLink, useLocation } from "react-router-dom";
 import useCart from "../Hooks/useCart";
 
-const PRIMARY = "#498520";
-
+const PRIMARY = "#2563EB";
 const MobileBottom = () => {
     const location = useLocation();
     const isCategoryActive = location.pathname.startsWith("/category");
@@ -62,9 +61,9 @@ const MobileBottom = () => {
                 const apiBase =
                     typeof window !== "undefined" &&
                     window.location.hostname === "localhost"
-                        ? "https://api.kolystore.com"
+                        ? "http://localhost:5000"
                         : import.meta.env.VITE_API_URL ||
-                          "https://api.kolystore.com";
+                          "http://localhost:5000";
 
                 const response = await axios.get(
                     `${apiBase}/categories`
@@ -155,8 +154,8 @@ const MobileBottom = () => {
                             transition-colors
                             ${
                                 isActive
-                                    ? "text-[#498520] font-semibold"
-                                    : "text-gray-500 font-medium hover:text-[#498520]"
+                                    ? "text-[#2563EB] font-semibold"
+                                    : "text-gray-500 font-medium hover:text-[#2563EB]"
                             }
                         `}
                     >
@@ -216,8 +215,8 @@ const MobileBottom = () => {
                             transition-colors
                             ${
                                 isCategoryActive
-                                    ? "text-[#498520] font-semibold"
-                                    : "text-gray-500 font-medium hover:text-[#498520]"
+                                    ? "text-[#2563EB] font-semibold"
+                                    : "text-gray-500 font-medium hover:text-[#2563EB]"
                             }
                         `}
                     >
@@ -315,7 +314,7 @@ const MobileBottom = () => {
                                 md:w-[56px]
                                 ${
                                     isActive
-                                        ? "border-emerald-600 scale-110 ring-2 ring-[#498520] ring-offset-2"
+                                        ? "border-blue-600 scale-110 ring-2 ring-[#2563EB] ring-offset-2"
                                         : "border-white animate-bounce"
                                 }
                             `}
@@ -382,8 +381,8 @@ const MobileBottom = () => {
                             transition-colors
                             ${
                                 isActive
-                                    ? "text-[#498520] font-semibold"
-                                    : "text-gray-500 font-medium hover:text-[#498520]"
+                                    ? "text-[#2563EB] font-semibold"
+                                    : "text-gray-500 font-medium hover:text-[#2563EB]"
                             }
                         `}
                     >
@@ -491,8 +490,8 @@ const MobileBottom = () => {
                             transition-colors
                             ${
                                 isActive || location.pathname === "/purchase"
-                                    ? "text-[#498520] font-semibold"
-                                    : "text-gray-500 font-medium hover:text-[#498520]"
+                                    ? "text-[#2563EB] font-semibold"
+                                    : "text-gray-500 font-medium hover:text-[#2563EB]"
                             }
                         `}
                     >

@@ -4,7 +4,7 @@ import {
     FaChevronRight,
 } from "react-icons/fa";
 
-const API = "https://api.kolystore.com";
+const API = "http://localhost:5000";
 
 const Table = ({ orders = [] }) => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -62,10 +62,7 @@ const Table = ({ orders = [] }) => {
             return <span>N/A</span>;
         }
 
-        const visitorTimeZone =
-            Intl.DateTimeFormat()
-                .resolvedOptions()
-                .timeZone;
+        const visitorTimeZone = "Asia/Dhaka";
 
         const dateText =
             new Intl.DateTimeFormat(
@@ -491,7 +488,7 @@ const Table = ({ orders = [] }) => {
 
                                             <td>
                                                 <span className="total">
-                                                    €
+                                                    ৳
                                                     {Number(
                                                         order?.total ||
                                                             0
@@ -734,7 +731,7 @@ const Table = ({ orders = [] }) => {
                 }
 
                 .purchase-table tbody tr:hover {
-                    background: #fcfdfc;
+                    background: #F8FAFC;
                 }
 
                 /* =====================================
@@ -825,7 +822,7 @@ const Table = ({ orders = [] }) => {
                 ===================================== */
 
                 .product-quantity {
-                    color: #498520;
+                    color: #2563EB;
                     font-size: 10px;
                     line-height: 12px;
                     font-weight: 700;
@@ -959,15 +956,15 @@ const Table = ({ orders = [] }) => {
                 }
 
                 .page-number.active {
-                    background: #498520;
-                    border-color: #498520;
+                    background: #2563EB;
+                    border-color: #2563EB;
                     color: #ffffff;
                 }
 
                 .page-number:hover:not(.active),
                 .page-arrow:hover:not(:disabled) {
-                    border-color: #498520;
-                    color: #498520;
+                    border-color: #2563EB;
+                    color: #2563EB;
                 }
 
                 /* =====================================

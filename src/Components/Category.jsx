@@ -4,27 +4,39 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import { getProducts } from "../services/catalogApi";
 
-import seeds from "../assets/Category Images/seeds-49kb.jpg";
-import plants from "../assets/Category Images/plants-49kb.jpg";
-import vegetables from "../assets/Category Images/Vegetables-48kb.jpg";
-import toys from "../assets/Category Images/toys-47kb.jpg";
-import clothes from "../assets/Category Images/clothes-48kb.jpg";
-import cosmetic from "../assets/Category Images/cosmetic-42kb.jpg";
+import Laptop from '../../src/assets/Category Images/Modern Laptop Trio with RGB Gaming Center.png'
+import Desktop from '../../src/assets/Category Images/RGB Gaming Desktop Setup.png'
+import Printer from '../../src/assets/Category Images/Printer Collection with Colorful Prints.png'
+import CCTV from '../../src/assets/Category Images/Hikvision Security Camera System Kit.png'
+import Router from '../../src/assets/Category Images/Wi‑Fi Router Collection Showcase.png'
+import Monitor from '../../src/assets/Category Images/Triple Monitor Studio Showcase.png'
+import Accessories from '../../src/assets/Category Images/RGB Computer Accessories Collection.png'
+import Gaming from '../../src/assets/Category Images/Ultimate RGB Gaming Setup.png'
+
+
+
+
+// ================= PRIMARY COLOR =================
+const PRIMARY = "#2563EB";
+const PRIMARY_HOVER = "#1D4ED8";
 
 const DEFAULT_CATEGORIES = [
-    "Seeds",
-    "Plants",
-    "Vegetables",
-    "Toys",
-    "Clothes",
-    "Cosmetic",
+    "Laptop",
+    "Desktop",
+    "Printer",
+    "CCTV",
+    "Router",
+    "Monitor",
+    "Accessories",
+    "Gaming",
 ];
 
 const API_BASE =
     typeof window !== "undefined" && window.location.hostname === "localhost"
-        ? "https://api.kolystore.com"
-        : (import.meta.env.VITE_API_URL || "https://api.kolystore.com");
+        ? "http://localhost:5000"
+        : (import.meta.env.VITE_API_URL || "http://localhost:5000");
 
+// ================= CACHE CATEGORIES =================
 const getCachedCategories = () => {
     try {
         const stored = localStorage.getItem("catalog_categories_cache");
@@ -34,6 +46,7 @@ const getCachedCategories = () => {
     }
 };
 
+// ================= CACHE PRODUCTS =================
 const getCachedProducts = () => {
     try {
         const stored = localStorage.getItem("catalog_products_cache");
@@ -43,27 +56,35 @@ const getCachedProducts = () => {
     }
 };
 
+// ================= CACHE COUNTS =================
 const getCachedCounts = () => {
     try {
         const stored = localStorage.getItem("category_counts_cache");
+
         if (stored) return JSON.parse(stored);
+
         const prods = getCachedProducts();
+
         if (prods.length > 0) {
             const map = {};
+
             prods.forEach((p) => {
                 if (p?.category) {
                     const key = p.category.trim().toLowerCase();
                     map[key] = (map[key] || 0) + 1;
                 }
             });
+
             return map;
         }
+
         return null;
     } catch {
         return null;
     }
 };
 
+// ================= CATEGORY COMPONENT =================
 const Category = () => {
     const [categories, setCategories] = useState(getCachedCategories);
     const [products, setProducts] = useState(getCachedProducts);
@@ -71,31 +92,42 @@ const Category = () => {
     const [loading, setLoading] = useState(false);
 
     const categoryImages = {
-        Seeds: seeds,
-        Plants: plants,
-        Vegetables: vegetables,
-        Toys: toys,
-        Clothes: clothes,
-        Cosmetic: cosmetic,
-    };
+    Laptop: Laptop,
+    Desktop: Desktop,
+    Printer: Printer,
+    CCTV: CCTV,
+    Router: Router,
+    Monitor: Monitor,
+    Accessories: Accessories,
+    Gaming: Gaming,
+};
 
+    // ================= UPDATE COUNTS CACHE =================
     const updateCountsCache = (productList) => {
         if (!Array.isArray(productList)) return;
+
         const map = {};
+
         productList.forEach((product) => {
             if (product?.category) {
                 const key = product.category.trim().toLowerCase();
                 map[key] = (map[key] || 0) + 1;
             }
         });
+
         setCountsMap(map);
+
         try {
-            localStorage.setItem("category_counts_cache", JSON.stringify(map));
+            localStorage.setItem(
+                "category_counts_cache",
+                JSON.stringify(map)
+            );
         } catch {
             // ignore
         }
     };
 
+    // ================= FETCH DATA =================
     useEffect(() => {
         let active = true;
 
@@ -107,6 +139,7 @@ const Category = () => {
                     .then((res) => {
                         if (active && res?.data?.categories?.length > 0) {
                             setCategories(res.data.categories);
+
                             try {
                                 localStorage.setItem(
                                     "catalog_categories_cache",
@@ -118,7 +151,9 @@ const Category = () => {
                     .catch(() => null);
 
                 // 2. Load products (shares cache with other homepage sections)
-                const allProducts = await getProducts({ force: forceRefresh });
+                const allProducts = await getProducts({
+                    force: forceRefresh,
+                });
 
                 if (active && Array.isArray(allProducts)) {
                     setProducts(allProducts);
@@ -144,12 +179,17 @@ const Category = () => {
 
         return () => {
             active = false;
-            window.removeEventListener("productChanged", handleProductChange);
+            window.removeEventListener(
+                "productChanged",
+                handleProductChange
+            );
         };
     }, []);
 
+    // ================= GET CATEGORY COUNT =================
     const getCategoryCount = (categoryName) => {
         if (!categoryName) return 0;
+
         const normalized = categoryName.trim().toLowerCase();
 
         if (products.length > 0) {
@@ -172,8 +212,8 @@ const Category = () => {
     const marqueeCategories = [...categories, ...categories];
 
     return (
-<section className="w-full px-3 py-4 sm:px-4 md:px-6 lg:px-8">
-                <div className="mx-auto w-full max-w-7xl">
+        <section className="w-full px-3 py-4 sm:px-4 md:px-6 lg:px-8">
+            <div className="mx-auto w-full max-w-7xl">
 
                 {/* ================= HEADER ================= */}
                 <div
@@ -217,12 +257,17 @@ const Category = () => {
                             shrink-0
                             text-xs
                             font-medium
-                            text-[#498520]
                             transition-colors
                             duration-300
-                            hover:text-[#3d701b]
                             sm:text-sm
                         "
+                        style={{ color: PRIMARY }}
+                        onMouseEnter={(e) => {
+                            e.currentTarget.style.color = PRIMARY_HOVER;
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.color = PRIMARY;
+                        }}
                     >
                         View All
                     </Link>
@@ -305,6 +350,7 @@ const Category = () => {
                         ))}
                     </div>
                 ) : categories.length > 0 ? (
+
                     /* ================= MARQUEE ================= */
                     <div className="relative w-full overflow-hidden">
                         <div
@@ -318,8 +364,7 @@ const Category = () => {
                         >
                             {marqueeCategories.map(
                                 (category, index) => {
-                                    const image =
-                                        categoryImages[category];
+                                    const image = categoryImages[category];
 
                                     const count =
                                         getCategoryCount(category);
@@ -336,7 +381,6 @@ const Category = () => {
                                                 w-[160px]
                                                 shrink-0
                                                 border
-                                                border-[#498520]
                                                 bg-white
                                                 px-3
                                                 py-3
@@ -350,6 +394,9 @@ const Category = () => {
                                                 sm:px-4
                                                 sm:py-4
                                             "
+                                            style={{
+                                                borderColor: PRIMARY,
+                                            }}
                                         >
                                             {/* Image */}
                                             <div
@@ -399,9 +446,9 @@ const Category = () => {
                                                 className="
                                                     mt-1
                                                     text-[11px]
-                                                    text-[#498520]
                                                     sm:text-xs
                                                 "
+                                                style={{ color: PRIMARY }}
                                             >
                                                 {products.length === 0 && !countsMap ? (
                                                     <span className="inline-block h-3.5 w-12 animate-pulse rounded bg-gray-200 align-middle" />
@@ -421,6 +468,7 @@ const Category = () => {
                         </div>
                     </div>
                 ) : (
+
                     /* ================= EMPTY ================= */
                     <p className="py-10 text-center text-sm text-gray-500">
                         No categories found.

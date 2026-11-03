@@ -20,7 +20,7 @@ import { Link } from "react-router-dom";
 import useUser from "../../Hooks/useUser";
 import Swal from "sweetalert2";
 
-const API = "https://api.kolystore.com";
+const API = "http://localhost:5000";
 
 const getAuthHeaders = () => {
     const token = localStorage.getItem("access-token") || localStorage.getItem("token");
@@ -86,7 +86,7 @@ const Profile = () => {
             // Even if local logout function fails,
             // try backend logout directly.
             try {
-                await fetch("https://api.kolystore.com/logout", {
+                await fetch("http://localhost:5000/logout", {
                     method: "POST",
                     credentials: "include",
                 });
@@ -139,7 +139,7 @@ const Profile = () => {
                         "";
                 setProfileImage(
                     savedImage && !savedImage.startsWith("http")
-                        ? `https://api.kolystore.com${savedImage}`
+                        ? `http://localhost:5000${savedImage}`
                         : savedImage
                 );
 
@@ -194,6 +194,7 @@ const Profile = () => {
             day: "2-digit",
             month: "short",
             year: "numeric",
+            timeZone: "Asia/Dhaka",
         });
     };
 
@@ -225,14 +226,14 @@ const Profile = () => {
             if (!response.ok || !data.success) throw new Error(data.message || "Unable to save profile photo");
 
             const newImg = data.user?.profileImage;
-            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `https://api.kolystore.com${newImg}`) : "");
+            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `http://localhost:5000${newImg}`) : "");
             setUser(data.user);
             setAuthUser(data.user);
             setProfileNotice("Profile photo saved.");
         } catch (uploadError) {
             console.error("Profile image upload error:", uploadError);
             const prevImg = user?.profileImage;
-            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `https://api.kolystore.com${prevImg}`) : "");
+            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `http://localhost:5000${prevImg}`) : "");
             setProfileNotice(uploadError.message || "Unable to save profile photo.");
         } finally {
             URL.revokeObjectURL(previewUrl);
@@ -362,7 +363,7 @@ const Profile = () => {
                 icon: "success",
                 title: "Password Updated",
                 text: data.message || "Your password has been changed successfully.",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         } catch (err) {
             console.error("Change Password Error:", err);
@@ -377,7 +378,7 @@ const Profile = () => {
     // =====================================================
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#f8faf8] px-4 py-6 sm:px-6 lg:px-8">
+            <div className="min-h-screen bg-[#F8FAFC] px-4 py-6 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-7xl animate-pulse">
                     <div className="mb-3 h-8 w-48 bg-gray-200" />
 
@@ -394,7 +395,7 @@ const Profile = () => {
     // =====================================================
     if (error) {
         return (
-            <div className="min-h-screen bg-[#f8faf8] px-4 py-10 sm:px-6 lg:px-8">
+            <div className="min-h-screen bg-[#F8FAFC] px-4 py-10 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-7xl">
                     <div className="border border-red-200 bg-red-50 p-5">
                         <p className="font-medium text-red-600">
@@ -411,7 +412,7 @@ const Profile = () => {
     // =====================================================
     if (!user) {
         return (
-            <div className="min-h-screen bg-[#f8faf8] px-4 py-10">
+            <div className="min-h-screen bg-[#F8FAFC] px-4 py-10">
                 <p className="text-gray-500">
                     Profile not found.
                 </p>
@@ -420,7 +421,7 @@ const Profile = () => {
     }
 
     return (
-        <div className="min-h-screen bg-[#f8faf8] px-4 py-6 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-[#F8FAFC] px-4 py-6 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-7xl">
 
                 {/* =================================================
@@ -437,7 +438,7 @@ const Profile = () => {
                 </div>
 
                 {profileNotice && (
-                    <div className="mb-5 border border-[#498520]/30 bg-[#498520]/5 px-4 py-3 text-sm text-[#315d16]">
+                    <div className="mb-5 border border-[#2563EB]/30 bg-[#2563EB]/5 px-4 py-3 text-sm text-[#1E40AF]">
                         {profileNotice}
                     </div>
                 )}
@@ -465,7 +466,7 @@ const Profile = () => {
                                             className="h-28 w-28 rounded-full object-cover shadow-sm"
                                         />
                                     ) : (
-                                        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#498520] text-3xl font-bold text-white shadow-sm">
+                                        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#2563EB] text-3xl font-bold text-white shadow-sm">
                                             {getInitials()}
                                         </div>
                                     )}
@@ -476,7 +477,7 @@ const Profile = () => {
                                         onClick={() =>
                                             fileInputRef.current?.click()
                                         }
-                                        className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white bg-[#498520] text-white transition hover:bg-[#3d711b]"
+                                        className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white bg-[#2563EB] text-white transition hover:bg-[#1D4ED8]"
                                         title="Change profile photo"
                                     >
                                         <FaCamera size={13} />
@@ -497,7 +498,7 @@ const Profile = () => {
                                     onClick={() =>
                                         fileInputRef.current?.click()
                                     }
-                                    className="mt-3 text-xs font-semibold text-[#498520] hover:underline"
+                                    className="mt-3 text-xs font-semibold text-[#2563EB] hover:underline"
                                     disabled={uploadingPhoto}
                                 >
                                     {uploadingPhoto ? "Uploading..." : "Change Photo"}
@@ -544,7 +545,7 @@ const Profile = () => {
                                         Account status
                                     </p>
 
-                                    <span className="mt-1 inline-flex bg-green-50 px-2.5 py-1 text-xs font-medium text-[#498520]">
+                                    <span className="mt-1 inline-flex bg-blue-50 px-2.5 py-1 text-xs font-medium text-[#2563EB]">
                                         Active
                                     </span>
                                 </div>
@@ -579,7 +580,7 @@ const Profile = () => {
                             <div className="mb-8">
 
                                 <div className="mb-4 flex items-center gap-3">
-                                    <div className="flex h-8 w-8 items-center justify-center text-[#498520]">
+                                    <div className="flex h-8 w-8 items-center justify-center text-[#2563EB]">
                                         <FaUser size={18} />
                                     </div>
 
@@ -669,7 +670,7 @@ const Profile = () => {
                                 <div className="mb-4 flex items-center justify-between">
 
                                     <div className="flex items-center gap-3">
-                                        <div className="flex h-8 w-8 items-center justify-center text-[#498520]">
+                                        <div className="flex h-8 w-8 items-center justify-center text-[#2563EB]">
                                             <FaMapMarkerAlt size={18} />
                                         </div>
 
@@ -689,7 +690,7 @@ const Profile = () => {
                                         onClick={() =>
                                             setEditingAddress(true)
                                         }
-                                        className="text-xs font-semibold text-[#498520] hover:underline"
+                                        className="text-xs font-semibold text-[#2563EB] hover:underline"
                                     >
                                         {address
                                             ? "Edit Address"
@@ -705,7 +706,7 @@ const Profile = () => {
                                             onChange={handleAddressChange}
                                             rows={3}
                                             placeholder="Enter your full address"
-                                            className="w-full resize-none border border-gray-200 bg-white px-3 py-3 text-sm text-gray-700 outline-none transition focus:border-[#498520]"
+                                            className="w-full resize-none border border-gray-200 bg-white px-3 py-3 text-sm text-gray-700 outline-none transition focus:border-[#2563EB]"
                                         />
 
                                         <div className="mt-3 flex gap-3">
@@ -726,7 +727,7 @@ const Profile = () => {
                                                 type="button"
                                                 onClick={saveAddress}
                                                 disabled={savingAddress}
-                                                className="h-10 bg-[#498520] px-5 text-sm font-semibold text-white transition hover:bg-[#3d711b]"
+                                                className="h-10 bg-[#2563EB] px-5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
                                             >
                                                 {savingAddress ? "Saving..." : "Save Address"}
                                             </button>
@@ -740,7 +741,7 @@ const Profile = () => {
                                             <div className="flex items-start gap-3">
 
                                                 <FaMapMarkerAlt
-                                                    className="mt-1 shrink-0 text-[#498520]"
+                                                    className="mt-1 shrink-0 text-[#2563EB]"
                                                     size={15}
                                                 />
 
@@ -766,7 +767,7 @@ const Profile = () => {
                                                     onClick={() =>
                                                         setEditingAddress(true)
                                                     }
-                                                    className="mt-2 text-xs font-semibold text-[#498520] hover:underline"
+                                                    className="mt-2 text-xs font-semibold text-[#2563EB] hover:underline"
                                                 >
                                                     Add Address
                                                 </button>
@@ -783,7 +784,7 @@ const Profile = () => {
                             <div className="mb-8 border-t border-gray-200 pt-6">
 
                                 <div className="mb-4 flex items-center gap-3">
-                                    <div className="flex h-8 w-8 items-center justify-center text-[#498520]">
+                                    <div className="flex h-8 w-8 items-center justify-center text-[#2563EB]">
                                         <FaShieldAlt size={18} />
                                     </div>
 
@@ -854,7 +855,7 @@ const Profile = () => {
 
                                 <div className="mb-4 flex items-center gap-3">
 
-                                    <div className="flex h-8 w-8 items-center justify-center text-[#498520]">
+                                    <div className="flex h-8 w-8 items-center justify-center text-[#2563EB]">
                                         <FaLock size={17} />
                                     </div>
 
@@ -875,7 +876,7 @@ const Profile = () => {
     {/* PURCHASE HISTORY */}
     <Link
         to="/purchase-history"
-        className="flex h-10 items-center justify-center gap-2 border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 transition hover:border-[#498520] hover:bg-[#498520] hover:text-white"
+        className="flex h-10 items-center justify-center gap-2 border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 transition hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white"
     >
         <FaHistory size={13} />
         Purchase History
@@ -888,7 +889,7 @@ const Profile = () => {
             setPasswordError("");
             setPasswordModal(true);
         }}
-        className="flex h-10 items-center justify-center gap-2 border border-[#498520] bg-[#498520] px-5 text-sm font-semibold text-white transition hover:bg-[#3d711b]"
+        className="flex h-10 items-center justify-center gap-2 border border-[#2563EB] bg-[#2563EB] px-5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
     >
         <FaLock size={13} />
         Change Password
@@ -980,7 +981,7 @@ const Profile = () => {
                                             handlePasswordChange
                                         }
                                         placeholder="Enter current password"
-                                        className="h-11 w-full border border-gray-200 px-3 pr-10 text-sm outline-none transition focus:border-[#498520]"
+                                        className="h-11 w-full border border-gray-200 px-3 pr-10 text-sm outline-none transition focus:border-[#2563EB]"
                                     />
 
                                     <button
@@ -1024,7 +1025,7 @@ const Profile = () => {
                                             handlePasswordChange
                                         }
                                         placeholder="Enter new password"
-                                        className="h-11 w-full border border-gray-200 px-3 pr-10 text-sm outline-none transition focus:border-[#498520]"
+                                        className="h-11 w-full border border-gray-200 px-3 pr-10 text-sm outline-none transition focus:border-[#2563EB]"
                                     />
 
                                     <button
@@ -1068,7 +1069,7 @@ const Profile = () => {
                                             handlePasswordChange
                                         }
                                         placeholder="Confirm new password"
-                                        className="h-11 w-full border border-gray-200 px-3 pr-10 text-sm outline-none transition focus:border-[#498520]"
+                                        className="h-11 w-full border border-gray-200 px-3 pr-10 text-sm outline-none transition focus:border-[#2563EB]"
                                     />
 
                                     <button
@@ -1106,7 +1107,7 @@ const Profile = () => {
                                 <button
                                     type="submit"
                                     disabled={updatingPassword}
-                                    className="h-10 bg-[#498520] px-5 text-sm font-semibold text-white transition hover:bg-[#3d711b] disabled:opacity-50"
+                                    className="h-10 bg-[#2563EB] px-5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-50"
                                 >
                                     {updatingPassword ? "Updating..." : "Update Password"}
                                 </button>

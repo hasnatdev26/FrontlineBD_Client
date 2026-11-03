@@ -15,6 +15,7 @@ import {
 } from "react-icons/fa";
 
 import Table from "./Table";
+import DashboardCardSkeleton from "../Dashboard_page/DashboardCardSkeleton";
 
 const ManageOrder = () => {
     const [orders, setOrders] = useState([]);
@@ -37,7 +38,7 @@ const ManageOrder = () => {
                 setLoading(true);
 
                 const response = await axios.get(
-                    "https://api.kolystore.com/admin/orders",
+                    "http://localhost:5000/admin/orders",
                     {
                         withCredentials: true,
                     }
@@ -54,7 +55,7 @@ const ManageOrder = () => {
                         text:
                             response.data?.message ||
                             "Failed to load orders",
-                        confirmButtonColor: "#498520",
+                        confirmButtonColor: "#2563EB",
                     });
                 }
             } catch (error) {
@@ -71,7 +72,7 @@ const ManageOrder = () => {
                     text:
                         error?.response?.data?.message ||
                         "Failed to load orders",
-                    confirmButtonColor: "#498520",
+                    confirmButtonColor: "#2563EB",
                 });
             } finally {
                 setLoading(false);
@@ -150,7 +151,7 @@ const ManageOrder = () => {
                 icon: "error",
                 title: "Error",
                 text: "Invalid order ID",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -167,7 +168,7 @@ const ManageOrder = () => {
 
         try {
             const response = await axios.patch(
-                `https://api.kolystore.com/admin/orders/${orderDbId}/status`,
+                `http://localhost:5000/admin/orders/${orderDbId}/status`,
                 {
                     orderStatus: newStatus,
                 },
@@ -199,7 +200,7 @@ const ManageOrder = () => {
                     icon: "success",
                     title: "Status Updated",
                     text: "Order status updated successfully.",
-                    confirmButtonColor: "#498520",
+                    confirmButtonColor: "#2563EB",
                     timer: 1500,
                     showConfirmButton: false,
                 });
@@ -222,7 +223,7 @@ const ManageOrder = () => {
                     error?.response?.data?.message ||
                     error?.message ||
                     "Failed to update order status",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         }
     };
@@ -244,7 +245,7 @@ const ManageOrder = () => {
                 icon: "error",
                 title: "Error",
                 text: "Invalid order ID",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
 
             return;
@@ -274,7 +275,7 @@ const ManageOrder = () => {
 
         try {
             const response = await axios.delete(
-                `https://api.kolystore.com/admin/orders/${orderDbId}`,
+                `http://localhost:5000/admin/orders/${orderDbId}`,
                 {
                     withCredentials: true,
                 }
@@ -294,7 +295,7 @@ const ManageOrder = () => {
                     text:
                         response.data?.message ||
                         "Order deleted and stock restored successfully.",
-                    confirmButtonColor: "#498520",
+                    confirmButtonColor: "#2563EB",
                     timer: 1800,
                     showConfirmButton: false,
                 });
@@ -317,7 +318,7 @@ const ManageOrder = () => {
                     error?.response?.data?.message ||
                     error?.message ||
                     "Failed to delete order",
-                confirmButtonColor: "#498520",
+                confirmButtonColor: "#2563EB",
             });
         }
     };
@@ -481,49 +482,51 @@ const ManageOrder = () => {
             ===================================================== */}
 
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {cards.map((card) => {
-                    const Icon = card.icon;
+                {loading ? (
+                    Array.from({ length: 8 }).map((_, i) => (
+                        <DashboardCardSkeleton key={`order-card-skel-${i}`} />
+                    ))
+                ) : (
+                    cards.map((card) => {
+                        const Icon = card.icon;
 
-                    return (
-                        <div
-                            key={card.title}
-                            className={`group relative overflow-hidden rounded-2xl p-5 text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${card.bg}`}
-                        >
-                            {/* Decorative Circle */}
+                        return (
+                            <div
+                                key={card.title}
+                                className={`group relative overflow-hidden  p-5 text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${card.bg}`}
+                            >
+                                {/* Decorative Circle */}
 
-                            <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-125" />
+                                <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-125" />
 
-                            <div className="relative flex items-center justify-between">
+                                <div className="relative flex items-center justify-between">
 
-                                {/* CARD CONTENT */}
+                                    {/* CARD CONTENT */}
 
-                                <div>
-                                    <p className="text-sm font-semibold text-white">
-                                        {card.title} Orders
-                                    </p>
+                                    <div>
+                                        <p className="text-sm font-semibold text-white">
+                                            {card.title} Orders
+                                        </p>
 
-                                    {loading ? (
-                                        <div className="mt-2 h-8 w-16 animate-pulse rounded-lg bg-white/30" />
-                                    ) : (
                                         <h3 className="mt-1 text-2xl font-bold text-white">
                                             {card.value.toLocaleString()}
                                         </h3>
-                                    )}
 
-                                    <p className="mt-1 text-xs text-white/90">
-                                        {card.description}
-                                    </p>
-                                </div>
+                                        <p className="mt-1 text-xs text-white/90">
+                                            {card.description}
+                                        </p>
+                                    </div>
 
-                                {/* CARD ICON */}
+                                    {/* CARD ICON */}
 
-                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm transition-all duration-300 group-hover:bg-white/25">
-                                    <Icon className="text-xl text-white" />
+                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm transition-all duration-300 group-hover:bg-white/25">
+                                        <Icon className="text-xl text-white" />
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    );
-                })}
+                        );
+                    })
+                )}
             </div>
 
 
@@ -565,7 +568,7 @@ const ManageOrder = () => {
                                     )
                                 )
                             }
-                            className="h-8 cursor-pointer rounded-md border border-gray-200 bg-gray-50 px-2 text-sm font-medium text-gray-700 outline-none focus:border-[#498520] focus:ring-1 focus:ring-[#498520]"
+                            className="h-8 cursor-pointer rounded-md border border-gray-200 bg-gray-50 px-2 text-sm font-medium text-gray-700 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                         >
                             <option value={5}>
                                 5
@@ -615,7 +618,7 @@ const ManageOrder = () => {
                                             )
                                     )
                                 }
-                                className="flex items-center gap-2 rounded-lg bg-[#498520] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#3d711b] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#498520]"
+                                className="flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#2563EB]"
                             >
                                 <FaArrowLeft
                                     size={12}
@@ -681,7 +684,7 @@ const ManageOrder = () => {
                                             )
                                     )
                                 }
-                                className="flex items-center gap-2 rounded-lg bg-[#498520] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#3d711b] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#498520]"
+                                className="flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#2563EB]"
                             >
                                 Next
 

@@ -4,7 +4,7 @@ import useUser from "../Hooks/useUser";
 
 export const CartContext = createContext();
 
-const API = "https://api.kolystore.com";
+const API = "http://localhost:5000";
 
 const getAuthConfig = () => {
   const token =

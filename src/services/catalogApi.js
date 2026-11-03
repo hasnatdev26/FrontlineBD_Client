@@ -2,8 +2,8 @@ import axios from "axios";
 
 const API = import.meta.env.VITE_API_URL || (
     import.meta.env.DEV
-        ? "https://api.kolystore.com"
-        : "https://api.kolystore.com"
+        ? "http://localhost:5000"
+        : "http://localhost:5000"
 );
 const CACHE_DURATION = 2 * 60 * 1000;
 
