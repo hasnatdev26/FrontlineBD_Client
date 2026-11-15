@@ -7,6 +7,7 @@ import {
     FiShoppingBag,
     FiUsers,
     FiStar,
+    FiImage,
     FiHome,
     FiLogOut,
     FiX,
@@ -38,6 +39,16 @@ const Sidebar = ({ menuOpen, setMenuOpen }) => {
             name: "Manage Users",
             path: "/Control_Panel/0398736/manage-users",
             icon: FiUsers,
+        },
+        {
+            name: "Manage Reviews",
+            path: "/Control_Panel/0398736/manage-reviews",
+            icon: FiStar,
+        },
+        {
+            name: "Manage Banners",
+            path: "/Control_Panel/0398736/manage-banners",
+            icon: FiImage,
         },
         
     ];

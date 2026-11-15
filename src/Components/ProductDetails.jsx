@@ -1,5 +1,5 @@
 
-import { useEffect, useState, Fragment } from "react";
+import { useEffect, useRef, useState, Fragment } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import {
     ShoppingCart,
@@ -12,6 +12,9 @@ import {
     ChevronLeft,
     ChevronRight,
     MessageCircle,
+    Star,
+    Pencil,
+    Trash2,
 } from "lucide-react";
 import axios from "axios";
 import Swal from "sweetalert2";
@@ -31,6 +34,36 @@ const isProductOutOfStock = (product) => {
     }
 
     return Number(product?.quantity || 0) <= 0;
+};
+
+const Stars = ({ value = 0, size = 16 }) => (
+    <span className="flex items-center gap-0.5">
+        {[1, 2, 3, 4, 5].map((star) => (
+            <Star
+                key={star}
+                size={size}
+                className={
+                    star <= Math.round(Number(value) || 0)
+                        ? "fill-amber-400 text-amber-400"
+                        : "text-gray-300"
+                }
+            />
+        ))}
+    </span>
+);
+
+const formatReviewDate = (value) => {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    return date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
 };
 
 
@@ -56,6 +89,32 @@ const ProductDetails = () => {
     const [activeTab, setActiveTab] = useState("description");
     const [questionText, setQuestionText] = useState("");
     const [questionSubmitting, setQuestionSubmitting] = useState(false);
+
+    // ================= REVIEWS =================
+
+    const [reviews, setReviews] = useState([]);
+    const [reviewSummary, setReviewSummary] = useState({
+        count: 0,
+        averageRating: 0,
+        ratingCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    });
+    const [reviewsLoading, setReviewsLoading] = useState(true);
+    const [reviewRating, setReviewRating] = useState(0);
+    const [reviewHover, setReviewHover] = useState(0);
+    const [reviewComment, setReviewComment] = useState("");
+    const [reviewSubmitting, setReviewSubmitting] = useState(false);
+    const [deletingReviewId, setDeletingReviewId] = useState("");
+
+    const reviewFormRef = useRef(null);
+    const reviewTextareaRef = useRef(null);
+
+    const currentUserId = String(user?._id || user?.userId || "");
+
+    const myReview = currentUserId
+        ? reviews.find(
+              (review) => String(review.userId || "") === currentUserId
+          )
+        : null;
 
     // ================= RELATED PRODUCTS =================
 
@@ -230,6 +289,58 @@ const ProductDetails = () => {
             );
         };
     }, [id]);
+
+
+    // ================= FETCH REVIEWS =================
+
+    const fetchReviews = async () => {
+        try {
+            setReviewsLoading(true);
+
+            const response = await axios.get(
+                `http://localhost:5000/products/${id}/reviews`
+            );
+
+            const data = response.data || {};
+
+            setReviews(
+                Array.isArray(data.reviews) ? data.reviews : []
+            );
+
+            setReviewSummary({
+                count: Number(data.count || 0),
+                averageRating: Number(data.averageRating || 0),
+                ratingCounts: data.ratingCounts || {},
+            });
+        } catch (err) {
+            console.error("Reviews fetch error:", err);
+
+            setReviews([]);
+            setReviewSummary({
+                count: 0,
+                averageRating: 0,
+                ratingCounts: {},
+            });
+        } finally {
+            setReviewsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchReviews();
+    }, [id]);
+
+    // Keep the form in sync with the customer's existing review so a
+    // second submission edits it instead of creating a duplicate.
+    useEffect(() => {
+        if (myReview) {
+            setReviewRating(Number(myReview.rating) || 0);
+            setReviewComment(myReview.comment || "");
+        } else {
+            setReviewRating(0);
+            setReviewComment("");
+        }
+    }, [reviews, currentUserId]);
 
 
     // ================= RELATED PRODUCTS =================
@@ -783,6 +894,163 @@ const ProductDetails = () => {
     };
 
 
+    // ================= SUBMIT REVIEW =================
+
+    const goToReviews = () => {
+        setActiveTab("reviews");
+
+        const el = document.getElementById("product-tabs-section");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    const handleSubmitReview = async (e) => {
+        e.preventDefault();
+
+        if (!user) {
+            await Swal.fire({
+                icon: "info",
+                title: "Please login",
+                text: "Login to rate this product and write a review.",
+                confirmButtonColor: PRIMARY,
+            });
+
+            navigate("/login");
+            return;
+        }
+
+        if (!reviewRating) {
+            await Swal.fire({
+                icon: "warning",
+                title: "Rating required",
+                text: "Please choose a star rating before submitting.",
+                confirmButtonColor: PRIMARY,
+            });
+
+            return;
+        }
+
+        const trimmedComment = reviewComment.trim();
+
+        if (!trimmedComment) {
+            await Swal.fire({
+                icon: "warning",
+                title: "Review is required",
+                text: "Please write your review before submitting.",
+                confirmButtonColor: PRIMARY,
+            });
+
+            return;
+        }
+
+        try {
+            setReviewSubmitting(true);
+
+            const response = await axios.post(
+                `http://localhost:5000/products/${id}/reviews`,
+                { rating: reviewRating, comment: trimmedComment },
+                { withCredentials: true }
+            );
+
+            if (response.data?.success) {
+                await Swal.fire({
+                    icon: "success",
+                    title: myReview
+                        ? "Review updated"
+                        : "Review submitted",
+                    text:
+                        response.data.message ||
+                        "Thank you for your feedback!",
+                    timer: 1600,
+                    showConfirmButton: false,
+                });
+
+                await fetchReviews();
+            }
+        } catch (err) {
+            console.error("Review submit error:", err);
+
+            await Swal.fire({
+                icon: "error",
+                title: "Could not submit review",
+                text:
+                    err.response?.data?.message ||
+                    "Something went wrong. Please try again.",
+                confirmButtonColor: PRIMARY,
+            });
+        } finally {
+            setReviewSubmitting(false);
+        }
+    };
+
+
+    // ================= EDIT / DELETE REVIEW =================
+
+    const handleEditReview = () => {
+        if (!myReview) return;
+
+        setReviewRating(Number(myReview.rating) || 0);
+        setReviewComment(myReview.comment || "");
+
+        if (reviewFormRef.current) {
+            reviewFormRef.current.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+            });
+        }
+
+        window.setTimeout(() => {
+            reviewTextareaRef.current?.focus();
+        }, 350);
+    };
+
+    const handleDeleteReview = async (review) => {
+        if (!user || !review?._id) return;
+
+        const confirmation = await Swal.fire({
+            icon: "warning",
+            title: "Delete your review?",
+            text: "This action cannot be undone.",
+            showCancelButton: true,
+            confirmButtonText: "Delete",
+            confirmButtonColor: "#DC2626",
+            cancelButtonColor: "#6B7280",
+        });
+
+        if (!confirmation.isConfirmed) return;
+
+        try {
+            setDeletingReviewId(review._id);
+
+            await axios.delete(
+                `http://localhost:5000/products/${id}/reviews/${review._id}`,
+                { withCredentials: true }
+            );
+
+            await fetchReviews();
+
+            await Swal.fire({
+                icon: "success",
+                title: "Review deleted",
+                timer: 1400,
+                showConfirmButton: false,
+            });
+        } catch (err) {
+            console.error("Review delete error:", err);
+
+            await Swal.fire({
+                icon: "error",
+                title: "Could not delete review",
+                text:
+                    err.response?.data?.message ||
+                    "Something went wrong. Please try again.",
+                confirmButtonColor: PRIMARY,
+            });
+        } finally {
+            setDeletingReviewId("");
+        }
+    };
+
+
     // ================= QUANTITY TEXT =================
 
     const formatQuantityVal = (val) => {
@@ -1008,6 +1276,39 @@ const ProductDetails = () => {
                                     </span>
                                 </div>
                             )}
+
+
+                            {/* Rating Summary */}
+
+                            <button
+                                type="button"
+                                onClick={goToReviews}
+                                className="mt-3 flex flex-wrap items-center gap-2 text-left"
+                            >
+                                <Stars
+                                    value={reviewSummary.averageRating}
+                                    size={16}
+                                />
+
+                                <span className="text-sm font-semibold text-gray-900">
+                                    {reviewSummary.count > 0
+                                        ? reviewSummary.averageRating.toFixed(1)
+                                        : "No reviews yet"}
+                                </span>
+
+                                {reviewSummary.count > 0 && (
+                                    <span className="text-sm text-gray-500">
+                                        ({reviewSummary.count} review
+                                        {reviewSummary.count === 1 ? "" : "s"})
+                                    </span>
+                                )}
+
+                                <span className="text-xs font-medium text-[#2563EB] hover:underline">
+                                    {reviewSummary.count > 0
+                                        ? "View reviews"
+                                        : "Be the first to review"}
+                                </span>
+                            </button>
 
 
                             {/* Stock */}
@@ -1578,6 +1879,28 @@ const ProductDetails = () => {
                         >
                             Questions
                         </button>
+
+
+                        {/* Reviews Tab */}
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setActiveTab(
+                                    "reviews"
+                                )
+                            }
+                            className={`shrink-0 border-b-2 py-4 text-sm transition-all duration-200 ${
+                                activeTab ===
+                                "reviews"
+                                    ? "border-[#2563EB] font-semibold text-[#2563EB]"
+                                    : "border-transparent font-medium text-gray-500 hover:text-[#2563EB]"
+                            }`}
+                        >
+                            Reviews
+                            {reviewSummary.count > 0 &&
+                                ` (${reviewSummary.count})`}
+                        </button>
                     </div>
 
 
@@ -1893,6 +2216,354 @@ const ProductDetails = () => {
                                         </div>
                                     </form>
                                 )}
+                            </div>
+                        </div>
+                    )}
+
+
+                    {/* =================================================
+                        REVIEWS CONTENT
+                    ================================================== */}
+
+                    {activeTab === "reviews" && (
+                        <div className="p-5 sm:p-7">
+
+                            <div className="mx-auto max-w-3xl">
+
+                                {/* Header */}
+
+                                <div className="mb-7 flex items-start gap-3">
+
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#2563EB] text-white">
+                                        <Star size={20} />
+                                    </div>
+
+                                    <div>
+                                        <h2 className="text-lg font-semibold text-gray-900">
+                                            Customer Reviews
+                                        </h2>
+
+                                        <p className="mt-1 text-sm leading-6 text-gray-500">
+                                            Share your experience with this product. Your rating helps other customers choose better.
+                                        </p>
+                                    </div>
+                                </div>
+
+
+                                {/* ================= SUMMARY ================= */}
+
+                                <div className="mb-7 border border-gray-200 bg-gray-50/60 p-5">
+
+                                    {reviewsLoading ? (
+                                        <div className="h-20 animate-pulse bg-gray-100" />
+                                    ) : (
+                                        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+
+                                            <div className="text-center sm:w-40">
+                                                <p className="text-4xl font-bold text-gray-900">
+                                                    {reviewSummary.count > 0
+                                                        ? reviewSummary.averageRating.toFixed(1)
+                                                        : "0.0"}
+                                                </p>
+
+                                                <div className="mt-1 flex justify-center">
+                                                    <Stars
+                                                        value={reviewSummary.averageRating}
+                                                        size={16}
+                                                    />
+                                                </div>
+
+                                                <p className="mt-1 text-xs text-gray-500">
+                                                    {reviewSummary.count} review
+                                                    {reviewSummary.count === 1 ? "" : "s"}
+                                                </p>
+                                            </div>
+
+                                            <div className="flex-1 space-y-1.5">
+                                                {[5, 4, 3, 2, 1].map((star) => {
+                                                    const starCount = Number(
+                                                        reviewSummary.ratingCounts?.[star] || 0
+                                                    );
+
+                                                    const percent = reviewSummary.count
+                                                        ? Math.round(
+                                                              (starCount / reviewSummary.count) * 100
+                                                          )
+                                                        : 0;
+
+                                                    return (
+                                                        <div
+                                                            key={star}
+                                                            className="flex items-center gap-2 text-xs text-gray-500"
+                                                        >
+                                                            <span className="w-9 shrink-0">
+                                                                {star} star
+                                                            </span>
+
+                                                            <div className="h-2 flex-1 overflow-hidden bg-gray-200">
+                                                                <div
+                                                                    className="h-full bg-amber-400"
+                                                                    style={{ width: `${percent}%` }}
+                                                                />
+                                                            </div>
+
+                                                            <span className="w-6 shrink-0 text-right">
+                                                                {starCount}
+                                                            </span>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+
+                                {/* ================= FORM ================= */}
+
+                                {!user ? (
+                                    <div className="border border-gray-200 bg-gray-50 p-6 text-center">
+
+                                        <p className="text-sm text-gray-600">
+                                            Please login to rate this product and write a review.
+                                        </p>
+
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                navigate("/login")
+                                            }
+                                            className="mt-4 bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
+                                        >
+                                            Login to Write a Review
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <form
+                                        ref={reviewFormRef}
+                                        onSubmit={handleSubmitReview}
+                                        className="border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+                                    >
+
+                                        <h3 className="text-sm font-semibold text-gray-900">
+                                            {myReview
+                                                ? "Update Your Review"
+                                                : "Write a Review"}
+                                        </h3>
+
+
+                                        {/* Star picker */}
+
+                                        <div
+                                            className="mt-4 flex flex-wrap items-center gap-1"
+                                            onMouseLeave={() => setReviewHover(0)}
+                                        >
+                                            {[1, 2, 3, 4, 5].map((star) => {
+                                                const active =
+                                                    star <= (reviewHover || reviewRating);
+
+                                                return (
+                                                    <button
+                                                        key={star}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setReviewRating(star)
+                                                        }
+                                                        onMouseEnter={() =>
+                                                            setReviewHover(star)
+                                                        }
+                                                        className="p-0.5 transition-transform hover:scale-110"
+                                                        aria-label={`Rate ${star} star${
+                                                            star === 1 ? "" : "s"
+                                                        }`}
+                                                    >
+                                                        <Star
+                                                            size={28}
+                                                            className={
+                                                                active
+                                                                    ? "fill-amber-400 text-amber-400"
+                                                                    : "text-gray-300"
+                                                            }
+                                                        />
+                                                    </button>
+                                                );
+                                            })}
+
+                                            <span className="ml-2 text-sm text-gray-500">
+                                                {reviewHover || reviewRating
+                                                    ? `${reviewHover || reviewRating} / 5`
+                                                    : "Select your rating"}
+                                            </span>
+                                        </div>
+
+
+                                        {/* Comment */}
+
+                                        <div className="mt-4">
+                                            <textarea
+                                                ref={reviewTextareaRef}
+                                                value={reviewComment}
+                                                onChange={(e) =>
+                                                    setReviewComment(e.target.value)
+                                                }
+                                                rows={4}
+                                                maxLength={1000}
+                                                placeholder="Tell others what you think about this product..."
+                                                className="w-full resize-none border border-gray-200 bg-white px-3 py-3 text-sm text-gray-700 outline-none transition focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]/20"
+                                            />
+
+                                            <div className="mt-1 flex justify-end">
+                                                <span className="text-xs text-gray-400">
+                                                    {reviewComment.length}/1000
+                                                </span>
+                                            </div>
+                                        </div>
+
+
+                                        {/* Submit */}
+
+                                        <div className="mt-4 flex justify-end">
+                                            <button
+                                                type="submit"
+                                                disabled={
+                                                    reviewSubmitting ||
+                                                    !reviewRating ||
+                                                    !reviewComment.trim()
+                                                }
+                                                className="flex h-11 items-center justify-center gap-2 bg-[#2563EB] px-6 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
+                                            >
+                                                <Star size={17} />
+
+                                                {reviewSubmitting
+                                                    ? "Submitting..."
+                                                    : myReview
+                                                    ? "Update Review"
+                                                    : "Submit Review"}
+                                            </button>
+                                        </div>
+                                    </form>
+                                )}
+
+
+                                {/* ================= REVIEW LIST ================= */}
+
+                                <div className="mt-7">
+
+                                    {reviewsLoading ? (
+                                        <div className="space-y-3">
+                                            {[1, 2, 3].map((item) => (
+                                                <div
+                                                    key={item}
+                                                    className="h-24 animate-pulse border border-gray-100 bg-gray-50"
+                                                />
+                                            ))}
+                                        </div>
+                                    ) : reviews.length === 0 ? (
+                                        <div className="border border-dashed border-gray-200 p-8 text-center">
+                                            <p className="text-sm text-gray-500">
+                                                No reviews yet. Be the first to share your experience.
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            {reviews.map((review) => (
+                                                <div
+                                                    key={review._id}
+                                                    className="border border-gray-100 bg-white p-4 shadow-sm sm:p-5"
+                                                >
+                                                    <div className="flex items-start gap-3">
+
+                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden bg-[#2563EB] text-sm font-semibold text-white">
+                                                            {review.userImage ? (
+                                                                <img
+                                                                    src={review.userImage}
+                                                                    alt={review.userName || "Customer"}
+                                                                    className="h-full w-full object-cover"
+                                                                />
+                                                            ) : (
+                                                                String(
+                                                                    review.userName || "C"
+                                                                )
+                                                                    .charAt(0)
+                                                                    .toUpperCase()
+                                                            )}
+                                                        </div>
+
+                                                        <div className="min-w-0 flex-1">
+
+                                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                <p className="truncate text-sm font-semibold text-gray-900">
+                                                                    {review.userName || "Customer"}
+
+                                                                    {String(review.userId) ===
+                                                                        currentUserId && (
+                                                                        <span className="ml-2 bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#2563EB]">
+                                                                            You
+                                                                        </span>
+                                                                    )}
+                                                                </p>
+
+                                                                <span className="text-xs text-gray-400">
+                                                                    {formatReviewDate(
+                                                                        review.createdAt
+                                                                    )}
+                                                                </span>
+                                                            </div>
+
+                                                            <div className="mt-1">
+                                                                <Stars
+                                                                    value={review.rating}
+                                                                    size={14}
+                                                                />
+                                                            </div>
+
+                                                            <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-gray-600">
+                                                                {review.comment}
+                                                            </p>
+
+                                                            {String(review.userId) ===
+                                                                currentUserId && (
+                                                                <div className="mt-3 flex items-center gap-4">
+
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={
+                                                                            handleEditReview
+                                                                        }
+                                                                        className="flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
+                                                                    >
+                                                                        <Pencil size={13} />
+                                                                        Edit
+                                                                    </button>
+
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            handleDeleteReview(
+                                                                                review
+                                                                            )
+                                                                        }
+                                                                        disabled={
+                                                                            deletingReviewId ===
+                                                                            review._id
+                                                                        }
+                                                                        className="flex items-center gap-1 text-xs font-semibold text-red-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                                                                    >
+                                                                        <Trash2 size={13} />
+                                                                        {deletingReviewId ===
+                                                                        review._id
+                                                                            ? "Deleting..."
+                                                                            : "Delete"}
+                                                                    </button>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     )}

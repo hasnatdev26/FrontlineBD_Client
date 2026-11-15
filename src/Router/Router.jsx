@@ -12,6 +12,8 @@ import Signup from "../Auth/signup";
 import Dashboard from "../Dashboard/Dashboard_page/Dashboard";
 import AddProduct from "../Dashboard/Add Product/AddProduct";
 import MangeUsers from "../Dashboard/MangeUsers/MangeUsers";
+import ManageReviews from "../Dashboard/ManageReviews/ManageReviews";
+import ManageBanners from "../Dashboard/ManageBanners/ManageBanners";
 
 import AdminRoute from "./AdminRoute";
 import PrivateRoute from "./PrivateRoute";
@@ -127,6 +129,14 @@ export const router = createBrowserRouter([
             {
                 path: "manage-users",
                 element: <MangeUsers />,
+            },
+            {
+                path: "manage-reviews",
+                element: <ManageReviews />,
+            },
+            {
+                path: "manage-banners",
+                element: <ManageBanners />,
             },
             {
                 path: "manage-order",

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import axios from "axios";
 
 import {
     FaShoppingCart,
@@ -13,29 +14,116 @@ import {
 
 import { Link } from "react-router-dom";
 
-import image1 from "../../assets/Hero_Section/Hero_1-97kb.jpg";
-import image2 from "../../assets/Hero_Section/Hero_2-99kb.jpg";
-import image3 from "../../assets/Hero_Section/Hero_3-96kb.jpg";
-
 const PRIMARY = "#2563EB";
+
+const API_BASE =
+    typeof window !== "undefined" && window.location.hostname === "localhost"
+        ? "http://localhost:5000"
+        : (import.meta.env.VITE_API_URL || "http://localhost:5000");
+
+const resolveImageUrl = (value) => {
+    if (!value) return "";
+
+    if (
+        value.startsWith("http://") ||
+        value.startsWith("https://") ||
+        value.startsWith("data:")
+    ) {
+        return value;
+    }
+
+    return `${API_BASE}${value.startsWith("/") ? value : `/${value}`}`;
+};
+
 const HeroSection = () => {
-    const images = [image1, image2, image3];
+    const [images, setImages] = useState([]);
 
     const [current, setCurrent] = useState(0);
     const [transition, setTransition] = useState(true);
 
+    // ================= LOAD MANAGED BANNERS =================
+    useEffect(() => {
+        let active = true;
+
+        let lastKey = "";
+
+        let channel = null;
+
+        const applyBanners = (hero) => {
+            const managedImages = hero
+                .map((banner) => resolveImageUrl(banner.image))
+                .filter(Boolean);
+
+            const key = managedImages.join("|");
+
+            if (key === lastKey) return;
+
+            lastKey = key;
+
+            setImages(managedImages);
+            setCurrent(0);
+        };
+
+        const loadBanners = async () => {
+            try {
+                const response = await axios.get(`${API_BASE}/banners`);
+
+                if (!active) return;
+
+                const hero = Array.isArray(response.data?.hero)
+                    ? response.data.hero
+                    : [];
+
+                applyBanners(hero);
+            } catch (error) {
+                console.error("Hero banners error:", error);
+            }
+        };
+
+        loadBanners();
+
+        const pollInterval = setInterval(loadBanners, 10000);
+
+        window.addEventListener("bannersChanged", loadBanners);
+
+        if (typeof BroadcastChannel !== "undefined") {
+            channel = new BroadcastChannel("kolystore-banners");
+
+            channel.onmessage = (event) => {
+                if (event.data?.type === "bannersChanged") {
+                    loadBanners();
+                }
+            };
+        }
+
+        return () => {
+            active = false;
+            clearInterval(pollInterval);
+            window.removeEventListener("bannersChanged", loadBanners);
+
+            if (channel) channel.close();
+        };
+    }, []);
+
     // ================= AUTO SLIDER =================
     useEffect(() => {
+        if (images.length <= 1) return;
+
         const interval = setInterval(() => {
             setCurrent((prev) => prev + 1);
         }, 4000);
 
         return () => clearInterval(interval);
-    }, []);
+    }, [images.length]);
 
     // ================= INFINITE SLIDER =================
     useEffect(() => {
-        if (current === images.length) {
+        if (images.length <= 1) {
+            setTransition(true);
+            return;
+        }
+
+        if (current >= images.length) {
             const timeout = setTimeout(() => {
                 setTransition(false);
                 setCurrent(0);
@@ -47,7 +135,12 @@ const HeroSection = () => {
         setTransition(true);
     }, [current, images.length]);
 
-    const sliderImages = [...images, images[0]];
+    const sliderImages =
+        images.length > 1 ? [...images, images[0]] : images;
+
+    if (images.length === 0) {
+        return null;
+    }
 
     return (
         <section className="w-full px-2 pt-2 sm:px-4 sm:pt-4">
