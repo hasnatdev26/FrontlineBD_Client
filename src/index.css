@@ -8,11 +8,30 @@
     --font-google-sans: 'Google Sans', sans-serif;
     --font-commissioner: 'Commissioner', sans-serif;
     --font-playwrite: 'Playwrite IE', cursive;
+
+    /* Brand palette */
+    --color-primary: #2563EB;
+    --color-primary-hover: #1D4ED8;
+    --color-primary-active: #1E40AF;
+
+    /* Square corner design: every radius utility resolves to sharp corners */
+    --radius: 0px;
+    --radius-xs: 0px;
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --radius-2xl: 0px;
+    --radius-3xl: 0px;
+    --radius-4xl: 0px;
 }
 
 :root,
 body {
     font-family: 'Inter', 'Google Sans', 'Commissioner', system-ui, -apple-system, sans-serif;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 /* =========================================================

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import { Heart, ArrowRight } from "lucide-react";
 import Card from "../../../Components/card";
 import useUser from "../../../Hooks/useUser";
 import useWishlist from "../../../Hooks/useWishlist";
@@ -101,6 +102,40 @@ const WishList = () => {
         );
     }
 
+    // ================= EMPTY WISHLIST =================
+    if (products.length === 0) {
+        return (
+            <section className="min-h-screen bg-gray-50 px-4">
+                <div className="mx-auto flex min-h-screen max-w-7xl items-center justify-center">
+                    <div className="w-full max-w-xl border border-gray-100 bg-white px-6 py-16 text-center shadow-sm sm:py-20">
+                        <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center bg-[#2563EB]/10">
+                            <Heart
+                                size={36}
+                                className="text-[#2563EB]"
+                            />
+                        </div>
+
+                        <h2 className="text-xl font-bold text-gray-800 sm:text-2xl">
+                            Your wishlist is empty
+                        </h2>
+
+                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
+                            No products saved in your wishlist yet. Explore our products and save the ones you love.
+                        </p>
+
+                        <Link
+                            to="/"
+                            className="mt-7 inline-flex items-center gap-2 bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
+                        >
+                            Continue Shopping
+                            <ArrowRight size={17} />
+                        </Link>
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
     // ================= WISHLIST =================
     return (
         <section className="w-full px-3 sm:px-4 md:px-6 lg:px-8">
@@ -135,76 +170,32 @@ const WishList = () => {
                     </div>
                 )}
 
-                {/* ================= EMPTY STATE ================= */}
-                {products.length === 0 ? (
-                    <div
-                        className="
-                            flex
-                            flex-1
-                            items-center
-                            justify-center
-                            text-center
-                        "
-                    >
-                        <div className="w-full max-w-sm bg-white px-6 py-8 text-center shadow-sm sm:px-8 sm:py-10">
-                            <h2 className="text-base font-semibold text-gray-800 sm:text-lg">
-                                Your wishlist is empty
-                            </h2>
-
-                            <p className="mt-1.5 text-xs leading-5 text-gray-500 sm:text-sm">
-                                No products saved in your wishlist yet.
-                            </p>
-
-                            <Link
-                                to="/"
-                                className="
-            mt-5
-            inline-flex
-            items-center
-            justify-center
-            bg-[#2563EB]
-            px-5
-            py-2.5
-            text-xs
-            font-medium
-            text-white
-            transition
-            hover:bg-[#1D4ED8]
-            sm:text-sm
-        "
-                            >
-                                Continue Shopping
-                            </Link>
-                        </div>
-                    </div>
-                ) : (
-                    /* ================= PRODUCTS ================= */
-                    <div
-                        className="
-                            grid
-                            w-full
-                            grid-cols-2
-                            gap-x-3
-                            gap-y-5
-                            pb-8
-                            sm:grid-cols-3
-                            sm:gap-x-4
-                            sm:gap-y-6
-                            md:grid-cols-4
-                            lg:grid-cols-5
-                            lg:gap-x-5
-                            lg:gap-y-7
-                            xl:grid-cols-6
-                        "
-                    >
-                        {products.map((product) => (
-                            <Card
-                                key={product._id}
-                                product={product}
-                            />
-                        ))}
-                    </div>
-                )}
+                {/* ================= PRODUCTS ================= */}
+                <div
+                    className="
+                        grid
+                        w-full
+                        grid-cols-2
+                        gap-x-3
+                        gap-y-5
+                        pb-8
+                        sm:grid-cols-3
+                        sm:gap-x-4
+                        sm:gap-y-6
+                        md:grid-cols-4
+                        lg:grid-cols-5
+                        lg:gap-x-5
+                        lg:gap-y-7
+                        xl:grid-cols-6
+                    "
+                >
+                    {products.map((product) => (
+                        <Card
+                            key={product._id}
+                            product={product}
+                        />
+                    ))}
+                </div>
             </div>
         </section>
     );

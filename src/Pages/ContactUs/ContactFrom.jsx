@@ -227,10 +227,10 @@ const ContactFrom = () => {
                                             </p>
 
                                             <a
-                                                href="tel:+4917621496590"
+                                                href="tel:+8801819940240"
                                                 className="mt-1 block break-words text-xs font-semibold text-white transition-opacity hover:opacity-75 sm:text-sm"
                                             >
-                                                +49 176 21496590
+                                                +8801819940240
                                             </a>
 
                                         </div>
@@ -256,10 +256,10 @@ const ContactFrom = () => {
                                             </p>
 
                                             <a
-                                                href="mailto:info@kolystore.com"
+                                                href="mailto:info@rtsbd.com"
                                                 className="mt-1 block break-all text-xs font-semibold text-white transition-opacity hover:opacity-75 sm:text-sm"
                                             >
-                                                info@kolystore.com
+                                                info@rtsbd.com
                                             </a>
 
                                         </div>
@@ -290,9 +290,13 @@ const ContactFrom = () => {
                                                     fontFamily: "'Poppins', sans-serif",
                                                 }}
                                             >
-                                                Wittener Str. 148
+                                                Shop#22-23, 1st Floor
                                                 <br />
-                                                44575 Castrop-Rauxel
+                                                Central Shopping Complex
+                                                <br />
+                                                GEC Circle, Chattogram
+                                                <br />
+                                                Bangladesh
                                             </p>
 
                                         </div>

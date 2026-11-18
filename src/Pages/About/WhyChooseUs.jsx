@@ -16,7 +16,7 @@ const WhyChooseUs = () => {
             icon: FaCheck,
             title: "Carefully Selected Products",
             description:
-                "At KolyStore, we carefully select products with a focus on quality, usefulness, and everyday value.",
+                "At Real Tech Solutions, we carefully select products with a focus on quality, usefulness, and everyday value.",
         },
         {
             icon: FaMoneyBillWave,
@@ -46,7 +46,7 @@ const WhyChooseUs = () => {
             icon: FaHeart,
             title: "Customer First",
             description:
-                "Your satisfaction matters to us. KolyStore is committed to providing helpful and friendly support.",
+                "Your satisfaction matters to us. Real Tech Solutions is committed to providing helpful and friendly support.",
         },
     ];
 
@@ -68,7 +68,7 @@ const WhyChooseUs = () => {
                                 fontFamily: "'Poppins', sans-serif",
                             }}
                         >
-                            Why Choose KolyStore
+                            Why Choose Real Tech Solutions
                         </span>
                     </div>
 
@@ -82,7 +82,7 @@ const WhyChooseUs = () => {
                             fontWeight: 700,
                         }}
                     >
-                        Why Shop With KolyStore?
+                        Why Shop With Real Tech Solutions?
                     </h2>
 
 
@@ -94,7 +94,7 @@ const WhyChooseUs = () => {
                             fontFamily: "'Poppins', sans-serif",
                         }}
                     >
-                        KolyStore is committed to making your online shopping
+                        Real Tech Solutions is committed to making your online shopping
                         experience simple, reliable, secure, and enjoyable
                         from start to finish.
                     </p>
@@ -183,7 +183,7 @@ const WhyChooseUs = () => {
                                         fontFamily: "'Poppins', sans-serif",
                                     }}
                                 >
-                                    <span>KolyStore</span>
+                                    <span>Real Tech Solutions</span>
                                     <span>→</span>
                                 </div>
 

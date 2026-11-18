@@ -657,19 +657,19 @@ const PurchaseHistory = () => {
                 .skeleton-mobile-label {
                     width: 42px;
                     height: 9px;
-                    border-radius: 2px;
+                    border-radius: 0;
                 }
 
                 .skeleton-mobile-id {
                     width: 85px;
                     height: 14px;
-                    border-radius: 3px;
+                    border-radius: 0;
                 }
 
                 .skeleton-mobile-status {
                     width: 70px;
                     height: 24px;
-                    border-radius: 2px;
+                    border-radius: 0;
                 }
 
                 .mobile-skeleton-date {
@@ -683,13 +683,13 @@ const PurchaseHistory = () => {
                 .skeleton-mobile-date-label {
                     width: 60px;
                     height: 10px;
-                    border-radius: 2px;
+                    border-radius: 0;
                 }
 
                 .skeleton-mobile-date-val {
                     width: 110px;
                     height: 10px;
-                    border-radius: 2px;
+                    border-radius: 0;
                 }
 
                 .mobile-skeleton-products-section {
@@ -702,7 +702,7 @@ const PurchaseHistory = () => {
                 .skeleton-mobile-section-title {
                     width: 70px;
                     height: 10px;
-                    border-radius: 2px;
+                    border-radius: 0;
                 }
 
                 .mobile-skeleton-products-list {
@@ -720,7 +720,7 @@ const PurchaseHistory = () => {
                 .skeleton-mobile-product-img {
                     width: 42px;
                     height: 42px;
-                    border-radius: 4px;
+                    border-radius: 0;
                     flex-shrink: 0;
                 }
 
@@ -735,20 +735,20 @@ const PurchaseHistory = () => {
                     width: 140px;
                     max-width: 80%;
                     height: 11px;
-                    border-radius: 2px;
+                    border-radius: 0;
                 }
 
                 .skeleton-mobile-product-title-short {
                     width: 90px;
                     max-width: 60%;
                     height: 11px;
-                    border-radius: 2px;
+                    border-radius: 0;
                 }
 
                 .skeleton-mobile-product-qty {
                     width: 35px;
                     height: 9px;
-                    border-radius: 2px;
+                    border-radius: 0;
                 }
 
                 .mobile-skeleton-footer {
@@ -770,19 +770,19 @@ const PurchaseHistory = () => {
                 .skeleton-mobile-total-label {
                     width: 55px;
                     height: 9px;
-                    border-radius: 2px;
+                    border-radius: 0;
                 }
 
                 .skeleton-mobile-total-val {
                     width: 75px;
                     height: 15px;
-                    border-radius: 3px;
+                    border-radius: 0;
                 }
 
                 .skeleton-mobile-btn {
                     width: 92px;
                     height: 32px;
-                    border-radius: 4px;
+                    border-radius: 0;
                 }
 
                 /* =========================================

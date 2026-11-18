@@ -14,13 +14,13 @@ const OurMission = () => {
             icon: FaCheck,
             title: "Quality You Can Trust",
             description:
-                "KolyStore carefully selects products to bring you dependable quality and everyday value.",
+                "Real Tech Solutions carefully selects products to bring you dependable quality and everyday value.",
         },
         {
             icon: FaHeart,
             title: "Customers Come First",
             description:
-                "We put our customers at the heart of KolyStore and always aim to create a friendly shopping experience.",
+                "We put our customers at the heart of Real Tech Solutions and always aim to create a friendly shopping experience.",
         },
         {
             icon: FaMoneyBillWave,
@@ -32,7 +32,7 @@ const OurMission = () => {
             icon: FaStar,
             title: "A Store Built on Trust",
             description:
-                "KolyStore believes in reliable service, clear communication, and building lasting relationships with customers.",
+                "Real Tech Solutions believes in reliable service, clear communication, and building lasting relationships with customers.",
         },
     ];
 
@@ -95,7 +95,7 @@ const OurMission = () => {
                                 fontFamily: "'Poppins', sans-serif",
                             }}
                         >
-                            At KolyStore, our mission is simple — to make
+                            At Real Tech Solutions, our mission is simple — to make
                             online shopping convenient, reliable, and enjoyable.
                             We want every customer to discover quality products
                             at fair prices while enjoying a smooth shopping
@@ -110,7 +110,7 @@ const OurMission = () => {
                             }}
                         >
                             From choosing the right product to receiving your
-                            order, KolyStore focuses on quality, value,
+                            order, Real Tech Solutions focuses on quality, value,
                             reliability, and customer satisfaction at every
                             step.
                         </p>
@@ -299,7 +299,7 @@ const OurMission = () => {
                 </div>
 
 
-                {/* ================= KOLYSTORE PROMISE ================= */}
+                {/* ================= REAL TECH SOLUTIONS PROMISE ================= */}
 
                 <div
                     className="mt-8 border px-5 py-5 sm:mt-10 sm:px-7 sm:py-6"
@@ -320,7 +320,7 @@ const OurMission = () => {
                                     fontFamily: "'Poppins', sans-serif",
                                 }}
                             >
-                                The KolyStore Promise
+                                The Real Tech Solutions Promise
                             </p>
 
                             <h3
@@ -340,7 +340,7 @@ const OurMission = () => {
                                 }}
                             >
                                 Quality, value and trusted service — that’s
-                                what KolyStore stands for.
+                                what Real Tech Solutions stands for.
                             </p>
 
                         </div>

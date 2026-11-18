@@ -164,7 +164,7 @@ const Navbar = () => {
                     >
                         <img
                             src={logo}
-                            alt="KolyStore Logo"
+                            alt="Real Tech Solutions Logo"
                             className="
                                 h-[40px]
                                 w-auto
@@ -238,7 +238,7 @@ const Navbar = () => {
                                         h-full
                                         min-w-0
                                         flex-1
-                                        rounded-l-[5px]
+                                        rounded-none
                                         border-2
                                         bg-white
                                         px-2.5
@@ -272,7 +272,7 @@ const Navbar = () => {
                                         shrink-0
                                         items-center
                                         justify-center
-                                        rounded-r-[5px]
+                                        rounded-none
                                         text-white
                                         transition
                                         hover:opacity-90
@@ -372,7 +372,7 @@ const Navbar = () => {
                         ================================================== */}
 
                         <a
-                            href="https://wa.me/4917621496590"
+                            href="https://wa.me/8801819940240"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="
@@ -419,7 +419,7 @@ const Navbar = () => {
                                     color: PRIMARY,
                                 }}
                             >
-                                +4917621496590
+                                +09619129139
                             </span>
                         </a>
 

@@ -4,14 +4,14 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import { getProducts } from "../services/catalogApi";
 
-import Laptop from '../../src/assets/Category Images/Modern Laptop Trio with RGB Gaming Center.png'
-import Desktop from '../../src/assets/Category Images/RGB Gaming Desktop Setup.png'
-import Printer from '../../src/assets/Category Images/Printer Collection with Colorful Prints.png'
-import CCTV from '../../src/assets/Category Images/Hikvision Security Camera System Kit.png'
-import Router from '../../src/assets/Category Images/Wi‑Fi Router Collection Showcase.png'
-import Monitor from '../../src/assets/Category Images/Triple Monitor Studio Showcase.png'
-import Accessories from '../../src/assets/Category Images/RGB Computer Accessories Collection.png'
-import Gaming from '../../src/assets/Category Images/Ultimate RGB Gaming Setup.png'
+import Laptop from '../../src/assets/Category Images/Modern Laptop Trio with RGB Gaming Center.jpg'
+import Desktop from '../../src/assets/Category Images/RGB Gaming Desktop Setup.jpg'
+import Printer from '../../src/assets/Category Images/Printer Collection with Colorful Prints.jpg'
+import CCTV from '../../src/assets/Category Images/Hikvision Security Camera System Kit.jpg'
+import Router from '../../src/assets/Category Images/Wi‑Fi Router Collection Showcase.jpg'
+import Monitor from '../../src/assets/Category Images/Triple Monitor Studio Showcase.jpg'
+import Accessories from '../../src/assets/Category Images/RGB Computer Accessories Collection.jpg'
+import Gaming from '../../src/assets/Category Images/Ultimate RGB Gaming Setup.jpg'
 
 
 

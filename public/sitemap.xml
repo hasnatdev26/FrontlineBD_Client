@@ -2,54 +2,54 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Main Pages -->
   <url>
-    <loc>https://kolystore.com/</loc>
+    <loc>https://www.rtsbd.com/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://kolystore.com/all-products</loc>
+    <loc>https://www.rtsbd.com/all-products</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://kolystore.com/about</loc>
+    <loc>https://www.rtsbd.com/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kolystore.com/contact-us</loc>
+    <loc>https://www.rtsbd.com/contact-us</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <!-- Category Pages -->
   <url>
-    <loc>https://kolystore.com/category/seeds</loc>
+    <loc>https://www.rtsbd.com/category/seeds</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kolystore.com/category/plants</loc>
+    <loc>https://www.rtsbd.com/category/plants</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kolystore.com/category/vegetables</loc>
+    <loc>https://www.rtsbd.com/category/vegetables</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kolystore.com/category/toys</loc>
+    <loc>https://www.rtsbd.com/category/toys</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kolystore.com/category/clothes</loc>
+    <loc>https://www.rtsbd.com/category/clothes</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kolystore.com/category/cosmetic</loc>
+    <loc>https://www.rtsbd.com/category/cosmetic</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>

@@ -420,7 +420,7 @@ const Signup = () => {
                                 </h1>
 
                                 <p className="text-gray-500 mt-2 text-sm sm:text-base">
-                                    Join Koly Store today
+                                    Join Real Tech Solutions today
                                 </p>
 
                             </div>
@@ -531,15 +531,13 @@ const Signup = () => {
                                             autoComplete="tel"
                                             value={formData.phone}
                                             onChange={handleChange}
-                                            placeholder="+49 151 23456789"
+                                            placeholder="+8801819940240"
                                             className="w-full h-12 pl-11 pr-4 bg-gray-50 border border-gray-200 text-sm sm:text-base text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 hover:border-gray-300"
                                         />
 
                                     </div>
 
-                                    <p className="mt-1.5 text-[11px] text-gray-400">
-                                        Example: +49 151 23456789
-                                    </p>
+                                  
 
                                 </div>
 

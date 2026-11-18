@@ -1077,7 +1077,7 @@ const BottomNav = () => {
                     >
                         <img
                             src={logo}
-                            alt="KolyStore Logo"
+                            alt="Real Tech Solutions Logo"
                             className="
                                 h-9
                                 w-auto
@@ -1327,7 +1327,7 @@ const BottomNav = () => {
                                             "
                                         >
                                             {user.name ||
-                                                "KolyStore User"}
+                                                "Real Tech Solutions User"}
                                         </p>
 
                                         {/* EMAIL */}
@@ -1412,7 +1412,7 @@ const BottomNav = () => {
                                             text-gray-900
                                         "
                                     >
-                                        Welcome to KolyStore
+                                        Welcome to Real Tech Solutions
                                     </p>
 
                                     <p

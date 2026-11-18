@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kolystore.com/sitemap.xml
+Sitemap: https://www.rtsbd.com/sitemap.xml

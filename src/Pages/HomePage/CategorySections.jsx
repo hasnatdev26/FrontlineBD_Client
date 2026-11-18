@@ -28,8 +28,8 @@ const resolveBannerUrl = (value) => {
 
 // ================= SKELETON =================
 
-const SectionSkeleton = () => (
-    <section className="border-t border-gray-100 px-4 py-8">
+const SectionSkeleton = ({ first = false }) => (
+    <section className={first ? "px-4" : "px-4 pt-8"}>
         <div className="mx-auto max-w-7xl">
             <div className="mb-6 flex items-end justify-between gap-4">
                 <div className="space-y-2">
@@ -64,6 +64,35 @@ const SectionSkeleton = () => (
 );
 
 // ================= CATEGORY SECTIONS =================
+
+const BannerImage = ({ sectionName, src }) => {
+    const [loaded, setLoaded] = useState(false);
+
+    return (
+        <Link
+            to={`/category/${encodeURIComponent(sectionName)}`}
+            className="group mb-8 block overflow-hidden rounded-lg shadow-sm"
+        >
+            <img
+                src={src}
+                alt={`${sectionName} banner`}
+                loading="eager"
+                decoding="async"
+                onLoad={() => setLoaded(true)}
+                className={`
+                    aspect-[3/1]
+                    w-full
+                    object-cover
+                    object-center
+                    transition-transform
+                    duration-500
+                    group-hover:scale-[1.02]
+                    ${loaded ? "" : "animate-pulse bg-gray-200"}
+                `}
+            />
+        </Link>
+    );
+};
 
 const CategorySections = () => {
     const [categories, setCategories] = useState([]);
@@ -238,7 +267,7 @@ const CategorySections = () => {
     if (loading) {
         return (
             <>
-                <SectionSkeleton />
+                <SectionSkeleton first />
                 <SectionSkeleton />
             </>
         );
@@ -251,7 +280,6 @@ const CategorySections = () => {
     return (
         <>
             {sections.map((section) => {
-                const total = section.products.length;
                 const visibleProducts = section.products.slice(
                     0,
                     PRODUCTS_PER_SECTION
@@ -263,23 +291,18 @@ const CategorySections = () => {
                 return (
                     <section
                         key={section.name}
-                        className="border-t border-gray-100 px-4 py-8"
+                        className={
+                            section.name.toLowerCase() === "laptop"
+                                ? "px-4"
+                                : "px-4 pt-8"
+                        }
                     >
                         <div className="mx-auto max-w-7xl">
                             {banner?.image && (
-                                <Link
-                                    to={`/category/${encodeURIComponent(
-                                        section.name
-                                    )}`}
-                                    className="group mb-8 block overflow-hidden rounded-lg shadow-sm"
-                                >
-                                    <img
-                                        src={resolveBannerUrl(banner.image)}
-                                        alt={`${section.name} banner`}
-                                        className="aspect-[3/1] w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
-                                        loading="lazy"
-                                    />
-                                </Link>
+                                <BannerImage
+                                    sectionName={section.name}
+                                    src={resolveBannerUrl(banner.image)}
+                                />
                             )}
 
                             <div className="mb-6 flex items-end justify-between gap-4">
@@ -301,7 +324,7 @@ const CategorySections = () => {
                                     )}`}
                                     className="shrink-0 text-sm font-semibold text-[#2563EB] transition-colors duration-200 hover:text-[#1D4ED8]"
                                 >
-                                    View All ({total}) →
+                                    View All →
                                 </Link>
                             </div>
 

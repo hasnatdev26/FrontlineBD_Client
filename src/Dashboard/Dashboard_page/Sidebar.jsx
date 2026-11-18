@@ -105,7 +105,7 @@ const Sidebar = ({ menuOpen, setMenuOpen }) => {
 
                     <img
                         src={logo}
-                        alt="KolyStore"
+                        alt="Real Tech Solutions"
                         className="w-32 sm:w-36 h-auto max-h-10 object-contain"
                     />
 

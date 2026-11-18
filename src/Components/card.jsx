@@ -180,7 +180,7 @@ const Card = ({ product }) => {
                         <button
                             type="button"
                             onClick={handleCart}
-                            className="flex h-[32px] w-[32px] items-center justify-center rounded-full bg-[#2563EB] text-white transition-all duration-200 hover:scale-105 hover:bg-[#1D4ED8] active:scale-95"
+                            className="flex h-[32px] w-[32px] items-center justify-center rounded-none bg-[#2563EB] text-white transition-all duration-200 hover:scale-105 hover:bg-[#1D4ED8] active:scale-95"
                             aria-label="Add to cart"
                         >
                             <ShoppingCart

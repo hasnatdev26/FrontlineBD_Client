@@ -896,7 +896,7 @@ const DashboardPage = () => {
                                                 "Sales",
                                             ]}
                                             contentStyle={{
-                                                borderRadius: "8px",
+                                                borderRadius: "0",
                                                 border:
                                                     "1px solid #e5e7eb",
                                                 boxShadow:
@@ -1060,7 +1060,7 @@ const DashboardPage = () => {
                                                 "Sales",
                                             ]}
                                             contentStyle={{
-                                                borderRadius: "8px",
+                                                borderRadius: "0",
                                                 border:
                                                     "1px solid #e5e7eb",
                                                 boxShadow:
@@ -1072,8 +1072,8 @@ const DashboardPage = () => {
                                             dataKey="sales"
                                             fill="url(#weeklySalesGradient)"
                                             radius={[
-                                                6,
-                                                6,
+                                                0,
+                                                0,
                                                 0,
                                                 0,
                                             ]}
@@ -1181,7 +1181,7 @@ const DashboardPage = () => {
                                             >
                                                 <stop
                                                     offset="0%"
-                                                    stopColor="#3b82f6"
+                                                    stopColor="#2563EB"
                                                     stopOpacity={0.5}
                                                 />
 
@@ -1237,7 +1237,7 @@ const DashboardPage = () => {
                                                 "Sales",
                                             ]}
                                             contentStyle={{
-                                                borderRadius: "8px",
+                                                borderRadius: "0",
                                                 border:
                                                     "1px solid #e5e7eb",
                                                 boxShadow:
@@ -1248,7 +1248,7 @@ const DashboardPage = () => {
                                         <Area
                                             type="monotone"
                                             dataKey="sales"
-                                            stroke="#3b82f6"
+                                            stroke="#2563EB"
                                             strokeWidth={3}
                                             fill="url(#dailySalesGradient)"
                                             activeDot={{

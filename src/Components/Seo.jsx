@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-const SITE_URL = "https://kolystore.com";
-const DEFAULT_TITLE = "KolyStore | Shop Everyday Essentials";
+const SITE_URL = "https://www.rtsbd.com";
+const BRAND = "Real Tech Solutions";
+const DEFAULT_TITLE = `${BRAND} | Computers, CCTV & Accessories`;
 const DEFAULT_DESCRIPTION =
-    "Shop quality everyday products at KolyStore. Explore plants, vegetables, fashion, cosmetics, toys and more.";
+    "Shop laptops, desktops, printers, CCTV, routers, monitors and gaming accessories at Real Tech Solutions.";
 
 const pageMetadata = {
     "/": {
@@ -12,36 +13,36 @@ const pageMetadata = {
         description: DEFAULT_DESCRIPTION,
     },
     "/all-products": {
-        title: "All Products | KolyStore",
-        description: "Browse all quality products available at KolyStore.",
+        title: `All Products | ${BRAND}`,
+        description: `Browse all quality tech products available at ${BRAND}.`,
     },
     "/about": {
-        title: "About KolyStore | Quality and Everyday Value",
-        description: "Learn about KolyStore's commitment to quality products, value and helpful customer service.",
+        title: `About ${BRAND} | Quality and Everyday Value`,
+        description: `Learn about ${BRAND}'s commitment to quality products, value and helpful customer service.`,
     },
     "/contact-us": {
-        title: "Contact KolyStore | Customer Support",
-        description: "Contact KolyStore for product and order support.",
+        title: `Contact ${BRAND} | Customer Support`,
+        description: `Contact ${BRAND} for product and order support.`,
     },
-    "/login": { title: "Log In | KolyStore", noIndex: true },
-    "/signup": { title: "Create an Account | KolyStore", noIndex: true },
-    "/wishlist": { title: "Wishlist | KolyStore", noIndex: true },
-    "/cart": { title: "Shopping Cart | KolyStore", noIndex: true },
-    "/checkout": { title: "Checkout | KolyStore", noIndex: true },
-    "/profile": { title: "My Profile | KolyStore", noIndex: true },
-    "/purchase-history": { title: "Purchase History | KolyStore", noIndex: true },
+    "/login": { title: `Log In | ${BRAND}`, noIndex: true },
+    "/signup": { title: `Create an Account | ${BRAND}`, noIndex: true },
+    "/wishlist": { title: `Wishlist | ${BRAND}`, noIndex: true },
+    "/cart": { title: `Shopping Cart | ${BRAND}`, noIndex: true },
+    "/checkout": { title: `Checkout | ${BRAND}`, noIndex: true },
+    "/profile": { title: `My Profile | ${BRAND}`, noIndex: true },
+    "/purchase-history": { title: `Purchase History | ${BRAND}`, noIndex: true },
 };
 
 const getPageMetadata = (pathname) => {
     if (pathname.startsWith("/product/")) {
-        return { title: "Product Details | KolyStore", description: "View product details and shop at KolyStore." };
+        return { title: `Product Details | ${BRAND}`, description: `View product details and shop at ${BRAND}.` };
     }
     if (pathname.startsWith("/category/")) {
         const category = decodeURIComponent(pathname.split("/").pop() || "Products");
-        return { title: `${category} | KolyStore`, description: `Shop ${category} products at KolyStore.` };
+        return { title: `${category} | ${BRAND}`, description: `Shop ${category} products at ${BRAND}.` };
     }
     if (pathname === "/search") {
-        return { title: "Search Products | KolyStore", noIndex: true };
+        return { title: `Search Products | ${BRAND}`, noIndex: true };
     }
     return pageMetadata[pathname] || { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION };
 };

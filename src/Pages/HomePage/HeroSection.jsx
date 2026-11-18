@@ -37,6 +37,7 @@ const resolveImageUrl = (value) => {
 
 const HeroSection = () => {
     const [images, setImages] = useState([]);
+    const [bannersLoaded, setBannersLoaded] = useState(false);
 
     const [current, setCurrent] = useState(0);
     const [transition, setTransition] = useState(true);
@@ -77,6 +78,8 @@ const HeroSection = () => {
                 applyBanners(hero);
             } catch (error) {
                 console.error("Hero banners error:", error);
+            } finally {
+                if (active) setBannersLoaded(true);
             }
         };
 
@@ -138,6 +141,35 @@ const HeroSection = () => {
     const sliderImages =
         images.length > 1 ? [...images, images[0]] : images;
 
+    // ================= PRELOAD FIRST BANNER =================
+    useEffect(() => {
+        if (!images[0]) return;
+
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.href = images[0];
+        document.head.appendChild(link);
+
+        return () => link.remove();
+    }, [images]);
+
+    if (!bannersLoaded) {
+        return (
+            <section className="w-full px-2 pt-2 sm:px-4 sm:pt-4">
+                <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-3 lg:h-[420px] lg:grid-cols-5">
+                    <div className="aspect-[16/7] w-full animate-pulse bg-gray-200 lg:col-span-4 lg:aspect-auto lg:h-full" />
+
+                    <div className="hidden flex-col gap-2 lg:col-span-1 lg:flex">
+                        <div className="h-12 shrink-0 animate-pulse bg-gray-200" />
+                        <div className="min-h-0 flex-1 animate-pulse bg-gray-200" />
+                        <div className="h-10 shrink-0 animate-pulse bg-gray-200" />
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
     if (images.length === 0) {
         return null;
     }
@@ -181,26 +213,12 @@ const HeroSection = () => {
                         }}
                     >
                         {sliderImages.map((image, index) => (
-                            <div
+                            <HeroSlide
                                 key={index}
-                                className="
-                                    h-full
-                                    w-full
-                                    min-w-full
-                                    flex-shrink-0
-                                "
-                            >
-                                <img
-                                    src={image}
-                                    alt={`Hero ${index + 1}`}
-                                    className="
-                                        block
-                                        h-full
-                                        w-full
-                                        object-cover
-                                    "
-                                />
-                            </div>
+                                src={image}
+                                alt={`Hero ${index + 1}`}
+                                priority={index === 0}
+                            />
                         ))}
                     </div>
                 </div>
@@ -325,6 +343,32 @@ const HeroSection = () => {
                 </div>
             </div>
         </section>
+    );
+};
+
+/* ================= HERO SLIDE ================= */
+
+const HeroSlide = ({ src, alt, priority }) => {
+    const [loaded, setLoaded] = useState(false);
+
+    return (
+        <div className="h-full w-full min-w-full flex-shrink-0">
+            <img
+                src={src}
+                alt={alt}
+                loading="eager"
+                fetchPriority={priority ? "high" : "auto"}
+                decoding="async"
+                onLoad={() => setLoaded(true)}
+                className={`
+                    block
+                    h-full
+                    w-full
+                    object-cover
+                    ${loaded ? "" : "animate-pulse bg-gray-200"}
+                `}
+            />
+        </div>
     );
 };
 
