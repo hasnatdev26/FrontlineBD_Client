@@ -33,6 +33,7 @@ import ContactUs from "../Pages/ContactUs/ContactUs";
 import About from "../Pages/About/About";
 import DashboardPage from "../Dashboard/Dashboard/DashboardPage";
 import Success from "../Components/Success";
+import ServiceDetails from "../Pages/Services/ServiceDetails";
 
 export const router = createBrowserRouter([
     {
@@ -62,6 +63,10 @@ export const router = createBrowserRouter([
             {
                 path: "product/:id",
                 element: <ProductDetails />,
+            },
+            {
+                path: "services/:slug",
+                element: <ServiceDetails />,
             },
             {
                 path: "category/:categoryName",

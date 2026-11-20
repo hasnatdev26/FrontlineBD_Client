@@ -92,7 +92,7 @@ const Card = ({ product }) => {
             className="block h-full w-full"
         >
             <div
-                className="group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[#2563EB] bg-white p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                className="group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[8px] border border-[#2563EB] bg-white p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
                 {/* Product Image */}
                 <div className="relative mb-3 h-[195px] w-full bg-white">
@@ -126,7 +126,7 @@ const Card = ({ product }) => {
                     {/* Discount Badge */}
                     {discount > 0 && (
                         <span
-                            className="absolute -right-1 -top-1 z-10 rounded bg-red-600 px-2 py-1 text-[11px] font-bold text-white"
+                            className="absolute -right-1 -top-1 z-10 rounded-[4px] bg-red-600 px-2 py-1 text-[11px] font-bold text-white"
                         >
                             {discount}%
                         </span>
@@ -180,7 +180,7 @@ const Card = ({ product }) => {
                         <button
                             type="button"
                             onClick={handleCart}
-                            className="flex h-[32px] w-[32px] items-center justify-center rounded-none bg-[#2563EB] text-white transition-all duration-200 hover:scale-105 hover:bg-[#1D4ED8] active:scale-95"
+                            className="flex h-[32px] w-[32px] items-center justify-center rounded-[6px] bg-[#2563EB] text-white transition-all duration-200 hover:scale-105 hover:bg-[#1D4ED8] active:scale-95"
                             aria-label="Add to cart"
                         >
                             <ShoppingCart
