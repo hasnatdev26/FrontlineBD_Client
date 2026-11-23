@@ -31,7 +31,7 @@ const Card = ({ product }) => {
             images[0].startsWith("http://") ||
             images[0].startsWith("https://")
                 ? images[0]
-                : `http://localhost:5000${images[0]}`
+                : `https://koly-server.vercel.app${images[0]}`
         )
         : null;
 

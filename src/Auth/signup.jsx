@@ -184,7 +184,7 @@ const Signup = () => {
             // =================================================
 
             const response = await fetch(
-                "http://localhost:5000/signup",
+                "https://koly-server.vercel.app/signup",
                 {
                     method: "POST",
                     headers: {

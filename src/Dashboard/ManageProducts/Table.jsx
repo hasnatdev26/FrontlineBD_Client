@@ -18,7 +18,10 @@ import Swal from "sweetalert2";
 import DescriptionEditor, {
     getCleanDescription,
 } from "../Add Product/DescriptionEditor";
-import { clearProductsCache } from "../../services/catalogApi";
+import {
+    clearProductsCache,
+    removeProductFromStorage,
+} from "../../services/catalogApi";
 import { compressImage, formatFileSize } from "../../utils/imageCompressor";
 
 const Table = ({ products, onRefresh }) => {
@@ -261,7 +264,7 @@ const Table = ({ products, onRefresh }) => {
         try {
             const response =
                 await axios.delete(
-                    `http://localhost:5000/admin/products/${product._id}`,
+                    `https://koly-server.vercel.app/admin/products/${product._id}`,
                     {
                         withCredentials:
                             true,
@@ -284,6 +287,7 @@ const Table = ({ products, onRefresh }) => {
                 });
 
                 clearProductsCache();
+                removeProductFromStorage(product._id);
                 if (onRefresh) {
                     await onRefresh();
                 }
@@ -442,7 +446,7 @@ const handleStockToggle = async (product) => {
 
         const response =
             await axios.patch(
-                `http://localhost:5000/admin/products/${product._id}/stock-status`,
+                `https://koly-server.vercel.app/admin/products/${product._id}/stock-status`,
                 {
                     stockStatus: newStockStatus,
                 },
@@ -1681,7 +1685,7 @@ const handleStockToggle = async (product) => {
 
             const response =
                 await axios.patch(
-                    `http://localhost:5000/admin/products/${editProduct._id}`,
+                    `https://koly-server.vercel.app/admin/products/${editProduct._id}`,
                     data,
                     {
                         withCredentials:
@@ -1999,7 +2003,7 @@ const handleStockToggle = async (product) => {
                         <div className="flex items-center justify-start gap-3">
                             {product.images?.[0] ? (
                                 <img
-                                    src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
+                                    src={product.images[0].startsWith("http") ? product.images[0] : `https://koly-server.vercel.app${product.images[0]}`}
                                     alt={product.productName}
                                     className={`w-12 h-12 rounded-lg object-cover ${
                                         outOfStock
@@ -2384,7 +2388,7 @@ const handleStockToggle = async (product) => {
                                                             />
                                                         ) : currentImage ? (
                                                             <img
-                                                                src={currentImage.startsWith("http") ? currentImage : `http://localhost:5000${currentImage}`}
+                                                                src={currentImage.startsWith("http") ? currentImage : `https://koly-server.vercel.app${currentImage}`}
                                                                 alt={`Product ${
                                                                     index +
                                                                     1

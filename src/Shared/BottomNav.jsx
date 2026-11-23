@@ -74,9 +74,9 @@ const BottomNav = () => {
                 const apiBase =
                     typeof window !== "undefined" &&
                     window.location.hostname === "localhost"
-                        ? "http://localhost:5000"
+                        ? "https://koly-server.vercel.app"
                         : import.meta.env.VITE_API_URL ||
-                          "http://localhost:5000";
+                          "https://koly-server.vercel.app";
 
                 const response = await axios.get(
                     `${apiBase}/categories`
@@ -132,7 +132,7 @@ const BottomNav = () => {
             savedImage
                 ? savedImage.startsWith("http")
                     ? savedImage
-                    : `http://localhost:5000${savedImage}`
+                    : `https://koly-server.vercel.app${savedImage}`
                 : ""
         );
     }, [user]);
@@ -323,8 +323,8 @@ const BottomNav = () => {
             const apiBase =
                 typeof window !== "undefined" &&
                 window.location.hostname === "localhost"
-                    ? "http://localhost:5000"
-                    : import.meta.env.VITE_API_URL || "http://localhost:5000";
+                    ? "https://koly-server.vercel.app"
+                    : import.meta.env.VITE_API_URL || "https://koly-server.vercel.app";
             const formData = new FormData();
             formData.append("profileImage", file);
             const response = await axios.post(`${apiBase}/profile/photo`, formData, {
@@ -984,7 +984,7 @@ const BottomNav = () => {
                                                     {product
                                                         .images?.[0] && (
                                                         <img
-                                                            src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
+                                                            src={product.images[0].startsWith("http") ? product.images[0] : `https://koly-server.vercel.app${product.images[0]}`}
                                                             alt=""
                                                             className="h-full w-full object-contain"
                                                         />

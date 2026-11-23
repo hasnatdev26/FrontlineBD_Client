@@ -106,20 +106,26 @@ const ServiceDetails = () => {
                                 {service.description}
                             </p>
 
-                            <div className="mt-7 flex flex-wrap gap-3">
+                            <div className="mt-7 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
                                 <Link
                                     to="/contact-us"
-                                    className="inline-flex items-center justify-center gap-1.5 rounded-[6px] bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#1D4ED8]"
+                                    className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[#2563EB] px-2 py-2.5 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#1D4ED8] sm:px-4 sm:text-sm"
                                 >
                                     Request a Quote
-                                    <ArrowRight size={16} />
+                                    <ArrowRight
+                                        size={15}
+                                        className="shrink-0"
+                                    />
                                 </Link>
 
                                 <a
                                     href="tel:01972129139"
-                                    className="inline-flex items-center justify-center gap-1.5 rounded-[6px] border border-[#2563EB] px-4 py-2.5 text-sm font-semibold text-[#2563EB] transition-colors duration-200 hover:bg-[#EFF6FF]"
+                                    className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#2563EB] px-2 py-2.5 text-xs font-semibold text-[#2563EB] transition-colors duration-200 hover:bg-[#EFF6FF] sm:px-4 sm:text-sm"
                                 >
-                                    <Phone size={16} />
+                                    <Phone
+                                        size={15}
+                                        className="shrink-0"
+                                    />
                                     Call 01972-129139
                                 </a>
                             </div>

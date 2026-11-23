@@ -368,7 +368,7 @@ const DashboardPage = () => {
             setError("");
 
             const response = await axios.get(
-                "http://localhost:5000/admin/dashboard",
+                "https://koly-server.vercel.app/admin/dashboard",
                 {
                     withCredentials: true,
                 }

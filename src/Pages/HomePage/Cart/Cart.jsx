@@ -16,7 +16,7 @@ import Swal from "sweetalert2";
 import useUser from "../../../Hooks/useUser";
 import useCart from "../../../Hooks/useCart";
 
-const API = "http://localhost:5000";
+const API = "https://koly-server.vercel.app";
 
 const getLinePrice = (product) => {
     const discount = Number(product?.discount || 0);
@@ -67,7 +67,7 @@ const getProductImage = (item) => {
 
     const host =
         typeof window !== "undefined" && window.location.hostname === "localhost"
-            ? "http://localhost:5000"
+            ? "https://koly-server.vercel.app"
             : API;
 
     const path = rawImage.startsWith("/") ? rawImage : `/${rawImage}`;

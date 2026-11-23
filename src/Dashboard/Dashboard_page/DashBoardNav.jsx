@@ -12,8 +12,8 @@ import { useAdminLocale } from "../context/AdminLocaleContext";
 
 const API_BASE =
     typeof window !== "undefined" && window.location.hostname === "localhost"
-        ? "http://localhost:5000"
-        : "http://localhost:5000";
+        ? "https://koly-server.vercel.app"
+        : "https://koly-server.vercel.app";
 
 const DashBoardNav = ({ setMenuOpen }) => {
     const { liveDateTime, timeZone } = useAdminLocale();

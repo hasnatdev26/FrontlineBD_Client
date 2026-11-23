@@ -61,9 +61,9 @@ const MobileBottom = () => {
                 const apiBase =
                     typeof window !== "undefined" &&
                     window.location.hostname === "localhost"
-                        ? "http://localhost:5000"
+                        ? "https://koly-server.vercel.app"
                         : import.meta.env.VITE_API_URL ||
-                          "http://localhost:5000";
+                          "https://koly-server.vercel.app";
 
                 const response = await axios.get(
                     `${apiBase}/categories`

@@ -10,12 +10,12 @@ import {
     Wrench,
 } from "lucide-react";
 
-import laptopSalesImage from "../../assets/Our Services/Modern Laptop Sale Banner.png";
-import desktopSolutionsImage from "../../assets/Our Services/Modern Desktop Solutions Promotional Banner.png";
-import cctvSolutionsImage from "../../assets/Our Services/Complete CCTV Security Solutions.png";
-import networkingSolutionsImage from "../../assets/Our Services/Real Tech Networking Solutions Offer.png";
-import itSupportImage from "../../assets/Our Services/Modern IT Support Services Banner.png";
-import corporateServiceImage from "../../assets/Our Services/Complete Corporate IT Solutions.png";
+import laptopSalesImage from "../../assets/Our Services/Modern Laptop Sale Banner.jpg";
+import desktopSolutionsImage from "../../assets/Our Services/Modern Desktop Solutions Promotional Banner.jpg";
+import cctvSolutionsImage from "../../assets/Our Services/Complete CCTV Security Solutions.jpg";
+import networkingSolutionsImage from "../../assets/Our Services/Real Tech Networking Solutions Offer.jpg";
+import itSupportImage from "../../assets/Our Services/Modern IT Support Services Banner.jpg";
+import corporateServiceImage from "../../assets/Our Services/Complete Corporate IT Solutions.jpg";
 
 export const serviceHighlights = [
     {

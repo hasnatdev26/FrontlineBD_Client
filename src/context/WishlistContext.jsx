@@ -1,10 +1,11 @@
 import { createContext, useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import useUser from "../Hooks/useUser";
+import { getProducts } from "../services/catalogApi";
 
 export const WishlistContext = createContext();
 
-const API = "http://localhost:5000";
+const API = "https://koly-server.vercel.app";
 
 const getAuthConfig = () => {
   const token =
@@ -84,7 +85,39 @@ export const WishlistProvider = ({ children }) => {
 
     if (!token && !user) {
       localStorage.removeItem("user_wishlist_cache");
-      setWishlistIds(getGuestWishlist());
+
+      const guestItems = getGuestWishlist();
+
+      if (guestItems.length === 0) {
+        setWishlistIds([]);
+        return;
+      }
+
+      // Drop wished products that were deleted from the catalogue since they
+      // were saved.
+      try {
+        const products = await getProducts();
+        const liveIds = new Set(
+          (products || []).map((product) => String(product._id))
+        );
+
+        if (liveIds.size > 0) {
+          const validIds = guestItems.filter((id) =>
+            liveIds.has(String(id))
+          );
+
+          if (validIds.length !== guestItems.length) {
+            setGuestWishlistStorage(validIds);
+          }
+
+          setWishlistIds(validIds);
+          return;
+        }
+      } catch (error) {
+        console.error("Guest wishlist validation error", error);
+      }
+
+      setWishlistIds(guestItems);
       return;
     }
 
@@ -130,6 +163,18 @@ export const WishlistProvider = ({ children }) => {
 
   useEffect(() => {
     fetchWishlist();
+  }, [fetchWishlist]);
+
+  useEffect(() => {
+    const handleWishlistChange = () => {
+      fetchWishlist();
+    };
+
+    window.addEventListener("wishlistChanged", handleWishlistChange);
+
+    return () => {
+      window.removeEventListener("wishlistChanged", handleWishlistChange);
+    };
   }, [fetchWishlist]);
 
   const isWished = (productId) => {

@@ -241,7 +241,7 @@ const AddProduct = () => {
             const config = getAuthConfig();
 
             const response = await axios.get(
-                "http://localhost:5000/products",
+                "https://koly-server.vercel.app/products",
                 config
             );
 
@@ -1035,7 +1035,7 @@ const AddProduct = () => {
 
             const response =
                 await axios.post(
-                    "http://localhost:5000/products",
+                    "https://koly-server.vercel.app/products",
                     formData,
                     config
                 );

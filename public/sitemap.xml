@@ -24,33 +24,75 @@
 
   <!-- Category Pages -->
   <url>
-    <loc>https://www.rtsbd.com/category/seeds</loc>
+    <loc>https://www.rtsbd.com/category/Laptop</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.rtsbd.com/category/plants</loc>
+    <loc>https://www.rtsbd.com/category/Desktop</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.rtsbd.com/category/vegetables</loc>
+    <loc>https://www.rtsbd.com/category/Printer</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.rtsbd.com/category/toys</loc>
+    <loc>https://www.rtsbd.com/category/CCTV</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.rtsbd.com/category/clothes</loc>
+    <loc>https://www.rtsbd.com/category/Router</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.rtsbd.com/category/cosmetic</loc>
+    <loc>https://www.rtsbd.com/category/Monitor</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rtsbd.com/category/Accessories</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rtsbd.com/category/Gaming</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Service Pages -->
+  <url>
+    <loc>https://www.rtsbd.com/services/laptop-sales</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.rtsbd.com/services/desktop-solutions</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.rtsbd.com/services/cctv-solutions</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.rtsbd.com/services/networking-solutions</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.rtsbd.com/services/it-support-service</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.rtsbd.com/services/corporate-service</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

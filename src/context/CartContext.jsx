@@ -1,10 +1,11 @@
 import { createContext, useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import useUser from "../Hooks/useUser";
+import { getProducts } from "../services/catalogApi";
 
 export const CartContext = createContext();
 
-const API = "http://localhost:5000";
+const API = "https://koly-server.vercel.app";
 
 const getAuthConfig = () => {
   const token =
@@ -84,7 +85,39 @@ export const CartProvider = ({ children }) => {
 
     if (!token && !user) {
       localStorage.removeItem("user_cart_cache");
-      setCartItems(getGuestCart());
+
+      const guestItems = getGuestCart();
+
+      if (guestItems.length === 0) {
+        setCartItems([]);
+        return;
+      }
+
+      // Guest carts keep their own product snapshot, so drop entries whose
+      // product no longer exists in the catalogue.
+      try {
+        const products = await getProducts();
+        const liveIds = new Set(
+          (products || []).map((product) => String(product._id))
+        );
+
+        if (liveIds.size > 0) {
+          const validItems = guestItems.filter((item) =>
+            liveIds.has(String(item.productId))
+          );
+
+          if (validItems.length !== guestItems.length) {
+            setGuestCartStorage(validItems);
+          }
+
+          setCartItems(validItems);
+          return;
+        }
+      } catch (error) {
+        console.error("Guest cart validation error", error);
+      }
+
+      setCartItems(guestItems);
       return;
     }
 
@@ -135,6 +168,18 @@ export const CartProvider = ({ children }) => {
 
   useEffect(() => {
     fetchCart();
+  }, [fetchCart]);
+
+  useEffect(() => {
+    const handleCartChange = () => {
+      fetchCart();
+    };
+
+    window.addEventListener("cartChanged", handleCartChange);
+
+    return () => {
+      window.removeEventListener("cartChanged", handleCartChange);
+    };
   }, [fetchCart]);
 
   const isInCart = (productId) => {

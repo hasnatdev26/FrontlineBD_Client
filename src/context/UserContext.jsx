@@ -93,7 +93,7 @@ export const UserProvider = ({ children }) => {
       };
 
       const response = await axios.get(
-        "http://localhost:5000/profile",
+        "https://koly-server.vercel.app/profile",
         config
       );
 
@@ -137,7 +137,7 @@ export const UserProvider = ({ children }) => {
       }
 
       await axios.get(
-        "http://localhost:5000/logout",
+        "https://koly-server.vercel.app/logout",
         config
       );
     } catch (error) {

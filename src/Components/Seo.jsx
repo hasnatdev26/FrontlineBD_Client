@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { getService } from "../Pages/Services/servicesData";
 
 const SITE_URL = "https://www.rtsbd.com";
 const BRAND = "Real Tech Solutions";
 const DEFAULT_TITLE = `${BRAND} | Computers, CCTV & Accessories`;
+const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 const DEFAULT_DESCRIPTION =
     "Shop laptops, desktops, printers, CCTV, routers, monitors and gaming accessories at Real Tech Solutions.";
 
@@ -40,6 +42,16 @@ const getPageMetadata = (pathname) => {
     if (pathname.startsWith("/category/")) {
         const category = decodeURIComponent(pathname.split("/").pop() || "Products");
         return { title: `${category} | ${BRAND}`, description: `Shop ${category} products at ${BRAND}.` };
+    }
+    if (pathname.startsWith("/services/")) {
+        const service = getService(pathname.split("/").pop() || "");
+
+        if (service) {
+            return {
+                title: `${service.name} | ${BRAND}`,
+                description: service.description,
+            };
+        }
     }
     if (pathname === "/search") {
         return { title: `Search Products | ${BRAND}`, noIndex: true };
@@ -112,6 +124,14 @@ const updateBreadcrumbs = (pathname) => {
             "name": "Product Details",
             "item": `${SITE_URL}${pathname}`
         });
+    } else if (pathname.startsWith("/services/")) {
+        const service = getService(pathname.split("/").pop() || "");
+        items.push({
+            "@type": "ListItem",
+            "position": 2,
+            "name": service?.name || "Service Details",
+            "item": `${SITE_URL}${pathname}`
+        });
     } else if (pathname === "/about") {
         items.push({
             "@type": "ListItem",
@@ -152,8 +172,10 @@ const Seo = () => {
         setMeta('meta[property="og:title"]', ["property", "og:title"], title);
         setMeta('meta[property="og:description"]', ["property", "og:description"], description);
         setMeta('meta[property="og:url"]', ["property", "og:url"], canonicalUrl);
+        setMeta('meta[property="og:image"]', ["property", "og:image"], DEFAULT_IMAGE);
         setMeta('meta[name="twitter:title"]', ["name", "twitter:title"], title);
         setMeta('meta[name="twitter:description"]', ["name", "twitter:description"], description);
+        setMeta('meta[name="twitter:image"]', ["name", "twitter:image"], DEFAULT_IMAGE);
 
         let canonical = document.head.querySelector('link[rel="canonical"]');
         if (!canonical) {

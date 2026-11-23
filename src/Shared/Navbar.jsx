@@ -333,7 +333,7 @@ const Navbar = () => {
                                                 className="flex w-full items-center gap-3 px-3 py-2 text-left transition hover:bg-[#2563EB]/5"
                                             >
                                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-gray-50">
-                                                    {product.images?.[0] ? <img src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`} alt="" className="h-full w-full object-contain" /> : <span className="text-xs text-gray-400">No image</span>}
+                                                    {product.images?.[0] ? <img src={product.images[0].startsWith("http") ? product.images[0] : `https://koly-server.vercel.app${product.images[0]}`} alt="" className="h-full w-full object-contain" /> : <span className="text-xs text-gray-400">No image</span>}
                                                 </div>
                                                 <span className="min-w-0"><span className="block truncate text-sm font-medium text-gray-800">{product.productName}</span><span className="block truncate text-xs text-gray-500">{product.category}</span></span>
                                             </button>

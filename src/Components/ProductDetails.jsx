@@ -189,7 +189,7 @@ const ProductDetails = () => {
                 }
 
                 const response = await axios.get(
-                    `http://localhost:5000/products/${id}`
+                    `https://koly-server.vercel.app/products/${id}`
                 );
 
                 const foundProduct = response.data?.product;
@@ -298,7 +298,7 @@ const ProductDetails = () => {
             setReviewsLoading(true);
 
             const response = await axios.get(
-                `http://localhost:5000/products/${id}/reviews`
+                `https://koly-server.vercel.app/products/${id}/reviews`
             );
 
             const data = response.data || {};
@@ -358,7 +358,7 @@ const ProductDetails = () => {
                 setRelatedLoading(true);
 
                 const response = await axios.get(
-                    "http://localhost:5000/products"
+                    "https://koly-server.vercel.app/products"
                 );
 
                 if (!isMounted) return;
@@ -440,6 +440,110 @@ const ProductDetails = () => {
         };
     }, [product, id]);
 
+
+    // ================= DYNAMIC SEO =================
+
+    useEffect(() => {
+        if (!product) return;
+
+        const name = String(product.productName || "").trim();
+        if (!name) return;
+
+        const baseUrl = "https://www.rtsbd.com";
+        const apiBase = "https://koly-server.vercel.app";
+        const pageUrl = `${baseUrl}/product/${id}`;
+        const price = Number(
+            product.discountedPrice ?? product.price ?? 0
+        );
+        const imageList = Array.isArray(product.images)
+            ? product.images.filter(Boolean)
+            : [];
+        const resolveImage = (value) =>
+            /^https?:\/\//.test(value) ? value : `${apiBase}${value}`;
+        const primaryImage = imageList.length
+            ? resolveImage(imageList[0])
+            : `${baseUrl}/og-image.jpg`;
+        const plainDescription = String(product.description || "")
+            .replace(/<[^>]*>/g, " ")
+            .replace(/&nbsp;/g, " ")
+            .replace(/&amp;/g, "&")
+            .replace(/&quot;/g, '"')
+            .replace(/\s+/g, " ")
+            .trim();
+
+        const description = (
+            plainDescription || `${name} available at Real Tech Solutions.`
+        ).slice(0, 160);
+
+        const setMeta = (selector, attribute, value) => {
+            let element = document.head.querySelector(selector);
+            if (!element) {
+                element = document.createElement("meta");
+                element.setAttribute(attribute[0], attribute[1]);
+                document.head.appendChild(element);
+            }
+            element.setAttribute("content", value);
+        };
+
+        document.title = `${name} | Real Tech Solutions`;
+        setMeta('meta[name="description"]', ["name", "description"], description);
+        setMeta('meta[property="og:title"]', ["property", "og:title"], name);
+        setMeta('meta[property="og:description"]', ["property", "og:description"], description);
+        setMeta('meta[property="og:url"]', ["property", "og:url"], pageUrl);
+        setMeta('meta[property="og:image"]', ["property", "og:image"], primaryImage);
+        setMeta('meta[name="twitter:title"]', ["name", "twitter:title"], name);
+        setMeta('meta[name="twitter:description"]', ["name", "twitter:description"], description);
+        setMeta('meta[name="twitter:image"]', ["name", "twitter:image"], primaryImage);
+
+        let canonical = document.head.querySelector('link[rel="canonical"]');
+        if (!canonical) {
+            canonical = document.createElement("link");
+            canonical.setAttribute("rel", "canonical");
+            document.head.appendChild(canonical);
+        }
+        canonical.setAttribute("href", pageUrl);
+
+        const schema = {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name,
+            image: imageList.map(resolveImage),
+            description,
+            sku: String(product.productId || product._id || id),
+            category: product.category || undefined,
+            brand: {
+                "@type": "Brand",
+                name: "Real Tech Solutions",
+            },
+            offers: {
+                "@type": "Offer",
+                url: pageUrl,
+                priceCurrency: "BDT",
+                price: Number.isFinite(price) ? price : undefined,
+                availability:
+                    Number(product.quantity) > 0
+                        ? "https://schema.org/InStock"
+                        : "https://schema.org/OutOfStock",
+                itemCondition: "https://schema.org/NewCondition",
+            },
+        };
+
+        const schemaId = "product-jsonld";
+        let script = document.head.querySelector(
+            `script[data-id="${schemaId}"]`
+        );
+        if (!script) {
+            script = document.createElement("script");
+            script.setAttribute("type", "application/ld+json");
+            script.setAttribute("data-id", schemaId);
+            document.head.appendChild(script);
+        }
+        script.textContent = JSON.stringify(schema);
+
+        return () => {
+            script?.remove();
+        };
+    }, [product, id]);
 
     // ================= AUTO IMAGE SLIDER =================
 
@@ -684,7 +788,7 @@ const ProductDetails = () => {
     // ================= IMAGE URL =================
 
     const currentImage = images[selectedImage]
-        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `http://localhost:5000${images[selectedImage]}`)
+        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `https://koly-server.vercel.app${images[selectedImage]}`)
         : null;
 
 
@@ -858,7 +962,7 @@ const ProductDetails = () => {
             };
 
             const response = await axios.post(
-                "http://localhost:5000/product-questions",
+                "https://koly-server.vercel.app/product-questions",
                 questionData
             );
 
@@ -946,7 +1050,7 @@ const ProductDetails = () => {
             setReviewSubmitting(true);
 
             const response = await axios.post(
-                `http://localhost:5000/products/${id}/reviews`,
+                `https://koly-server.vercel.app/products/${id}/reviews`,
                 { rating: reviewRating, comment: trimmedComment },
                 { withCredentials: true }
             );
@@ -1022,7 +1126,7 @@ const ProductDetails = () => {
             setDeletingReviewId(review._id);
 
             await axios.delete(
-                `http://localhost:5000/products/${id}/reviews/${review._id}`,
+                `https://koly-server.vercel.app/products/${id}/reviews/${review._id}`,
                 { withCredentials: true }
             );
 
@@ -1212,7 +1316,7 @@ const ProductDetails = () => {
                                         const thumbnailUrl =
                                             image && (image.startsWith("http://") || image.startsWith("https://"))
                                                 ? image
-                                                : `http://localhost:5000${image}`;
+                                                : `https://koly-server.vercel.app${image}`;
 
                                         return (
                                             <button
@@ -1912,17 +2016,47 @@ const ProductDetails = () => {
                         parsedSpecifications.length > 0 && (
                             <div className="p-4 sm:p-7">
                                 <div className="border border-gray-200 bg-white shadow-sm overflow-hidden">
-                                    <div className="bg-gray-50/80 px-4 sm:px-6 py-3 border-b border-gray-200 flex items-center justify-between">
+                                    <div className="bg-gray-50/80 px-4 sm:px-6 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                                         <h3 className="font-bold text-gray-900 text-sm sm:text-base">
                                             Specification
                                         </h3>
-                                        <span className="text-xs font-medium text-gray-500">
+                                        <span className="text-[11px] sm:text-xs font-medium text-gray-500">
                                             {totalSpecCount} Details Across{" "}
                                             {parsedSpecifications.length} Categories
                                         </span>
                                     </div>
 
-                                    <div className="overflow-x-auto">
+                                    {/* Phones: stacked groups, no cramped table columns */}
+                                    <div className="divide-y divide-gray-200 md:hidden">
+                                        {parsedSpecifications.map(
+                                            (group, groupIndex) => (
+                                                <div key={groupIndex}>
+                                                    <div className="bg-gray-50/60 px-4 py-2.5 text-sm font-bold text-gray-900">
+                                                        {group.groupName}
+                                                    </div>
+                                                    <dl className="divide-y divide-gray-100">
+                                                        {group.fields.map(
+                                                            (field, fieldIndex) => (
+                                                                <div
+                                                                    key={fieldIndex}
+                                                                    className="px-4 py-2.5"
+                                                                >
+                                                                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                                                                        {field.key}
+                                                                    </dt>
+                                                                    <dd className="mt-0.5 text-sm text-gray-800 break-words">
+                                                                        {field.value}
+                                                                    </dd>
+                                                                </div>
+                                                            )
+                                                        )}
+                                                    </dl>
+                                                </div>
+                                            )
+                                        )}
+                                    </div>
+
+                                    <div className="hidden overflow-x-auto md:block">
                                         <table className="w-full text-left text-sm border-collapse">
                                             <tbody>
                                                 {parsedSpecifications.map(

@@ -2,8 +2,8 @@ import axios from "axios";
 
 const API = import.meta.env.VITE_API_URL || (
     import.meta.env.DEV
-        ? "http://localhost:5000"
-        : "http://localhost:5000"
+        ? "https://koly-server.vercel.app"
+        : "https://koly-server.vercel.app"
 );
 const CACHE_DURATION = 2 * 60 * 1000;
 
@@ -57,6 +57,52 @@ if (typeof window !== "undefined") {
         }
     });
 }
+
+// Guest carts store { productId }, wishlists store the bare id. Both shapes are
+// filtered here so a deleted product does not survive in localStorage.
+const dropProductId = (list, id) => {
+    if (!Array.isArray(list)) return list;
+
+    return list.filter(
+        (item) => String(item?.productId ?? item) !== id
+    );
+};
+
+const pruneStorageKey = (key, id) => {
+    const raw = localStorage.getItem(key);
+    if (!raw) return;
+
+    const parsed = JSON.parse(raw);
+    const pruned = dropProductId(parsed, id);
+    const next = JSON.stringify(pruned);
+
+    if (next !== raw) {
+        localStorage.setItem(key, next);
+    }
+};
+
+export const removeProductFromStorage = (productId) => {
+    if (typeof window === "undefined" || !productId) return;
+
+    const id = String(productId);
+    const keys = [
+        "guest_cart",
+        "user_cart_cache",
+        "guest_wishlist",
+        "user_wishlist_cache",
+    ];
+
+    keys.forEach((key) => {
+        try {
+            pruneStorageKey(key, id);
+        } catch {
+            // ignore
+        }
+    });
+
+    window.dispatchEvent(new Event("cartChanged"));
+    window.dispatchEvent(new Event("wishlistChanged"));
+};
 
 // Home sections mount together. This shares their request, rather than making
 // one identical /products request for every section.

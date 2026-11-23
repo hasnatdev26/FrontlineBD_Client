@@ -5,8 +5,8 @@ import { services } from "./servicesData";
 
 const ServicesSection = () => {
     return (
-        <section id="services" className="px-4 pb-8">
-            <div className="mx-auto max-w-7xl">
+        <section id="services" className="w-full px-4 pb-8">
+            <div className="mx-auto w-full max-w-7xl">
                 <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800 sm:text-3xl">
                         Our Services
@@ -18,7 +18,7 @@ const ServicesSection = () => {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                <div className="grid auto-rows-fr grid-cols-2 gap-4 md:grid-cols-3">
                     {services.map((service) => (
                         <div
                             key={service.slug}
@@ -37,13 +37,15 @@ const ServicesSection = () => {
                                     {service.tagline}
                                 </p>
 
-                                <Link
-                                    to={`/services/${service.slug}`}
-                                    className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-[#2563EB] px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#1D4ED8] sm:text-sm"
-                                >
-                                    View Details
-                                    <ArrowRight size={15} />
-                                </Link>
+                                <div className="mt-auto pt-4">
+                                    <Link
+                                        to={`/services/${service.slug}`}
+                                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-[#2563EB] px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#1D4ED8] sm:text-sm"
+                                    >
+                                        View Details
+                                        <ArrowRight size={15} />
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     ))}

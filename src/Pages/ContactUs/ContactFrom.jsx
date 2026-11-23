@@ -65,7 +65,7 @@ const ContactFrom = () => {
             setSubmitting(true);
 
             const response = await axios.post(
-                "http://localhost:5000/contact-us",
+                "https://koly-server.vercel.app/contact-us",
                 formData
             );
 
