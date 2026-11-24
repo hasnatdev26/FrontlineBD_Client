@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { NavLink, useLocation } from "react-router-dom";
 import useCart from "../Hooks/useCart";
+import { mergeWithDefaults } from "../utils/categories";
 
 const PRIMARY = "#2563EB";
 const MobileBottom = () => {
@@ -69,7 +70,9 @@ const MobileBottom = () => {
                     `${apiBase}/categories`
                 );
 
-                setCategories(response.data?.categories || []);
+                setCategories(
+                    mergeWithDefaults(response.data?.categories)
+                );
             } catch (error) {
                 console.error("CATEGORY ERROR:", error);
                 setCategories([]);

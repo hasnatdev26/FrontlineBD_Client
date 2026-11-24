@@ -206,6 +206,9 @@ const AddProduct = () => {
         { name: "Monitor" },
         { name: "Accessories" },
         { name: "Gaming" },
+        { name: "Display" },
+        { name: "Office Equipment" },
+        { name: "Gadgets" },
     ];
 
     // =====================================================

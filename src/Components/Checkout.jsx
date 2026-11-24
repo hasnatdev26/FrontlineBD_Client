@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
-import scanner from "../assets/CheakOut/paypalScan.jpeg";
 
 import {
     ArrowLeft,
@@ -18,14 +17,95 @@ import {
 
 import useCart from "../Hooks/useCart";
 import useUser from "../Hooks/useUser";
+import {
+    DELIVERY_CHARGE_INSIDE_CHATTOGRAM,
+    DELIVERY_CHARGE_OUTSIDE_CHATTOGRAM,
+} from "../utils/delivery";
+import scanPayQr from "../assets/CheakOut/scaner.jpeg";
+import bkashLogo from "../assets/CheakOut/bkash.png";
+import nagadLogo from "../assets/CheakOut/nagad.jpg";
+import rocketLogo from "../assets/CheakOut/rocket.jfif";
 
 const API = "https://koly-server.vercel.app";
 
 // ============================================================
-// PAYPAL LOGO
+// PAYMENT METHODS
 // ============================================================
-const paypalLogo =
-    "https://i.ibb.co.com/W4BV1DVQ/Chat-GPT-Image-Sep-10-2026-10-25-01-AM.png";
+const PAYMENT_METHODS = [
+    { id: "bkash", name: "bKash", logo: bkashLogo },
+    { id: "rocket", name: "Rocket", logo: rocketLogo },
+    { id: "nagad", name: "Nagad", logo: nagadLogo },
+];
+
+// ============================================================
+// BANGLADESH DISTRICTS
+// ============================================================
+const BD_DISTRICTS = [
+    "Dhaka",
+    "Gazipur",
+    "Narayanganj",
+    "Narsingdi",
+    "Manikganj",
+    "Munshiganj",
+    "Faridpur",
+    "Gopalganj",
+    "Madaripur",
+    "Rajbari",
+    "Shariatpur",
+    "Chattogram",
+    "Cox's Bazar",
+    "Cumilla",
+    "Brahmanbaria",
+    "Chandpur",
+    "Feni",
+    "Noakhali",
+    "Lakshmipur",
+    "Khagrachhari",
+    "Rangamati",
+    "Bandarban",
+    "Sylhet",
+    "Moulvibazar",
+    "Habiganj",
+    "Sunamganj",
+    "Rajshahi",
+    "Natore",
+    "Naogaon",
+    "Chapainawabganj",
+    "Pabna",
+    "Sirajganj",
+    "Bogura",
+    "Joypurhat",
+    "Rangpur",
+    "Dinajpur",
+    "Thakurgaon",
+    "Panchagarh",
+    "Nilphamari",
+    "Lalmonirhat",
+    "Kurigram",
+    "Gaibandha",
+    "Khulna",
+    "Bagerhat",
+    "Satkhira",
+    "Jashore",
+    "Narail",
+    "Magura",
+    "Jhenaidah",
+    "Kushtia",
+    "Chuadanga",
+    "Meherpur",
+    "Barishal",
+    "Patuakhali",
+    "Bhola",
+    "Pirojpur",
+    "Barguna",
+    "Jhalokati",
+    "Mymensingh",
+    "Jamalpur",
+    "Sherpur",
+    "Netrokona",
+    "Tangail",
+    "Kishoreganj",
+];
 
 // ============================================================
 // PRODUCT PRICE
@@ -99,37 +179,34 @@ const Checkout = () => {
         refetchCart,
     } = useCart();
 
-    const [globalDeliveryCharge, setGlobalDeliveryCharge] = useState(0);
+    // ========================================================
+    // MINIMUM LOADING TIME (2s)
+    // ========================================================
+    const [pageReady, setPageReady] = useState(false);
 
     useEffect(() => {
-        axios
-            .get(`${API}/settings/delivery-charge`)
-            .then((response) => {
-                setGlobalDeliveryCharge(
-                    Math.max(0, Number(response.data?.deliveryCharge) || 0)
-                );
-            })
-            .catch((error) => {
-                console.error("Get delivery charge error:", error);
-            });
+        const timer = setTimeout(() => {
+            setPageReady(true);
+        }, 2000);
 
-        const deliveryChargeStream = new EventSource(
-            `${API}/settings/delivery-charge/stream`
-        );
-
-        deliveryChargeStream.onmessage = (event) => {
-            try {
-                const data = JSON.parse(event.data);
-                setGlobalDeliveryCharge(
-                    Math.max(0, Number(data?.deliveryCharge) || 0)
-                );
-            } catch (error) {
-                console.error("Invalid delivery charge update:", error);
-            }
-        };
-
-        return () => deliveryChargeStream.close();
+        return () => clearTimeout(timer);
     }, []);
+
+    const [deliveryArea, setDeliveryArea] = useState("inside");
+
+    const [district, setDistrict] = useState("");
+
+    const handleDistrictChange = (event) => {
+        const value = event.target.value;
+
+        setDistrict(value);
+
+        if (value) {
+            setDeliveryArea(
+                value === "Chattogram" ? "inside" : "outside"
+            );
+        }
+    };
 
     // ========================================================
     // SINGLE PRODUCT
@@ -158,16 +235,16 @@ const Checkout = () => {
     // ========================================================
     // PAYMENT
     // ========================================================
-    const paymentMethod = "paypal";
+    const [paymentMethod, setPaymentMethod] =
+        useState("bkash");
+
+    const selectedMethod =
+        PAYMENT_METHODS.find(
+            (method) => method.id === paymentMethod
+        ) || PAYMENT_METHODS[0];
 
     const [transactionId, setTransactionId] =
         useState("");
-
-    // ========================================================
-    // PAYPAL SCANNER MODAL
-    // ========================================================
-    const [openScanner, setOpenScanner] =
-        useState(false);
 
     // ========================================================
     // SUBMITTING
@@ -278,38 +355,14 @@ const Checkout = () => {
         );
     }, [items]);
 
-    const deliveryCharge = globalDeliveryCharge;
+    const deliveryCharge =
+        deliveryArea === "outside"
+            ? DELIVERY_CHARGE_OUTSIDE_CHATTOGRAM
+            : DELIVERY_CHARGE_INSIDE_CHATTOGRAM;
 
     const total = Number(
         (subtotal + deliveryCharge).toFixed(2)
     );
-
-    // ========================================================
-    // CLOSE SCANNER WITH ESCAPE
-    // ========================================================
-    useEffect(() => {
-        if (!openScanner) {
-            return;
-        }
-
-        const handleEscape = (event) => {
-            if (event.key === "Escape") {
-                setOpenScanner(false);
-            }
-        };
-
-        document.addEventListener(
-            "keydown",
-            handleEscape
-        );
-
-        return () => {
-            document.removeEventListener(
-                "keydown",
-                handleEscape
-            );
-        };
-    }, [openScanner]);
 
     // ========================================================
     // INPUT CHANGE
@@ -368,13 +421,27 @@ const Checkout = () => {
         }
 
         // ----------------------------------------------------
+        // DISTRICT
+        // ----------------------------------------------------
+        if (!district) {
+            await Swal.fire({
+                icon: "warning",
+                title: "District required",
+                text: "Please select your delivery district.",
+                confirmButtonColor: "#2563EB",
+            });
+
+            return;
+        }
+
+        // ----------------------------------------------------
         // TRANSACTION ID
         // ----------------------------------------------------
         if (!transactionId.trim()) {
             await Swal.fire({
                 icon: "warning",
                 title: "Transaction ID required",
-                text: "Please enter your PayPal transaction ID after completing the payment.",
+                text: `Please enter your ${selectedMethod.name} transaction ID after completing the payment.`,
                 confirmButtonColor: "#2563EB",
             });
 
@@ -383,6 +450,12 @@ const Checkout = () => {
 
         try {
             setSubmitting(true);
+
+            const fullAddress = address
+                .toLowerCase()
+                .includes(district.toLowerCase())
+                ? address
+                : `${address}, ${district}`;
 
             // =================================================
             // SEND ORDER
@@ -443,7 +516,11 @@ const Checkout = () => {
                         // Manual address only
                         // Backend can use this if
                         // user changed/entered address.
-                        address,
+                        address: fullAddress,
+
+                        district,
+
+                        deliveryArea,
                     },
                     config
                 );
@@ -514,15 +591,82 @@ const Checkout = () => {
     // ========================================================
     if (
         userLoading ||
-        cartLoading
+        cartLoading ||
+        !pageReady
     ) {
         return (
             <main className="min-h-screen bg-gray-50 px-4 py-8 sm:py-10">
-                <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+                <div className="mx-auto w-full max-w-7xl">
 
-                    <div className="h-[650px] animate-pulse  bg-white" />
+                    <div className="h-4 w-14 animate-pulse bg-gray-200" />
 
-                    <div className="h-96 animate-pulse  bg-white" />
+                    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+
+                        {/* FORM SKELETON */}
+                        <div className="border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
+
+                            <div className="flex items-center gap-3 border-b border-gray-100 pb-5">
+
+                                <div className="h-11 w-11 animate-pulse bg-gray-100" />
+
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 w-28 animate-pulse bg-gray-100" />
+                                    <div className="h-3 w-44 animate-pulse bg-gray-100" />
+                                </div>
+
+                            </div>
+
+                            <div className="mt-7 grid gap-4 sm:grid-cols-2">
+                                {Array.from({ length: 3 }).map((_, index) => (
+                                    <div
+                                        key={index}
+                                        className="h-11 animate-pulse bg-gray-100"
+                                    />
+                                ))}
+                            </div>
+
+                            <div className="mt-8 space-y-4 border-t border-gray-100 pt-7">
+                                <div className="h-24 animate-pulse bg-gray-100" />
+                                <div className="h-11 animate-pulse bg-gray-100" />
+                                <div className="h-14 animate-pulse bg-gray-100" />
+                            </div>
+
+                            <div className="mt-8 h-12 animate-pulse bg-gray-200" />
+
+                        </div>
+
+                        {/* SUMMARY SKELETON */}
+                        <div className="border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+
+                            <div className="h-5 w-32 animate-pulse bg-gray-100" />
+
+                            <div className="mt-5 space-y-4">
+                                {Array.from({ length: 3 }).map((_, index) => (
+                                    <div
+                                        key={index}
+                                        className="flex gap-3"
+                                    >
+                                        <div className="h-16 w-16 shrink-0 animate-pulse bg-gray-100" />
+
+                                        <div className="flex-1 space-y-2">
+                                            <div className="h-3.5 w-full animate-pulse bg-gray-100" />
+                                            <div className="h-3 w-1/2 animate-pulse bg-gray-100" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="my-5 h-px bg-gray-100" />
+
+                            <div className="space-y-3">
+                                <div className="h-3.5 w-full animate-pulse bg-gray-100" />
+                                <div className="h-3.5 w-full animate-pulse bg-gray-100" />
+                                <div className="h-5 w-full animate-pulse bg-gray-100" />
+                            </div>
+
+                        </div>
+
+                    </div>
 
                 </div>
             </main>
@@ -887,6 +1031,137 @@ const Checkout = () => {
 
                             )}
 
+                            {/* =================================================
+                                DISTRICT
+                            ================================================== */}
+                            <div className="mt-6">
+
+                                <label className="text-sm font-medium text-gray-700">
+
+                                    District
+
+                                    <select
+                                        required
+                                        name="district"
+                                        value={district}
+                                        onChange={handleDistrictChange}
+                                        className="mt-2 h-11 w-full cursor-pointer border border-gray-300 bg-white px-3 text-sm text-gray-800 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
+                                    >
+
+                                        <option value="" disabled>
+                                            Select your district
+                                        </option>
+
+                                        {BD_DISTRICTS.map((name) => (
+                                            <option
+                                                key={name}
+                                                value={name}
+                                            >
+                                                {name}
+                                            </option>
+                                        ))}
+
+                                    </select>
+
+                                </label>
+
+                                <p className="mt-2 text-xs text-gray-500">
+                                    Delivery charge is applied automatically
+                                    based on your district.
+                                </p>
+
+                            </div>
+
+                            {/* =================================================
+                                DELIVERY AREA
+                            ================================================== */}
+                            <div className="mt-6">
+
+                                <p className="text-sm font-medium text-gray-700">
+                                    Delivery area
+                                </p>
+
+                                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+
+                                    <label
+                                        className={`flex cursor-pointer items-center justify-between gap-3 border px-4 py-3 text-sm transition ${
+                                            deliveryArea === "inside"
+                                                ? "border-[#2563EB] bg-[#2563EB]/5"
+                                                : "border-gray-300 bg-white hover:border-[#2563EB]/50"
+                                        }`}
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <input
+                                                type="radio"
+                                                name="deliveryArea"
+                                                value="inside"
+                                                required
+                                                checked={
+                                                    deliveryArea ===
+                                                    "inside"
+                                                }
+                                                onChange={(event) =>
+                                                    setDeliveryArea(
+                                                        event.target.value
+                                                    )
+                                                }
+                                                className="h-4 w-4 accent-[#2563EB]"
+                                            />
+
+                                            <span className="font-medium text-gray-800">
+                                                Inside Chattogram
+                                            </span>
+                                        </span>
+
+                                        <span className="font-bold text-[#2563EB]">
+                                            ৳
+                                            {
+                                                DELIVERY_CHARGE_INSIDE_CHATTOGRAM
+                                            }
+                                        </span>
+                                    </label>
+
+                                    <label
+                                        className={`flex cursor-pointer items-center justify-between gap-3 border px-4 py-3 text-sm transition ${
+                                            deliveryArea === "outside"
+                                                ? "border-[#2563EB] bg-[#2563EB]/5"
+                                                : "border-gray-300 bg-white hover:border-[#2563EB]/50"
+                                        }`}
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <input
+                                                type="radio"
+                                                name="deliveryArea"
+                                                value="outside"
+                                                checked={
+                                                    deliveryArea ===
+                                                    "outside"
+                                                }
+                                                onChange={(event) =>
+                                                    setDeliveryArea(
+                                                        event.target.value
+                                                    )
+                                                }
+                                                className="h-4 w-4 accent-[#2563EB]"
+                                            />
+
+                                            <span className="font-medium text-gray-800">
+                                                Outside Chattogram
+                                            </span>
+                                        </span>
+
+                                        <span className="font-bold text-[#2563EB]">
+                                            ৳
+                                            {
+                                                DELIVERY_CHARGE_OUTSIDE_CHATTOGRAM
+                                            }
+                                        </span>
+                                    </label>
+
+                                </div>
+
+                            </div>
+
                         </section>
 
                         {/* =================================================
@@ -899,91 +1174,101 @@ const Checkout = () => {
                             </h2>
 
                             <p className="mt-1 text-xs text-gray-500">
-                                Pay securely using PayPal.
+                                Send the total to our official number using any
+                                of the methods below.
                             </p>
 
-                            <div className="mt-5  border border-[#0070ba]/20 bg-[#0070ba]/5 p-5">
+                            <div className="mt-5 grid gap-3 sm:grid-cols-3">
 
-                                <div className="flex items-center gap-3">
+                                {PAYMENT_METHODS.map((method) => {
+                                    const active =
+                                        paymentMethod === method.id;
 
-                                    {/* PAYPAL LOGO */}
-                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden  border border-gray-200 bg-white">
-                                        <img
-                                            src={paypalLogo}
-                                            alt="PayPal"
-                                            className="h-full w-full object-contain p-1.5"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <h3 className="text-sm font-bold text-gray-900">
-                                            PayPal payment
-                                        </h3>
-
-                                        <p className="mt-1 text-xs text-gray-500">
-                                            Send payment to{" "}
-                                            <span className="font-semibold text-gray-800">
-                                                jafarcybd@gmail.com
-                                            </span>
-                                        </p>
-                                    </div>
-
-                                </div>
-
-                                <div className="mt-5 grid gap-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center">
-
-                                    {/* PAYPAL QR CODE */}
-                                    <div className="flex justify-center">
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setOpenScanner(true)
-                                            }
-                                            className="group cursor-pointer bg-white p-2"
-                                            aria-label="Open PayPal QR code"
+                                    return (
+                                        <label
+                                            key={method.id}
+                                            className={`flex cursor-pointer items-center gap-2 border px-4 py-3 transition ${
+                                                active
+                                                    ? "border-[#2563EB] bg-[#2563EB]/5"
+                                                    : "border-gray-300 bg-white hover:border-[#2563EB]/50"
+                                            }`}
                                         >
-                                            <img
-                                                src={scanner}
-                                                alt="PayPal payment QR code"
-                                                className="w-40 border border-gray-300 bg-white p-2 transition-transform duration-200 group-hover:scale-105"
-                                            />
-
-                                            <p className="mt-2 text-center text-[11px] font-medium text-gray-500">
-                                                Click to enlarge
-                                            </p>
-                                        </button>
-                                    </div>
-
-                                    <div>
-
-                                        <p className="text-xs leading-5 text-gray-600">
-                                            Scan the QR code to pay with PayPal. After payment, enter the transaction ID below so we can verify your order.
-                                        </p>
-
-                                        <label className="mt-4 block text-sm font-medium text-gray-700">
-
-                                            PayPal transaction ID
-
                                             <input
-                                                required
-                                                type="text"
-                                                value={
-                                                    transactionId
-                                                }
+                                                type="radio"
+                                                name="paymentMethod"
+                                                value={method.id}
+                                                checked={active}
                                                 onChange={(event) =>
-                                                    setTransactionId(
+                                                    setPaymentMethod(
                                                         event.target.value
                                                     )
                                                 }
-                                                placeholder="Enter your transaction ID"
-                                                className="mt-2 h-11 w-full  border border-gray-300 px-3 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
+                                                className="h-4 w-4 accent-[#2563EB]"
                                             />
 
+                                            <span className="flex h-9 flex-1 items-center justify-center px-2">
+                                                <img
+                                                    src={method.logo}
+                                                    alt={method.name}
+                                                    className="h-full w-auto max-w-full object-contain"
+                                                />
+                                            </span>
                                         </label>
+                                    );
+                                })}
 
-                                    </div>
+                            </div>
 
+                            <div className="mt-5 border border-gray-200 bg-white p-5">
+
+                                <p className="text-xs leading-5 text-gray-600">
+                                    Send{" "}
+                                    <span className="font-semibold text-gray-800">
+                                        ৳{total.toFixed(2)}
+                                    </span>{" "}
+                                    using{" "}
+                                    <span className="font-semibold text-gray-800">
+                                        {selectedMethod.name}
+                                    </span>
+                                    , or scan the QR below with any bank app or
+                                    MFS app, then enter the transaction ID so
+                                    we can verify your order.
+                                </p>
+
+                                <div className="mt-4 flex flex-col items-center gap-3 bg-gray-50 px-4 py-5">
+                                    <img
+                                        src={scanPayQr}
+                                        alt="Scan and pay QR — bKash, Rocket, Nagad, bank apps"
+                                        className="w-full max-w-[230px]"
+                                    />
+
+                                    <p className="text-center text-xs leading-5 text-gray-500">
+                                        Scan with bKash, Rocket, Nagad or any
+                                        bank app to pay{" "}
+                                        <span className="font-semibold text-gray-800">
+                                            ৳{total.toFixed(2)}
+                                        </span>
+                                    </p>
                                 </div>
+
+                                <label className="mt-4 block text-sm font-medium text-gray-700">
+
+                                    {selectedMethod.name} transaction ID
+
+                                    <input
+                                        required
+                                        type="text"
+                                        value={transactionId}
+                                        onChange={(event) =>
+                                            setTransactionId(
+                                                event.target.value
+                                            )
+                                        }
+                                        placeholder="Enter your transaction ID"
+                                        className="mt-2 h-11 w-full  border border-gray-300 px-3 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
+                                    />
+
+                                </label>
 
                             </div>
 
@@ -1021,7 +1306,7 @@ const Checkout = () => {
 
                             {submitting
                                 ? "Placing order..."
-                                : "Place PayPal Order"}
+                                : "Place Order"}
 
                             {!submitting && (
                                 <CheckCircle2
@@ -1196,15 +1481,11 @@ const Checkout = () => {
 
                                 <span className="flex items-center gap-2 text-sm font-semibold text-gray-800">
 
-                                    <span className="flex h-6 w-6 items-center justify-center overflow-hidden  bg-white">
-                                        <img
-                                            src={paypalLogo}
-                                            alt="PayPal"
-                                            className="h-full w-full object-contain p-1"
-                                        />
-                                    </span>
-
-                                    PayPal
+                                    <img
+                                        src={selectedMethod.logo}
+                                        alt={selectedMethod.name}
+                                        className="h-7 w-auto max-w-[80px] object-contain"
+                                    />
 
                                 </span>
 
@@ -1235,69 +1516,6 @@ const Checkout = () => {
                 </div>
 
             </div>
-
-            {/* ========================================================
-                PAYPAL QR CODE MODAL
-            ======================================================== */}
-            {openScanner && (
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="PayPal QR code"
-                    onClick={() => setOpenScanner(false)}
-                    className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-4"
-                >
-                    <div
-                        onClick={(event) =>
-                            event.stopPropagation()
-                        }
-                        className="relative w-full max-w-lg border border-gray-200 bg-white p-4 shadow-2xl sm:p-6"
-                    >
-                        {/* CLOSE BUTTON */}
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setOpenScanner(false)
-                            }
-                            aria-label="Close QR code"
-                            className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center border border-gray-300 bg-white text-2xl leading-none text-gray-700 transition hover:bg-gray-100"
-                        >
-                            ×
-                        </button>
-
-                        {/* MODAL HEADER */}
-                        <div className="border-b border-gray-200 pb-4 pr-10">
-                            <h3 className="text-base font-bold text-gray-900">
-                                PayPal QR Code
-                            </h3>
-
-                            <p className="mt-1 text-xs text-gray-500">
-                                Scan the QR code to complete your payment.
-                            </p>
-                        </div>
-
-                        {/* LARGE QR */}
-                        <div className="flex justify-center py-6">
-                            <img
-                                src={scanner}
-                                alt="Large PayPal payment QR code"
-                                className="max-h-[70vh] w-full max-w-[520px] object-contain border border-gray-200 bg-white p-3"
-                            />
-                        </div>
-
-                        {/* PAYMENT ACCOUNT */}
-                        <div className="border-t border-gray-200 pt-4 text-center">
-                            <p className="text-xs text-gray-500">
-                                PayPal account
-                            </p>
-
-                            <p className="mt-1 text-sm font-bold text-gray-900">
-                                jafarcybd@gmail.com
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            )}
 
         </main>
     );

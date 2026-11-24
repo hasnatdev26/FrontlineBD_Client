@@ -6,7 +6,6 @@ const PRIMARY = "#2563EB";
 
 const Footer = () => {
   const { pathname } = useLocation();
-
   const isHomePage = pathname === "/";
 
   const quickLinks = [
@@ -20,82 +19,39 @@ const Footer = () => {
     {
       type: "address",
       icon: (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className="h-[18px] w-[18px]"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0Z"
-          />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-[18px] w-[18px]">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0Z" />
           <circle cx="12" cy="10" r="3" />
         </svg>
       ),
       text: "Shop#22-23, 1st Floor, Central Shopping Complex, GEC Circle, Chattogram, Bangladesh",
     },
-
     {
       type: "phone",
       icon: (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className="h-[18px] w-[18px]"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"
-          />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-[18px] w-[18px]">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
         </svg>
       ),
       text: "01972129139",
-      href: "tel:01972129139",
+      href: "tel:+8801972129139",
     },
-
     {
       type: "phone",
       icon: (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className="h-[18px] w-[18px]"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"
-          />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-[18px] w-[18px]">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
         </svg>
       ),
       text: "09619129139",
       href: "tel:09619129139",
     },
-
     {
       type: "email",
       icon: (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className="h-[18px] w-[18px]"
-        >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-[18px] w-[18px]">
           <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="m3 7 9 6 9-6"
-          />
+          <path strokeLinecap="round" strokeLinejoin="round" d="m3 7 9 6 9-6" />
         </svg>
       ),
       text: "info@rtsbd.com",
@@ -106,52 +62,28 @@ const Footer = () => {
   const socialLinks = [
     {
       name: "Facebook",
-      href: "https://www.facebook.com/profile.php?id=61575431671174",
+      href: "https://www.facebook.com/rtsolutionsbd/",
       icon: (
-        <svg
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          className="h-[18px] w-[18px]"
-        >
+        <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]">
           <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12Z" />
         </svg>
       ),
     },
-
     {
-      name: "Instagram",
-      href: "#",
+      name: "WhatsApp",
+      href: "https://wa.me/880197212913",
       icon: (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className="h-[18px] w-[18px]"
-        >
-          <rect x="3" y="3" width="18" height="18" rx="5" />
-          <circle cx="12" cy="12" r="4" />
-          <circle
-            cx="17.5"
-            cy="6.5"
-            r="1"
-            fill="currentColor"
-            stroke="none"
-          />
+        <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]">
+          <path d="M20.52 3.48A11.8 11.8 0 0 0 12.13 0C5.6 0 .28 5.32.28 11.85c0 2.09.55 4.13 1.59 5.93L.2 24l6.37-1.67a11.83 11.83 0 0 0 5.56 1.39h.01c6.53 0 11.85-5.32 11.85-11.85 0-3.17-1.23-6.15-3.47-8.39ZM12.14 21.7a9.83 9.83 0 0 1-5.01-1.37l-.36-.21-3.78.99 1.01-3.69-.23-.38a9.81 9.81 0 1 1 8.37 4.66Zm5.39-7.35c-.29-.15-1.72-.85-1.99-.95-.27-.1-.46-.15-.66.15-.19.29-.76.95-.93 1.14-.17.2-.34.22-.63.07-.29-.15-1.23-.45-2.34-1.44-.86-.77-1.44-1.72-1.61-2.01-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.19-.29.29-.49.1-.2.05-.37-.02-.51-.07-.15-.66-1.59-.9-2.17-.24-.57-.48-.49-.66-.5h-.56c-.2 0-.51.07-.78.37-.27.29-1.03 1.01-1.03 2.45s1.05 2.84 1.2 3.04c.15.2 2.07 3.16 5.02 4.43.7.3 1.25.48 1.67.61.7.22 1.34.19 1.84.12.56-.08 1.72-.7 1.97-1.39.24-.68.24-1.27.17-1.39-.07-.12-.27-.2-.56-.34Z" />
         </svg>
       ),
     },
-
     {
-      name: "LinkedIn",
-      href: "#",
+      name: "Call",
+      href: "tel:+8801972129139",
       icon: (
-        <svg
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          className="h-[18px] w-[18px]"
-        >
-          <path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14ZM8.34 18.34V10.1H5.67v8.24h2.67ZM7 8.94a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0 3.1Zm11.34 9.4v-4.52c0-2.42-1.29-3.55-3.02-3.55-1.39 0-2.01.77-2.36 1.3v-1.11H10.3c.03.7 0 8.24 0 8.24h2.67v-4.6c0-.25.02-.5.09-.68.2-.5.66-1.03 1.42-1.03.99 0 1.39.76 1.39 1.87v4.44h2.67Z" />
+        <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
         </svg>
       ),
     },
@@ -196,13 +128,10 @@ const Footer = () => {
                     <a
                       key={social.name}
                       href={social.href}
-                      target={social.href !== "#" ? "_blank" : undefined}
-                      rel={
-                        social.href !== "#"
-                          ? "noopener noreferrer"
-                          : undefined
-                      }
+                      target={social.name === "Call" ? undefined : "_blank"}
+                      rel={social.name === "Call" ? undefined : "noopener noreferrer"}
                       aria-label={social.name}
+                      title={social.name}
                       className="flex h-9 w-9 items-center justify-center rounded-lg text-white transition-all duration-200 hover:-translate-y-0.5"
                       style={{ backgroundColor: PRIMARY }}
                     >
@@ -237,9 +166,7 @@ const Footer = () => {
                           e.currentTarget.style.color = PRIMARY;
                         }}
                         onMouseLeave={(e) => {
-                          if (
-                            !e.currentTarget.classList.contains("active")
-                          ) {
+                          if (!e.currentTarget.classList.contains("active")) {
                             e.currentTarget.style.color = "";
                           }
                         }}
@@ -273,13 +200,7 @@ const Footer = () => {
                       {item.href ? (
                         <a
                           href={item.href}
-                          className="min-w-0 leading-6 transition-colors duration-200"
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.color = PRIMARY;
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.color = "";
-                          }}
+                          className="min-w-0 leading-6 transition-colors duration-200 hover:text-blue-600"
                         >
                           {item.text}
                         </a>

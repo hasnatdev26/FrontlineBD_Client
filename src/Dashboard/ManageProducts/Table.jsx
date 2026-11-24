@@ -195,6 +195,9 @@ const Table = ({ products, onRefresh }) => {
         "Monitor",
         "Accessories",
         "Gaming",
+        "Display",
+        "Office Equipment",
+        "Gadgets",
     ];
 
     // =====================================================

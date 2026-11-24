@@ -7,6 +7,7 @@ import {
     FaCreditCard,
     FaEnvelope,
     FaMapMarkerAlt,
+    FaMapPin,
     FaMoneyBillWave,
     FaPhone,
     FaTimes,
@@ -509,6 +510,14 @@ const OrderDetailsModal = ({ order, onClose }) => {
                                     icon={FaMapMarkerAlt}
                                     label="Address"
                                     value={customer?.address}
+                                    iconBg="bg-[#1E40AF]"
+                                    iconColor="text-white"
+                                />
+
+                                <InfoRow
+                                    icon={FaMapPin}
+                                    label="District"
+                                    value={customer?.district || "N/A"}
                                     iconBg="bg-[#1E40AF]"
                                     iconColor="text-white"
                                 />

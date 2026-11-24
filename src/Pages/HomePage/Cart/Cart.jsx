@@ -1,7 +1,6 @@
 
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useState } from "react";
 import {
     Minus,
     Plus,
@@ -15,6 +14,10 @@ import {
 import Swal from "sweetalert2";
 import useUser from "../../../Hooks/useUser";
 import useCart from "../../../Hooks/useCart";
+import {
+    DELIVERY_CHARGE_INSIDE_CHATTOGRAM,
+    DELIVERY_CHARGE_OUTSIDE_CHATTOGRAM,
+} from "../../../utils/delivery";
 
 const API = "https://koly-server.vercel.app";
 
@@ -85,38 +88,6 @@ const Cart = () => {
         updateCartOptions,
         removeFromCart,
     } = useCart();
-
-    const [globalDeliveryCharge, setGlobalDeliveryCharge] = useState(0);
-
-    useEffect(() => {
-        axios
-            .get(`${API}/settings/delivery-charge`)
-            .then((response) => {
-                setGlobalDeliveryCharge(
-                    Math.max(0, Number(response.data?.deliveryCharge) || 0)
-                );
-            })
-            .catch((error) => {
-                console.error("Get delivery charge error:", error);
-            });
-
-        const deliveryChargeStream = new EventSource(
-            `${API}/settings/delivery-charge/stream`
-        );
-
-        deliveryChargeStream.onmessage = (event) => {
-            try {
-                const data = JSON.parse(event.data);
-                setGlobalDeliveryCharge(
-                    Math.max(0, Number(data?.deliveryCharge) || 0)
-                );
-            } catch (error) {
-                console.error("Invalid delivery charge update:", error);
-            }
-        };
-
-        return () => deliveryChargeStream.close();
-    }, []);
 
     // =========================
     // UPDATE QUANTITY
@@ -264,7 +235,7 @@ const Cart = () => {
         0
     );
 
-    const deliveryCharge = globalDeliveryCharge;
+    const deliveryCharge = DELIVERY_CHARGE_INSIDE_CHATTOGRAM;
     const total = subtotal + deliveryCharge;
 
     return (
@@ -762,6 +733,14 @@ const Cart = () => {
                                         ৳{deliveryCharge.toFixed(2)}
                                     </span>
                                 </div>
+
+                                <p className="text-[11px] leading-4 text-gray-400">
+                                    Inside Chattogram ৳
+                                    {DELIVERY_CHARGE_INSIDE_CHATTOGRAM}, outside
+                                    Chattogram ৳
+                                    {DELIVERY_CHARGE_OUTSIDE_CHATTOGRAM}. Final
+                                    charge is selected at checkout.
+                                </p>
                             </div>
 
                             <div className="my-5 h-px bg-gray-100" />

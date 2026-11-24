@@ -217,18 +217,7 @@ const ProductDetails = () => {
 
                     setQuantity(1);
 
-                    const hasSpecs =
-                        (Array.isArray(foundProduct.specifications) &&
-                            foundProduct.specifications.length > 0) ||
-                        (typeof foundProduct.specifications === "string" &&
-                            foundProduct.specifications.trim() !== "[]" &&
-                            foundProduct.specifications.trim() !== "");
-
-                    if (hasSpecs) {
-                        setActiveTab("specification");
-                    } else {
-                        setActiveTab("description");
-                    }
+                    setActiveTab("description");
                 } else {
                     const maxQty = Number(
                         foundProduct.quantity || 0
@@ -599,7 +588,7 @@ const ProductDetails = () => {
 
     if (loading) {
         return (
-            <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-0">
                 <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
 
                     {/* Image Skeleton */}
@@ -647,7 +636,7 @@ const ProductDetails = () => {
 
     if (error || !product) {
         return (
-            <div className="mx-auto flex min-h-[500px] w-full max-w-7xl items-center justify-center px-4">
+            <div className="mx-auto flex min-h-[500px] w-full max-w-7xl items-center justify-center px-4 sm:px-0">
                 <div className="text-center">
 
                     <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center border border-red-100 bg-red-50">
@@ -818,10 +807,25 @@ const ProductDetails = () => {
 
     // ================= PRICE =================
 
-    const finalPrice =
+    const hasDiscount =
+        Number(discount || 0) > 0 ||
+        (Number(discountedPrice || 0) > 0 &&
+            Number(discountedPrice || 0) < Number(price || 0));
+
+    const finalPrice = hasDiscount
+        ? Number(discountedPrice || 0)
+        : Number(price || 0);
+
+    const discountPercent =
         Number(discount || 0) > 0
-            ? Number(discountedPrice || 0)
-            : Number(price || 0);
+            ? Number(discount)
+            : hasDiscount && Number(price || 0) > 0
+              ? Math.round(
+                    ((Number(price || 0) - Number(discountedPrice || 0)) /
+                        Number(price || 0)) *
+                        100
+                )
+              : 0;
 
     const totalPrice =
         finalPrice * Number(quantity || 0);
@@ -1178,7 +1182,7 @@ const ProductDetails = () => {
     return (
         <main className="min-h-screen bg-gray-50/60">
 
-            <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+            <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-0 sm:py-8 lg:py-10">
 
                 {/* =====================================================
                     PRODUCT SECTION
@@ -1198,9 +1202,9 @@ const ProductDetails = () => {
 
                             {/* Discount Badge */}
 
-                            {Number(discount || 0) > 0 && (
-                                <div className="absolute left-4 top-4 z-20 bg-[#2563EB] px-3 py-1.5 text-xs font-bold text-white shadow-sm">
-                                    {discount}% OFF
+                            {hasDiscount && (
+                                <div className="absolute left-4 top-4 z-20 bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+                                    {discountPercent}% OFF
                                 </div>
                             )}
 
@@ -1449,96 +1453,33 @@ const ProductDetails = () => {
 
                         <div className="mt-6 border border-gray-200 bg-white shadow-sm">
                             <div className="p-5 sm:p-6">
+                                <p className="mb-1 text-xs font-medium uppercase tracking-wider text-gray-400">
+                                    Regular Price
+                                </p>
 
-                                <div className="flex flex-wrap items-end justify-between gap-4">
+                                <span className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+                                    ৳{Number(price || 0).toFixed(2)}
+                                </span>
 
-                                    <div>
-                                        <p className="mb-1 text-xs font-medium uppercase tracking-wider text-gray-400">
-                                            Current Price
-                                        </p>
-
-                                        <div className="flex items-baseline gap-3">
-                                            <span className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-                                                ৳{finalPrice.toFixed(2)}
-                                            </span>
-
+                                {hasDiscount && (
+                                    <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-[#2563EB]">
+                                        Discount Price
+                                        <span className="text-base font-bold">
+                                            ৳
                                             {Number(
-                                                discount || 0
-                                            ) > 0 && (
-                                                <span className="text-sm text-gray-400 line-through sm:text-base">
-                                                    ৳{Number(
-                                                        price || 0
-                                                    ).toFixed(2)}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        {isKgProduct && (
-                                            <p className="mt-1.5 text-xs text-gray-500">
-                                                Price per 1 kg
-                                            </p>
-                                        )}
-                                    </div>
-
-
-                                    {Number(
-                                        discount || 0
-                                    ) > 0 && (
-                                        <div className="bg-[#2563EB] px-4 py-2.5 text-center">
-                                            <p className="text-[10px] font-medium uppercase tracking-wider text-white/80">
-                                                Special Offer
-                                            </p>
-
-                                            <p className="mt-0.5 text-sm font-bold text-white">
-                                                {discount}% OFF
-                                            </p>
-                                        </div>
-                                    )}
-                                </div>
-
-
-                                {Number(discount || 0) >
-                                    0 && (
-                                    <div className="my-5 border-t border-gray-100" />
-                                )}
-
-
-                                {Number(discount || 0) >
-                                    0 && (
-                                    <div className="flex items-center justify-between gap-4">
-
-                                        <div>
-                                            <p className="text-sm font-semibold text-gray-800">
-                                                You're saving
-                                            </p>
-
-                                            <p className="mt-0.5 text-xs text-gray-400">
-                                                Limited-time discount on this product
-                                            </p>
-                                        </div>
-
-                                        <span className="text-base font-bold text-[#2563EB]">
-                                            ৳{(
-                                                Number(
-                                                    price || 0
-                                                ) -
-                                                Number(
-                                                    discountedPrice ||
-                                                        0
-                                                )
+                                                discountedPrice || 0
                                             ).toFixed(2)}
                                         </span>
-                                    </div>
+                                        <span className="bg-red-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                                            {discountPercent}% OFF
+                                        </span>
+                                    </p>
                                 )}
 
-
-                                {Number(discount || 0) >
-                                    0 && (
-                                    <div className="mt-4 border-l-4 border-[#1D4ED8] bg-[#2563EB] px-3 py-2.5">
-                                        <p className="text-xs leading-5 text-white">
-                                            Great value! Enjoy this special price while the offer is available.
-                                        </p>
-                                    </div>
+                                {isKgProduct && (
+                                    <p className="mt-1.5 text-xs text-gray-500">
+                                        Price per 1 kg
+                                    </p>
                                 )}
                             </div>
                         </div>
@@ -1572,6 +1513,20 @@ const ProductDetails = () => {
                                         )
                                     )}
                                 </ul>
+
+                                {parsedSpecifications.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setActiveTab("specification");
+                                            const el = document.getElementById("product-tabs-section");
+                                            if (el) el.scrollIntoView({ behavior: "smooth" });
+                                        }}
+                                        className="mt-4 text-xs font-semibold text-[#2563EB] hover:underline"
+                                    >
+                                        Read More
+                                    </button>
+                                )}
                             </div>
                         )}
 
@@ -1924,6 +1879,25 @@ const ProductDetails = () => {
 
                     <div className="flex items-center gap-8 overflow-x-auto border-b border-gray-100 px-5 sm:px-7">
 
+                        {/* Description Tab */}
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setActiveTab(
+                                    "description"
+                                )
+                            }
+                            className={`shrink-0 border-b-2 py-4 text-sm transition-all duration-200 ${
+                                activeTab ===
+                                "description"
+                                    ? "border-[#2563EB] font-semibold text-[#2563EB]"
+                                    : "border-transparent font-medium text-gray-500 hover:text-[#2563EB]"
+                            }`}
+                        >
+                            Description
+                        </button>
+
                         {/* Specification Tab */}
 
                         {parsedSpecifications.length > 0 && (
@@ -1944,25 +1918,6 @@ const ProductDetails = () => {
                                 Specification
                             </button>
                         )}
-
-                        {/* Description Tab */}
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setActiveTab(
-                                    "description"
-                                )
-                            }
-                            className={`shrink-0 border-b-2 py-4 text-sm transition-all duration-200 ${
-                                activeTab ===
-                                "description"
-                                    ? "border-[#2563EB] font-semibold text-[#2563EB]"
-                                    : "border-transparent font-medium text-gray-500 hover:text-[#2563EB]"
-                            }`}
-                        >
-                            Description
-                        </button>
 
 
                         {/* Questions Tab */}

@@ -490,13 +490,15 @@ const PurchaseHistory = () => {
 
                 .purchase-history-container {
                     width: 100%;
-                    max-width: 1280px;
+                    /* Match the homepage's max-w-7xl content width while
+                       keeping the page's 16px horizontal gutters. */
+                    max-width: 1312px;
 
                     margin: 0 auto;
 
                     padding:
                         28px
-                        20px
+                        16px
                         40px;
                 }
 

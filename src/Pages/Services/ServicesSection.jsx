@@ -22,7 +22,7 @@ const ServicesSection = () => {
                     {services.map((service) => (
                         <div
                             key={service.slug}
-                            className="group flex h-full flex-col overflow-hidden rounded-[8px] border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB] hover:shadow-lg"
+                            className="group flex h-full flex-col overflow-hidden rounded-none border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB] hover:shadow-lg"
                         >
                             <div className="aspect-[16/9] w-full overflow-hidden">
                                 <ServiceImage service={service} />
@@ -40,7 +40,7 @@ const ServicesSection = () => {
                                 <div className="mt-auto pt-4">
                                     <Link
                                         to={`/services/${service.slug}`}
-                                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-[#2563EB] px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#1D4ED8] sm:text-sm"
+                                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-none bg-[#2563EB] px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#1D4ED8] sm:text-sm"
                                     >
                                         View Details
                                         <ArrowRight size={15} />

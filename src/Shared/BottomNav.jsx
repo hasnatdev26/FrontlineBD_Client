@@ -8,6 +8,7 @@ import useWishlist from "../Hooks/useWishlist";
 import useCart from "../Hooks/useCart";
 import { getProducts } from "../services/catalogApi";
 import { matchProductSearch } from "../utils/productSearch";
+import { mergeWithDefaults } from "../utils/categories";
 
 import logo from "../assets/Logo/logo.png";
 
@@ -83,7 +84,7 @@ const BottomNav = () => {
                 );
 
                 setCategories(
-                    response.data?.categories || []
+                    mergeWithDefaults(response.data?.categories)
                 );
             } catch (error) {
                 console.error("CATEGORY ERROR:", error);

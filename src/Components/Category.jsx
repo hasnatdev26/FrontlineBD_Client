@@ -3,6 +3,10 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import { getProducts } from "../services/catalogApi";
+import {
+    DEFAULT_CATEGORIES,
+    mergeWithDefaults,
+} from "../utils/categories";
 
 import Laptop from '../../src/assets/Category Images/Modern Laptop Trio with RGB Gaming Center.jpg'
 import Desktop from '../../src/assets/Category Images/RGB Gaming Desktop Setup.jpg'
@@ -12,6 +16,9 @@ import Router from '../../src/assets/Category Images/Wi‑Fi Router Collection S
 import Monitor from '../../src/assets/Category Images/Triple Monitor Studio Showcase.jpg'
 import Accessories from '../../src/assets/Category Images/RGB Computer Accessories Collection.jpg'
 import Gaming from '../../src/assets/Category Images/Ultimate RGB Gaming Setup.jpg'
+import Display from '../../src/assets/Category Images/Triple Monitor Display Category.jpg'
+import OfficeEquipment from '../../src/assets/Category Images/Office Equipment Essentials.jpg'
+import Gadgets from '../../src/assets/Category Images/Modern Gadget Collection.jpg'
 
 
 
@@ -19,17 +26,6 @@ import Gaming from '../../src/assets/Category Images/Ultimate RGB Gaming Setup.j
 // ================= PRIMARY COLOR =================
 const PRIMARY = "#2563EB";
 const PRIMARY_HOVER = "#1D4ED8";
-
-const DEFAULT_CATEGORIES = [
-    "Laptop",
-    "Desktop",
-    "Printer",
-    "CCTV",
-    "Router",
-    "Monitor",
-    "Accessories",
-    "Gaming",
-];
 
 const API_BASE =
     typeof window !== "undefined" && window.location.hostname === "localhost"
@@ -40,7 +36,9 @@ const API_BASE =
 const getCachedCategories = () => {
     try {
         const stored = localStorage.getItem("catalog_categories_cache");
-        return stored ? JSON.parse(stored) : DEFAULT_CATEGORIES;
+        return stored
+            ? mergeWithDefaults(JSON.parse(stored))
+            : DEFAULT_CATEGORIES;
     } catch {
         return DEFAULT_CATEGORIES;
     }
@@ -100,6 +98,9 @@ const Category = () => {
     Monitor: Monitor,
     Accessories: Accessories,
     Gaming: Gaming,
+    Display: Display,
+    "Office Equipment": OfficeEquipment,
+    Gadgets: Gadgets,
 };
 
     // ================= UPDATE COUNTS CACHE =================
@@ -138,12 +139,16 @@ const Category = () => {
                     .get(`${API_BASE}/categories`)
                     .then((res) => {
                         if (active && res?.data?.categories?.length > 0) {
-                            setCategories(res.data.categories);
+                            const merged = mergeWithDefaults(
+                                res.data.categories
+                            );
+
+                            setCategories(merged);
 
                             try {
                                 localStorage.setItem(
                                     "catalog_categories_cache",
-                                    JSON.stringify(res.data.categories)
+                                    JSON.stringify(merged)
                                 );
                             } catch {}
                         }

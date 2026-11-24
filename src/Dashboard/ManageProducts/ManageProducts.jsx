@@ -384,6 +384,9 @@ const ManageProducts = () => {
                         <option value="Monitor">Monitor</option>
                         <option value="Accessories">Accessories</option>
                         <option value="Gaming">Gaming</option>
+                        <option value="Display">Display</option>
+                        <option value="Office Equipment">Office Equipment</option>
+                        <option value="Gadgets">Gadgets</option>
                     </select>
 
                     {/* STOCK STATUS FILTER */}

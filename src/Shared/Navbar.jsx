@@ -368,13 +368,11 @@ const Navbar = () => {
                         "
                     >
                         {/* =================================================
-                            WHATSAPP US
+                            CONTACT US
                         ================================================== */}
 
-                        <a
-                            href="https://wa.me/8801819940240"
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        <NavLink
+                            to="/contact-us"
                             className="
                                 hidden
                                 lg:flex
@@ -388,7 +386,6 @@ const Navbar = () => {
                                 xl:min-w-[145px]
                             "
                         >
-                            {/* WHATSAPP US TEXT */}
                             <span
                                 className="
                                     text-[10px]
@@ -400,10 +397,9 @@ const Navbar = () => {
                                     xl:text-[12px]
                                 "
                             >
-                                WhatsApp Us
+                                Contact Us
                             </span>
 
-                            {/* PHONE NUMBER */}
                             <span
                                 className="
                                     mt-0.5
@@ -421,7 +417,7 @@ const Navbar = () => {
                             >
                                 +09619129139
                             </span>
-                        </a>
+                        </NavLink>
 
                         {/* =================================================
                             MOBILE WISHLIST

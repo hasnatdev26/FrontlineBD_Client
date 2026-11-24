@@ -35,9 +35,13 @@ const resolveImageUrl = (value) => {
     return `${API_BASE}${value.startsWith("/") ? value : `/${value}`}`;
 };
 
+let cachedHeroImages = [];
+
 const HeroSection = () => {
-    const [images, setImages] = useState([]);
-    const [bannersLoaded, setBannersLoaded] = useState(false);
+    const [images, setImages] = useState(cachedHeroImages);
+    const [bannersLoaded, setBannersLoaded] = useState(
+        cachedHeroImages.length > 0
+    );
 
     const [current, setCurrent] = useState(0);
     const [transition, setTransition] = useState(true);
@@ -46,7 +50,7 @@ const HeroSection = () => {
     useEffect(() => {
         let active = true;
 
-        let lastKey = "";
+        let lastKey = cachedHeroImages.join("|");
 
         let channel = null;
 
@@ -60,6 +64,8 @@ const HeroSection = () => {
             if (key === lastKey) return;
 
             lastKey = key;
+
+            cachedHeroImages = managedImages;
 
             setImages(managedImages);
             setCurrent(0);
