@@ -12,7 +12,7 @@ import Laptop from '../../src/assets/Category Images/Modern Laptop Trio with RGB
 import Desktop from '../../src/assets/Category Images/RGB Gaming Desktop Setup.jpg'
 import Printer from '../../src/assets/Category Images/Printer Collection with Colorful Prints.jpg'
 import CCTV from '../../src/assets/Category Images/Hikvision Security Camera System Kit.jpg'
-import Router from '../../src/assets/Category Images/Wi‑Fi Router Collection Showcase.jpg'
+import Router from '../../src/assets/Category Images/Router-Category-Showcase.jpg'
 import Monitor from '../../src/assets/Category Images/Triple Monitor Studio Showcase.jpg'
 import Accessories from '../../src/assets/Category Images/RGB Computer Accessories Collection.jpg'
 import Gaming from '../../src/assets/Category Images/Ultimate RGB Gaming Setup.jpg'
