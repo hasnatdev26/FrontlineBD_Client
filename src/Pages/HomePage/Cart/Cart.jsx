@@ -22,13 +22,12 @@ import {
 const API = "https://koly-server.vercel.app";
 
 const getLinePrice = (product) => {
-    const discount = Number(product?.discount || 0);
-    const discounted = Number(product?.discountedPrice || 0);
-    const price = Number(product?.price || 0);
-
-    return discount > 0 && discounted > 0
-        ? discounted
-        : price;
+    return Number(
+        product?.cashPrice ??
+            product?.discountedPrice ??
+            product?.price ??
+            0
+    );
 };
 
 const getOriginalPrice = (product) => {
@@ -331,11 +330,20 @@ const Cart = () => {
                                     );
 
                                 const hasDiscount =
-                                    Number(
-                                        product.discount || 0
-                                    ) > 0 &&
-                                    originalPrice >
-                                        unitPrice;
+                                    originalPrice > unitPrice;
+
+                                const discountPercent =
+                                    hasDiscount &&
+                                    originalPrice > 0
+                                        ? Number(
+                                              (
+                                                  ((originalPrice -
+                                                      unitPrice) /
+                                                      originalPrice) *
+                                                  100
+                                              ).toFixed(2)
+                                          )
+                                        : 0;
 
                                 const kg = isKgUnit(
                                     product.unit
@@ -397,11 +405,7 @@ const Cart = () => {
 
                                                 {hasDiscount && (
                                                     <span className="absolute left-0 top-0 bg-red-500 px-2 py-1 text-[10px] font-bold text-white">
-                                                        -
-                                                        {
-                                                            product.discount
-                                                        }
-                                                        %
+                                                        -{discountPercent}%
                                                     </span>
                                                 )}
                                             </Link>
@@ -471,15 +475,6 @@ const Cart = () => {
                                                             2
                                                         )}
                                                     </span>
-
-                                                    {hasDiscount && (
-                                                        <span className="text-xs text-gray-400 line-through">
-                                                            ৳
-                                                            {originalPrice.toFixed(
-                                                                2
-                                                            )}
-                                                        </span>
-                                                    )}
 
                                                     {kg && (
                                                         <span className="text-xs text-gray-400">

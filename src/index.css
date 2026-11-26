@@ -117,6 +117,16 @@ body {
     overflow-wrap: break-word;
 }
 
+.specification-editor .ql-container.ql-snow,
+.specification-editor .ql-editor {
+    height: auto;
+    max-height: none;
+}
+
+.specification-editor .ql-editor {
+    overflow-y: visible;
+}
+
 
 /* Placeholder */
 .description-editor .ql-editor.ql-blank::before {

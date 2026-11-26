@@ -34,15 +34,11 @@ const ProductTableSkeleton = () => {
                             </th>
 
                             <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
-                                Price
+                                Regular Price
                             </th>
 
                             <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
-                                Discount
-                            </th>
-
-                            <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
-                                Final Price
+                                Cash Price
                             </th>
 
                             <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
@@ -92,14 +88,7 @@ const ProductTableSkeleton = () => {
                                     </div>
                                 </td>
 
-                                {/* Discount */}
-                                <td className="px-6 py-4">
-                                    <div className="flex justify-center">
-                                        <div className="w-12 h-4 rounded bg-gray-200 animate-pulse" />
-                                    </div>
-                                </td>
-
-                                {/* Final Price */}
+                                {/* Cash Price */}
                                 <td className="px-6 py-4">
                                     <div className="flex justify-center">
                                         <div className="w-20 h-4 rounded bg-gray-200 animate-pulse" />
@@ -230,9 +219,6 @@ const ManageProducts = () => {
             }
             if (sortBy === "price-high") {
                 return Number(b.price || 0) - Number(a.price || 0);
-            }
-            if (sortBy === "discount-high") {
-                return Number(b.discount || 0) - Number(a.discount || 0);
             }
             if (sortBy === "quantity-high") {
                 return Number(b.quantity || 0) - Number(a.quantity || 0);
@@ -415,7 +401,6 @@ const ManageProducts = () => {
                             <option value="oldest">Oldest First</option>
                             <option value="price-low">Price: Low to High</option>
                             <option value="price-high">Price: High to Low</option>
-                            <option value="discount-high">Discount: High to Low</option>
                             <option value="quantity-high">Quantity: High to Low</option>
                             <option value="name-asc">Name A → Z</option>
                             <option value="name-desc">Name Z → A</option>

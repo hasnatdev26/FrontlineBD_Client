@@ -16,8 +16,13 @@ import DashboardCardSkeleton from "../Dashboard_page/DashboardCardSkeleton";
 import DescriptionEditor, {
     getCleanDescription,
 } from "./DescriptionEditor";
-import { clearProductsCache } from "../../services/catalogApi";
+import {
+    API_BASE,
+    clearProductsCache,
+} from "../../services/catalogApi";
 import { compressImage, formatFileSize } from "../../utils/imageCompressor";
+import { parseSpecificationHtml } from "./specificationPaste";
+import SpecificationEditor from "./SpecificationEditor";
 
 const AddProduct = () => {
     // =====================================================
@@ -84,79 +89,10 @@ const AddProduct = () => {
     ]);
 
     // =====================================================
-    // PRODUCT SPECIFICATIONS (GROUPED)
+    // PRODUCT SPECIFICATIONS
     // =====================================================
 
-    const [specifications, setSpecifications] = useState([
-        {
-            groupName: "General",
-            fields: [
-                { key: "Brand", value: "" },
-                { key: "Model", value: "" },
-                { key: "Capacity", value: "" },
-                { key: "Part No", value: "" },
-            ],
-        },
-    ]);
-
-    const QUICK_SPEC_TEMPLATES = [
-        {
-            label: "General",
-            groupName: "General",
-            fields: [
-                { key: "Brand", value: "" },
-                { key: "Model", value: "" },
-                { key: "Capacity", value: "" },
-                { key: "Part No", value: "" },
-            ],
-        },
-        {
-            label: "Connectivity",
-            groupName: "Connectivity",
-            fields: [
-                { key: "Input Interface", value: "" },
-                { key: "Output Interface", value: "" },
-            ],
-        },
-        {
-            label: "Display",
-            groupName: "Display",
-            fields: [
-                { key: "Display", value: "" },
-                { key: "Resolution", value: "" },
-            ],
-        },
-        {
-            label: "Technical Info",
-            groupName: "Technical Info",
-            fields: [
-                { key: "Fast Charge", value: "" },
-                { key: "Battery Type", value: "" },
-            ],
-        },
-        {
-            label: "Processor",
-            groupName: "Processor",
-            fields: [
-                { key: "Processor Brand", value: "" },
-                { key: "Processor Model", value: "" },
-                { key: "Base Frequency", value: "" },
-            ],
-        },
-        {
-            label: "Memory & Storage",
-            groupName: "Memory & Storage",
-            fields: [
-                { key: "RAM", value: "" },
-                { key: "Storage", value: "" },
-            ],
-        },
-        {
-            label: "Warranty",
-            groupName: "Warranty",
-            fields: [{ key: "Warranty Details", value: "" }],
-        },
-    ];
+    const [specificationHtml, setSpecificationHtml] = useState("");
 
     // =====================================================
     // PRODUCT INFORMATION
@@ -166,7 +102,7 @@ const AddProduct = () => {
     const [description, setDescription] = useState("");
     const [quantity, setQuantity] = useState("");
     const [price, setPrice] = useState("");
-    const [discount, setDiscount] = useState("");
+    const [cashPrice, setCashPrice] = useState("");
 
     const [hasSizes, setHasSizes] = useState(false);
     const [sizes, setSizes] = useState([""]);
@@ -244,7 +180,7 @@ const AddProduct = () => {
             const config = getAuthConfig();
 
             const response = await axios.get(
-                "https://koly-server.vercel.app/products",
+                `${API_BASE}/products`,
                 config
             );
 
@@ -502,149 +438,6 @@ const AddProduct = () => {
     };
 
     // =====================================================
-    // SPECIFICATIONS HANDLERS (GROUPED)
-    // =====================================================
-
-    const addSpecificationGroup = (
-        groupName = "",
-        fields = [{ key: "", value: "" }]
-    ) => {
-        setSpecifications((prev) => [
-            ...prev,
-            {
-                groupName,
-                fields: fields.length > 0 ? fields : [{ key: "", value: "" }],
-            },
-        ]);
-    };
-
-    const removeSpecificationGroup = (groupIndex) => {
-        if (specifications.length === 1) {
-            setSpecifications([
-                { groupName: "", fields: [{ key: "", value: "" }] },
-            ]);
-            return;
-        }
-        setSpecifications((prev) => prev.filter((_, i) => i !== groupIndex));
-    };
-
-    const handleGroupNameChange = (groupIndex, name) => {
-        setSpecifications((prev) => {
-            const updated = [...prev];
-            updated[groupIndex] = {
-                ...updated[groupIndex],
-                groupName: name,
-            };
-            return updated;
-        });
-    };
-
-    const addFieldToGroup = (groupIndex, key = "", value = "") => {
-        setSpecifications((prev) => {
-            const updated = [...prev];
-            const currentFields = updated[groupIndex]?.fields || [];
-            updated[groupIndex] = {
-                ...updated[groupIndex],
-                fields: [...currentFields, { key, value }],
-            };
-            return updated;
-        });
-    };
-
-    const handleFieldChange = (
-        groupIndex,
-        fieldIndex,
-        fieldKeyOrVal,
-        value
-    ) => {
-        setSpecifications((prev) => {
-            const updated = [...prev];
-            const currentGroup = updated[groupIndex];
-            const currentFields = [...(currentGroup.fields || [])];
-            currentFields[fieldIndex] = {
-                ...currentFields[fieldIndex],
-                [fieldKeyOrVal]: value,
-            };
-            updated[groupIndex] = {
-                ...currentGroup,
-                fields: currentFields,
-            };
-            return updated;
-        });
-    };
-
-    const removeFieldFromGroup = (groupIndex, fieldIndex) => {
-        setSpecifications((prev) => {
-            const updated = [...prev];
-            const currentGroup = updated[groupIndex];
-            const currentFields = currentGroup.fields || [];
-            if (currentFields.length === 1) {
-                currentFields[0] = { key: "", value: "" };
-                updated[groupIndex] = {
-                    ...currentGroup,
-                    fields: currentFields,
-                };
-                return updated;
-            }
-            updated[groupIndex] = {
-                ...currentGroup,
-                fields: currentFields.filter((_, i) => i !== fieldIndex),
-            };
-            return updated;
-        });
-    };
-
-    const handleAddQuickTemplate = (template) => {
-        const firstGroup = specifications[0];
-        const isFirstGroupEmpty =
-            specifications.length === 1 &&
-            !firstGroup.groupName.trim() &&
-            firstGroup.fields.every((f) => !f.key.trim() && !f.value.trim());
-
-        if (isFirstGroupEmpty) {
-            setSpecifications([
-                {
-                    groupName: template.groupName,
-                    fields: template.fields.map((f) => ({ ...f })),
-                },
-            ]);
-            return;
-        }
-
-        const existingIdx = specifications.findIndex(
-            (g) =>
-                g.groupName.trim().toLowerCase() ===
-                template.groupName.trim().toLowerCase()
-        );
-
-        if (existingIdx !== -1) {
-            setSpecifications((prev) => {
-                const updated = [...prev];
-                const group = updated[existingIdx];
-                const existingKeys = new Set(
-                    (group.fields || []).map((f) => f.key.trim().toLowerCase())
-                );
-                const newFields = template.fields.filter(
-                    (f) => !existingKeys.has(f.key.trim().toLowerCase())
-                );
-                updated[existingIdx] = {
-                    ...group,
-                    fields: [
-                        ...group.fields,
-                        ...newFields.map((f) => ({ ...f })),
-                    ],
-                };
-                return updated;
-            });
-        } else {
-            addSpecificationGroup(
-                template.groupName,
-                template.fields.map((f) => ({ ...f }))
-            );
-        }
-    };
-
-    // =====================================================
     // RESET FORM
     // =====================================================
 
@@ -667,21 +460,11 @@ const AddProduct = () => {
             "",
         ]);
 
-        setSpecifications([
-            {
-                groupName: "General",
-                fields: [
-                    { key: "Brand", value: "" },
-                    { key: "Model", value: "" },
-                    { key: "Capacity", value: "" },
-                    { key: "Part No", value: "" },
-                ],
-            },
-        ]);
+        setSpecificationHtml("");
 
         setQuantity("");
         setPrice("");
-        setDiscount("");
+        setCashPrice("");
 
         setHasSizes(false);
         setSizes([""]);
@@ -724,7 +507,8 @@ const AddProduct = () => {
             !productName.trim() ||
             !category ||
             quantity === "" ||
-            price === ""
+            price === "" ||
+            cashPrice === ""
         ) {
             Swal.fire({
                 icon: "warning",
@@ -746,8 +530,8 @@ const AddProduct = () => {
         const productPrice =
             Number(price);
 
-        const productDiscount =
-            Number(discount) || 0;
+        const productCashPrice =
+            Number(cashPrice);
 
         // =================================================
         // QUANTITY VALIDATION
@@ -800,29 +584,35 @@ const AddProduct = () => {
         ) {
             Swal.fire({
                 icon: "error",
-                title: "Invalid Price",
-                text: "Please enter a valid price in BDT.",
+                title: "Invalid Regular Price",
+                text: "Please enter a valid regular price in BDT.",
                 confirmButtonColor: "#2563EB",
             });
 
             return;
         }
 
-        // =================================================
-        // DISCOUNT VALIDATION
-        // =================================================
-
         if (
             !Number.isFinite(
-                productDiscount
+                productCashPrice
             ) ||
-            productDiscount < 0 ||
-            productDiscount > 100
+            productCashPrice < 0
         ) {
             Swal.fire({
                 icon: "error",
-                title: "Invalid Discount",
-                text: "Discount must be between 0 and 100%.",
+                title: "Invalid Cash Price",
+                text: "Please enter a valid cash price in BDT.",
+                confirmButtonColor: "#2563EB",
+            });
+
+            return;
+        }
+
+        if (productCashPrice > productPrice) {
+            Swal.fire({
+                icon: "error",
+                title: "Invalid Cash Price",
+                text: "Cash price cannot be higher than regular price.",
                 confirmButtonColor: "#2563EB",
             });
 
@@ -930,8 +720,8 @@ const AddProduct = () => {
             );
 
             formData.append(
-                "discount",
-                productDiscount
+                "cashPrice",
+                productCashPrice
             );
 
             formData.append(
@@ -989,7 +779,7 @@ const AddProduct = () => {
             // SPECIFICATIONS (GROUPED)
             // =================================================
 
-            const filteredSpecs = specifications
+            const filteredSpecs = parseSpecificationHtml(specificationHtml)
                 .map((grp) => {
                     const groupName = String(grp.groupName || "").trim();
                     const validFields = (grp.fields || [])
@@ -1038,7 +828,7 @@ const AddProduct = () => {
 
             const response =
                 await axios.post(
-                    "https://koly-server.vercel.app/products",
+                    `${API_BASE}/products`,
                     formData,
                     config
                 );
@@ -2026,164 +1816,26 @@ const AddProduct = () => {
                 </div>
 
                 {/* =================================================
-                    PRODUCT SPECIFICATIONS (GROUPED)
+                    PRODUCT SPECIFICATIONS
                 ================================================= */}
 
-                <div className="mb-6 border border-gray-200 bg-gray-50/60 p-4 sm:p-5">
+                <div className="mb-5">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        Product Specifications
+                    </label>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <p className="mb-2 text-xs text-gray-500">
+                        Write as much as you need—there is no character limit. Use headings for groups and Attribute: Value lines for details, or paste directly from ChatGPT.
+                    </p>
 
-                        <div>
-                            <label className="block text-sm font-semibold text-gray-800">
-                                Product Specifications (Grouped)
-                            </label>
-                            <p className="text-xs text-gray-500 mt-0.5">
-                                Add specifications grouped by category (e.g., General, Connectivity, Display, Technical Info).
-                            </p>
-                        </div>
+                    <SpecificationEditor
+                        value={specificationHtml}
+                        onChange={setSpecificationHtml}
+                    />
 
-                        <button
-                            type="button"
-                            onClick={() => addSpecificationGroup()}
-                            disabled={loading}
-                            className="self-start sm:self-auto px-4 py-2 bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#1D4ED8] transition shadow-sm disabled:opacity-50"
-                        >
-                            + Add Specification Group
-                        </button>
-
-                    </div>
-
-                    {/* QUICK SPEC TEMPLATES */}
-                    <div className="mb-4">
-                        <span className="text-xs font-semibold text-gray-600 block sm:inline mr-2 mb-1 sm:mb-0">
-                            Quick Add Category:
-                        </span>
-                        <div className="inline-flex flex-wrap gap-1.5">
-                            {QUICK_SPEC_TEMPLATES.map((tmpl) => (
-                                <button
-                                    key={tmpl.label}
-                                    type="button"
-                                    onClick={() => handleAddQuickTemplate(tmpl)}
-                                    disabled={loading}
-                                    className="px-2.5 py-1 text-xs font-medium bg-white border border-gray-300 text-gray-700 hover:border-[#2563EB] hover:text-[#2563EB] hover:bg-[#2563EB]/5 transition shadow-sm"
-                                >
-                                    + {tmpl.label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* SPECIFICATION GROUPS */}
-                    <div className="space-y-4">
-                        {specifications.map((group, groupIndex) => (
-                            <div
-                                key={groupIndex}
-                                className="bg-white border border-gray-200 shadow-sm p-4"
-                            >
-                                {/* GROUP HEADER */}
-                                <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-200 mb-3">
-                                    <div className="flex items-center gap-2 flex-1">
-                                        <span className="text-xs font-bold text-white bg-[#2563EB] px-2 py-1">
-                                            Group {groupIndex + 1}
-                                        </span>
-                                        <input
-                                            type="text"
-                                            value={group.groupName}
-                                            onChange={(e) =>
-                                                handleGroupNameChange(
-                                                    groupIndex,
-                                                    e.target.value
-                                                )
-                                            }
-                                            placeholder="Group Name (e.g. General, Connectivity, Display)"
-                                            className="font-bold text-sm text-gray-800 border-b border-dashed border-gray-300 hover:border-[#2563EB] focus:border-[#2563EB] outline-none px-2 py-1 flex-1 max-w-md"
-                                        />
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            removeSpecificationGroup(groupIndex)
-                                        }
-                                        disabled={loading}
-                                        className="text-xs font-semibold text-red-600 hover:text-red-800 hover:underline transition"
-                                    >
-                                        Delete Group
-                                    </button>
-                                </div>
-
-                                {/* GROUP FIELDS */}
-                                <div className="space-y-2.5 mb-3">
-                                    {group.fields.map((field, fieldIndex) => (
-                                        <div
-                                            key={fieldIndex}
-                                            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-gray-50/70 p-2.5 border border-gray-100"
-                                        >
-                                            <div className="w-full sm:w-1/3">
-                                                <input
-                                                    type="text"
-                                                    value={field.key}
-                                                    onChange={(e) =>
-                                                        handleFieldChange(
-                                                            groupIndex,
-                                                            fieldIndex,
-                                                            "key",
-                                                            e.target.value
-                                                        )
-                                                    }
-                                                    placeholder="Attribute (e.g. Brand, Model, Capacity)"
-                                                    className="w-full border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                                                />
-                                            </div>
-
-                                            <div className="flex-1">
-                                                <input
-                                                    type="text"
-                                                    value={field.value}
-                                                    onChange={(e) =>
-                                                        handleFieldChange(
-                                                            groupIndex,
-                                                            fieldIndex,
-                                                            "value",
-                                                            e.target.value
-                                                        )
-                                                    }
-                                                    placeholder="Value (e.g. Wiwu, 10000mAh, USB Type-C)"
-                                                    className="w-full border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                                                />
-                                            </div>
-
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    removeFieldFromGroup(
-                                                        groupIndex,
-                                                        fieldIndex
-                                                    )
-                                                }
-                                                disabled={loading}
-                                                className="w-full sm:w-9 h-8 sm:h-9 shrink-0 text-gray-500 hover:text-red-600 hover:bg-red-50 border border-gray-200 transition flex items-center justify-center text-base font-semibold"
-                                                title="Remove field"
-                                            >
-                                                ×
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* ADD FIELD TO GROUP BUTTON */}
-                                <button
-                                    type="button"
-                                    onClick={() => addFieldToGroup(groupIndex)}
-                                    disabled={loading}
-                                    className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline flex items-center gap-1"
-                                >
-                                    + Add Field to {group.groupName || "Group"}
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-
+                    <p className="mt-2 text-xs text-gray-500">
+                        Example: General (heading) → Brand: Apple, Model: iPhone 15; Display (heading) → Size: 6.1 inches.
+                    </p>
                 </div>
 
                 {/* =================================================
@@ -2232,7 +1884,7 @@ const AddProduct = () => {
                     <div>
 
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Price
+                            Regular Price
                         </label>
 
                         <div className="relative">
@@ -2262,31 +1914,38 @@ const AddProduct = () => {
 
                     </div>
 
-                    {/* DISCOUNT */}
+                    {/* CASH PRICE */}
 
                     <div>
 
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Discount %
+                            Cash Price
                         </label>
 
-                        <input
-                            type="number"
-                            min="0"
-                            max="100"
-                            step="0.01"
-                            value={
-                                discount
-                            }
-                            onChange={(e) =>
-                                setDiscount(
-                                    e.target
-                                        .value
-                                )
-                            }
-                            placeholder="0%"
-                            className="w-full border border-gray-300  px-4 py-3 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                        />
+                        <div className="relative">
+
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={
+                                    cashPrice
+                                }
+                                onChange={(e) =>
+                                    setCashPrice(
+                                        e.target
+                                            .value
+                                    )
+                                }
+                                placeholder="0.00"
+                                className="w-full border border-gray-300  px-4 py-3 pr-20 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                            />
+
+                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
+                                ৳
+                            </span>
+
+                        </div>
 
                     </div>
 
@@ -2297,7 +1956,8 @@ const AddProduct = () => {
                 ================================================= */}
 
                 {quantity &&
-                    price && (
+                    price &&
+                    cashPrice && (
                         <div className="mt-5 p-4  bg-[#2563EB]/10 border border-[#2563EB]/20">
 
                             <div className="flex items-center justify-between">
@@ -2310,46 +1970,17 @@ const AddProduct = () => {
 
                                     <p className="text-xs text-gray-500 mt-1">
                                         {`${quantity} PCS × ${formatBDT(
-                                            price
+                                            cashPrice
                                         )}`}
                                     </p>
-
-                                    {Number(
-                                        discount
-                                    ) > 0 && (
-                                        <p className="text-xs text-green-600 mt-1 font-medium">
-                                            {
-                                                discount
-                                            }
-                                            % discount applied
-                                        </p>
-                                    )}
 
                                 </div>
 
                                 <p className="text-xl font-bold text-[#2563EB]">
 
                                     {formatBDT(
-                                        Number(
-                                            quantity
-                                        ) *
-                                            (
-                                                Number(
-                                                    price
-                                                ) -
-                                                (
-                                                    Number(
-                                                        price
-                                                    ) *
-                                                    (
-                                                        Number(
-                                                            discount
-                                                        ) ||
-                                                        0
-                                                    )
-                                                ) /
-                                                    100
-                                            )
+                                        Number(quantity) *
+                                            Number(cashPrice)
                                     )}
 
                                 </p>

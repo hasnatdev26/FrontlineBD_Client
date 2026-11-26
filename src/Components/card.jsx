@@ -16,9 +16,13 @@ const Card = ({ product }) => {
         productName,
         images,
         price,
+        cashPrice,
         discountedPrice,
-        discount,
     } = product;
+
+    const finalPrice = Number(
+        cashPrice ?? discountedPrice ?? price ?? 0
+    );
 
     const { user } = useUser();
     const { isWished, toggleWishlist } = useWishlist();
@@ -123,15 +127,6 @@ const Card = ({ product }) => {
                         />
                     </button>
 
-                    {/* Discount Badge */}
-                    {discount > 0 && (
-                        <span
-                            className="absolute -right-1 -top-1 z-10 rounded-[4px] bg-red-600 px-2 py-1 text-[11px] font-bold text-white"
-                        >
-                            {discount}%
-                        </span>
-                    )}
-
                     {/* Product Image */}
                     {imageUrl ? (
                         <img
@@ -157,23 +152,11 @@ const Card = ({ product }) => {
                     {/* Price + Cart */}
                     <div className="mt-auto flex items-center justify-between">
 
-                        {/* Price */}
+                        {/* Cash Price */}
                         <div>
-                            {discount > 0 ? (
-                                <>
-                                    <span className="text-xs text-gray-400 line-through">
-                                        ৳{Number(price || 0).toFixed(2)}
-                                    </span>
-
-                                    <p className="text-sm font-semibold text-[#2563EB]">
-                                        ৳{Number(discountedPrice || 0).toFixed(2)}
-                                    </p>
-                                </>
-                            ) : (
-                                <p className="text-sm font-semibold text-[#2563EB]">
-                                    ৳{Number(price || 0).toFixed(2)}
-                                </p>
-                            )}
+                            <p className="text-sm font-semibold text-[#2563EB]">
+                                ৳{finalPrice.toFixed(2)}
+                            </p>
                         </div>
 
                         {/* Add to Cart */}

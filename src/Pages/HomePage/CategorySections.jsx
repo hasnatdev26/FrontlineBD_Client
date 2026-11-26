@@ -3,12 +3,7 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 
 import Card from "../../Components/card";
-import { getProducts } from "../../services/catalogApi";
-
-const API_BASE =
-    typeof window !== "undefined" && window.location.hostname === "localhost"
-        ? "https://koly-server.vercel.app"
-        : (import.meta.env.VITE_API_URL || "https://koly-server.vercel.app");
+import { API_BASE, getProducts } from "../../services/catalogApi";
 
 const PRODUCTS_PER_SECTION = 6;
 
@@ -156,7 +151,7 @@ const CategorySections = () => {
             }
         };
 
-        loadData();
+        loadData(true);
 
         loadBanners();
 
@@ -166,11 +161,19 @@ const CategorySections = () => {
             loadData(true);
         };
 
+        const handleProductRefresh = () => {
+            if (document.visibilityState === "visible") {
+                loadData(true);
+            }
+        };
+
         const handleBannerChange = () => {
             loadBanners();
         };
 
         window.addEventListener("productChanged", handleProductChange);
+        window.addEventListener("focus", handleProductRefresh);
+        document.addEventListener("visibilitychange", handleProductRefresh);
         window.addEventListener("bannersChanged", handleBannerChange);
 
         if (typeof BroadcastChannel !== "undefined") {
@@ -189,6 +192,11 @@ const CategorySections = () => {
             window.removeEventListener(
                 "productChanged",
                 handleProductChange
+            );
+            window.removeEventListener("focus", handleProductRefresh);
+            document.removeEventListener(
+                "visibilitychange",
+                handleProductRefresh
             );
             window.removeEventListener(
                 "bannersChanged",

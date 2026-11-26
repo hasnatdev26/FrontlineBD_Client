@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState, Fragment } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import {
     ShoppingCart,
@@ -15,11 +15,13 @@ import {
     Star,
     Pencil,
     Trash2,
+    CreditCard,
 } from "lucide-react";
 import axios from "axios";
 import Swal from "sweetalert2";
 
 import { DescriptionView } from "../Dashboard/Add Product/DescriptionEditor";
+import { specificationsToHtml } from "../Dashboard/Add Product/specificationPaste";
 import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
 import useCart from "../Hooks/useCart";
@@ -442,7 +444,10 @@ const ProductDetails = () => {
         const apiBase = "https://koly-server.vercel.app";
         const pageUrl = `${baseUrl}/product/${id}`;
         const price = Number(
-            product.discountedPrice ?? product.price ?? 0
+            product.cashPrice ??
+                product.discountedPrice ??
+                product.price ??
+                0
         );
         const imageList = Array.isArray(product.images)
             ? product.images.filter(Boolean)
@@ -667,8 +672,8 @@ const ProductDetails = () => {
         specifications = [],
         images = [],
         price,
+        cashPrice,
         discountedPrice,
-        discount,
         quantity: stock,
         unit,
         colors = [],
@@ -747,9 +752,8 @@ const ProductDetails = () => {
     const quickHighlightSpecs = parsedSpecifications
         .flatMap((g) => g.fields)
         .slice(0, 5);
-    const totalSpecCount = parsedSpecifications.reduce(
-        (acc, g) => acc + g.fields.length,
-        0
+    const specificationPreviewHtml = specificationsToHtml(
+        parsedSpecifications
     );
 
 
@@ -807,25 +811,11 @@ const ProductDetails = () => {
 
     // ================= PRICE =================
 
-    const hasDiscount =
-        Number(discount || 0) > 0 ||
-        (Number(discountedPrice || 0) > 0 &&
-            Number(discountedPrice || 0) < Number(price || 0));
+    const regularPriceValue = Number(price || 0);
 
-    const finalPrice = hasDiscount
-        ? Number(discountedPrice || 0)
-        : Number(price || 0);
-
-    const discountPercent =
-        Number(discount || 0) > 0
-            ? Number(discount)
-            : hasDiscount && Number(price || 0) > 0
-              ? Math.round(
-                    ((Number(price || 0) - Number(discountedPrice || 0)) /
-                        Number(price || 0)) *
-                        100
-                )
-              : 0;
+    const finalPrice = Number(
+        cashPrice ?? discountedPrice ?? price ?? 0
+    );
 
     const totalPrice =
         finalPrice * Number(quantity || 0);
@@ -1200,15 +1190,6 @@ const ProductDetails = () => {
 
                         <div className="relative overflow-hidden border border-gray-100 bg-white shadow-sm">
 
-                            {/* Discount Badge */}
-
-                            {hasDiscount && (
-                                <div className="absolute left-4 top-4 z-20 bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
-                                    {discountPercent}% OFF
-                                </div>
-                            )}
-
-
                             {/* Wishlist */}
 
                             <button
@@ -1451,36 +1432,57 @@ const ProductDetails = () => {
 
                         {/* ================= PRICE ================= */}
 
-                        <div className="mt-6 border border-gray-200 bg-white shadow-sm">
-                            <div className="p-5 sm:p-6">
-                                <p className="mb-1 text-xs font-medium uppercase tracking-wider text-gray-400">
-                                    Regular Price
+                        <div className="mt-6 overflow-hidden border border-blue-100 bg-white shadow-sm">
+                            <div className="bg-[#EFF6FF] p-5 sm:p-6">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#2563EB]">
+                                        Cash Price
+                                    </p>
+
+                                    <span className="bg-[#2563EB] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                                        Order Price
+                                    </span>
+                                </div>
+
+                                <p className="mt-2 text-4xl font-extrabold tracking-tight text-[#2563EB] sm:text-5xl">
+                                    ৳{finalPrice.toFixed(2)}
                                 </p>
 
-                                <span className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-                                    ৳{Number(price || 0).toFixed(2)}
-                                </span>
-
-                                {hasDiscount && (
-                                    <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-[#2563EB]">
-                                        Discount Price
-                                        <span className="text-base font-bold">
-                                            ৳
-                                            {Number(
-                                                discountedPrice || 0
-                                            ).toFixed(2)}
-                                        </span>
-                                        <span className="bg-red-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
-                                            {discountPercent}% OFF
-                                        </span>
-                                    </p>
-                                )}
-
                                 {isKgProduct && (
-                                    <p className="mt-1.5 text-xs text-gray-500">
+                                    <p className="mt-1 text-xs font-medium text-gray-500">
                                         Price per 1 kg
                                     </p>
                                 )}
+
+                                <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-gray-600">
+                                    <ShieldCheck
+                                        size={15}
+                                        className="mt-0.5 shrink-0 text-[#2563EB]"
+                                    />
+                                    All orders are charged at the cash price.
+                                </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-blue-100 px-5 py-4 sm:px-6">
+                                <div className="flex items-center gap-3">
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-gray-200 bg-white text-gray-500">
+                                        <CreditCard size={17} />
+                                    </span>
+
+                                    <div>
+                                        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                            Regular Price
+                                        </p>
+
+                                        <p className="mt-0.5 text-xs text-gray-400">
+                                            For installment purchases
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <p className="text-2xl font-bold tracking-tight text-gray-700">
+                                    ৳{regularPriceValue.toFixed(2)}
+                                </p>
                             </div>
                         </div>
 
@@ -1964,120 +1966,15 @@ const ProductDetails = () => {
 
 
                     {/* =================================================
-                        SPECIFICATION CONTENT (GROUPED)
+                        SPECIFICATION CONTENT
                     ================================================== */}
 
                     {activeTab === "specification" &&
                         parsedSpecifications.length > 0 && (
-                            <div className="p-4 sm:p-7">
-                                <div className="border border-gray-200 bg-white shadow-sm overflow-hidden">
-                                    <div className="bg-gray-50/80 px-4 sm:px-6 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                                        <h3 className="font-bold text-gray-900 text-sm sm:text-base">
-                                            Specification
-                                        </h3>
-                                        <span className="text-[11px] sm:text-xs font-medium text-gray-500">
-                                            {totalSpecCount} Details Across{" "}
-                                            {parsedSpecifications.length} Categories
-                                        </span>
-                                    </div>
-
-                                    {/* Phones: stacked groups, no cramped table columns */}
-                                    <div className="divide-y divide-gray-200 md:hidden">
-                                        {parsedSpecifications.map(
-                                            (group, groupIndex) => (
-                                                <div key={groupIndex}>
-                                                    <div className="bg-gray-50/60 px-4 py-2.5 text-sm font-bold text-gray-900">
-                                                        {group.groupName}
-                                                    </div>
-                                                    <dl className="divide-y divide-gray-100">
-                                                        {group.fields.map(
-                                                            (field, fieldIndex) => (
-                                                                <div
-                                                                    key={fieldIndex}
-                                                                    className="px-4 py-2.5"
-                                                                >
-                                                                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-                                                                        {field.key}
-                                                                    </dt>
-                                                                    <dd className="mt-0.5 text-sm text-gray-800 break-words">
-                                                                        {field.value}
-                                                                    </dd>
-                                                                </div>
-                                                            )
-                                                        )}
-                                                    </dl>
-                                                </div>
-                                            )
-                                        )}
-                                    </div>
-
-                                    <div className="hidden overflow-x-auto md:block">
-                                        <table className="w-full text-left text-sm border-collapse">
-                                            <tbody>
-                                                {parsedSpecifications.map(
-                                                    (group, groupIndex) => (
-                                                        <Fragment
-                                                            key={groupIndex}
-                                                        >
-                                                            {group.fields.map(
-                                                                (
-                                                                    field,
-                                                                    fieldIndex
-                                                                ) => (
-                                                                    <tr
-                                                                        key={
-                                                                            fieldIndex
-                                                                        }
-                                                                        className={`border-b border-gray-100 hover:bg-gray-50/70 transition-colors ${
-                                                                            fieldIndex ===
-                                                                                0 &&
-                                                                            groupIndex >
-                                                                                0
-                                                                                ? "border-t border-gray-200"
-                                                                                : ""
-                                                                        }`}
-                                                                    >
-                                                                        {/* GROUP TITLE (Left Column - Spans All Rows in the Group) */}
-                                                                        {fieldIndex ===
-                                                                            0 && (
-                                                                            <th
-                                                                                rowSpan={
-                                                                                    group
-                                                                                        .fields
-                                                                                        .length
-                                                                                }
-                                                                                scope="rowgroup"
-                                                                                className="w-36 sm:w-48 py-3.5 px-4 sm:px-6 align-top font-bold text-gray-900 text-sm sm:text-base border-r border-gray-100 bg-gray-50/30"
-                                                                            >
-                                                                                {
-                                                                                    group.groupName
-                                                                                }
-                                                                            </th>
-                                                                        )}
-
-                                                                        {/* ATTRIBUTE KEY (Middle Column) */}
-                                                                        <td className="w-44 sm:w-60 py-3 px-3 sm:px-5 font-bold text-gray-900 align-top">
-                                                                            {
-                                                                                field.key
-                                                                            }
-                                                                        </td>
-
-                                                                        {/* ATTRIBUTE VALUE (Right Column) */}
-                                                                        <td className="py-3 px-3 sm:px-5 text-gray-700 align-top break-words">
-                                                                            {
-                                                                                field.value
-                                                                            }
-                                                                        </td>
-                                                                    </tr>
-                                                                )
-                                                            )}
-                                                        </Fragment>
-                                                    )
-                                                )}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
+                            <div className="p-5 sm:p-7">
+                                <DescriptionView
+                                    value={specificationPreviewHtml}
+                                />
                             </div>
                         )}
 

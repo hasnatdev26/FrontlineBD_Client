@@ -111,20 +111,12 @@ const BD_DISTRICTS = [
 // PRODUCT PRICE
 // ============================================================
 const getLinePrice = (product) => {
-    const discount = Number(product?.discount || 0);
-
-    const discountedPrice = Number(
-        product?.discountedPrice || 0
+    return Number(
+        product?.cashPrice ??
+            product?.discountedPrice ??
+            product?.price ??
+            0
     );
-
-    if (
-        discount > 0 &&
-        discountedPrice > 0
-    ) {
-        return discountedPrice;
-    }
-
-    return Number(product?.price || 0);
 };
 
 // ============================================================
