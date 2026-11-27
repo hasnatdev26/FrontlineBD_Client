@@ -64,6 +64,8 @@ const OrderDetailsModal = ({ order, onClose }) => {
         order?.payment?.transactionId ||
         order?.transactionId ||
         "";
+    const paymentDetails = order?.payment?.paymentDetails || order?.payment?.senderName || "";
+    const paymentProof = order?.payment?.proof || "";
 
     const total = Number(
         order?.total ??
@@ -650,25 +652,25 @@ const OrderDetailsModal = ({ order, onClose }) => {
                         ORDER SUMMARY
                     ================================================= */}
 
-                    <div className="mb-5 overflow-hidden border border-[#e9e1ff] bg-gradient-to-r from-[#f7f1ff] via-[#fbf8ff] to-[#f7f2ff] p-4 sm:p-5">
+                    <div className="mb-5 min-w-0 overflow-hidden border border-[#e9e1ff] bg-gradient-to-r from-[#f7f1ff] via-[#fbf8ff] to-[#f7f2ff] p-3 sm:p-5">
 
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
 
                             {/* TITLE */}
 
-                            <div className="flex items-center gap-4 px-2 py-2">
+                            <div className="flex min-w-0 items-center gap-3 px-2 py-2 sm:col-span-2">
 
                                 <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#5420b8] text-white">
                                     <FaChartBar className="text-xl" />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
 
-                                    <h3 className="text-xl font-extrabold text-[#2d1670]">
+                                    <h3 className="text-lg font-extrabold leading-tight text-[#2d1670] sm:text-xl">
                                         Order Summary
                                     </h3>
 
-                                    <p className="text-sm text-slate-500">
+                                    <p className="text-xs leading-snug text-slate-500 sm:text-sm">
                                         Complete order overview
                                     </p>
 
@@ -678,21 +680,21 @@ const OrderDetailsModal = ({ order, onClose }) => {
 
                             {/* GRAND TOTAL */}
 
-                            <div className="border border-[#ebe5f8] bg-white px-5 py-4 shadow-sm">
+                            <div className="min-w-0 border border-[#ebe5f8] bg-white px-3 py-3 shadow-sm sm:px-4 sm:py-4">
 
-                                <div className="flex items-center gap-4">
+                                <div className="flex min-w-0 items-center gap-3">
 
-                                    <div className="flex h-11 w-11 items-center justify-center bg-[#1D4ED8]">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#1D4ED8] sm:h-11 sm:w-11">
                                         <FaMoneyBillWave className="text-xl text-white" />
                                     </div>
 
-                                    <div>
+                                    <div className="min-w-0">
 
-                                        <p className="text-sm font-semibold text-slate-500">
+                                        <p className="text-xs font-semibold text-slate-500 sm:text-sm">
                                             Grand Total
                                         </p>
 
-                                        <p className="mt-0.5 text-2xl font-black text-[#2563EB]">
+                                        <p className="mt-0.5 whitespace-nowrap text-xl font-black leading-tight text-[#2563EB] sm:text-2xl">
                                             ৳
                                             {total.toLocaleString("de-DE", {
                                                 minimumFractionDigits: 2,
@@ -708,21 +710,21 @@ const OrderDetailsModal = ({ order, onClose }) => {
 
                             {/* PRODUCT SUBTOTAL */}
 
-                            <div className="border border-[#ebe5f8] bg-white px-5 py-4 shadow-sm">
+                            <div className="min-w-0 border border-[#ebe5f8] bg-white px-3 py-3 shadow-sm sm:px-4 sm:py-4">
 
-                                <div className="flex items-center gap-4">
+                                <div className="flex min-w-0 items-center gap-3">
 
-                                    <div className="flex h-11 w-11 items-center justify-center bg-[#5420b8]">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#5420b8] sm:h-11 sm:w-11">
                                         <FaShoppingBag className="text-xl text-white" />
                                     </div>
 
-                                    <div>
+                                    <div className="min-w-0">
 
-                                        <p className="text-sm font-semibold text-slate-500">
+                                        <p className="text-xs font-semibold text-slate-500 sm:text-sm">
                                             Product Price
                                         </p>
 
-                                        <p className="mt-0.5 text-2xl font-black text-[#5420b8]">
+                                        <p className="mt-0.5 whitespace-nowrap text-xl font-black leading-tight text-[#5420b8] sm:text-2xl">
                                             ৳
                                             {productSubtotal.toLocaleString("de-DE", {
                                                 minimumFractionDigits: 2,
@@ -738,21 +740,21 @@ const OrderDetailsModal = ({ order, onClose }) => {
 
                             {/* DELIVERY CHARGE */}
 
-                            <div className="border border-[#ebe5f8] bg-white px-5 py-4 shadow-sm">
+                            <div className="min-w-0 border border-[#ebe5f8] bg-white px-3 py-3 shadow-sm sm:px-4 sm:py-4">
 
-                                <div className="flex items-center gap-4">
+                                <div className="flex min-w-0 items-center gap-3">
 
-                                    <div className="flex h-11 w-11 items-center justify-center bg-[#1769b8]">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#1769b8] sm:h-11 sm:w-11">
                                         <FaTruck className="text-xl text-white" />
                                     </div>
 
-                                    <div>
+                                    <div className="min-w-0">
 
-                                        <p className="text-sm font-semibold text-slate-500">
+                                        <p className="text-xs font-semibold text-slate-500 sm:text-sm">
                                             Delivery Charge
                                         </p>
 
-                                        <p className="mt-0.5 text-2xl font-black text-[#1769b8]">
+                                        <p className="mt-0.5 whitespace-nowrap text-xl font-black leading-tight text-[#1769b8] sm:text-2xl">
                                             ৳
                                             {deliveryCharge.toLocaleString("de-DE", {
                                                 minimumFractionDigits: 2,
@@ -768,21 +770,21 @@ const OrderDetailsModal = ({ order, onClose }) => {
 
                             {/* ITEMS */}
 
-                            <div className="border border-[#ebe5f8] bg-white px-5 py-4 shadow-sm">
+                            <div className="min-w-0 border border-[#ebe5f8] bg-white px-3 py-3 shadow-sm sm:px-4 sm:py-4">
 
-                                <div className="flex items-center gap-4">
+                                <div className="flex min-w-0 items-center gap-3">
 
-                                    <div className="flex h-11 w-11 items-center justify-center bg-[#1769b8]">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#1769b8] sm:h-11 sm:w-11">
                                         <FaBoxOpen className="text-xl text-white" />
                                     </div>
 
-                                    <div>
+                                    <div className="min-w-0">
 
-                                        <p className="text-sm font-semibold text-slate-500">
+                                        <p className="text-xs font-semibold text-slate-500 sm:text-sm">
                                             Items
                                         </p>
 
-                                        <p className="mt-0.5 text-2xl font-black text-slate-800">
+                                        <p className="mt-0.5 text-xl font-black leading-tight text-slate-800 sm:text-2xl">
                                             {totalItems}
                                         </p>
 
@@ -794,21 +796,21 @@ const OrderDetailsModal = ({ order, onClose }) => {
 
                             {/* PRODUCTS */}
 
-                            <div className="border border-[#ebe5f8] bg-white px-5 py-4 shadow-sm">
+                            <div className="min-w-0 border border-[#ebe5f8] bg-white px-3 py-3 shadow-sm sm:px-4 sm:py-4">
 
-                                <div className="flex items-center gap-4">
+                                <div className="flex min-w-0 items-center gap-3">
 
-                                    <div className="flex h-11 w-11 items-center justify-center bg-[#5420b8]">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#5420b8] sm:h-11 sm:w-11">
                                         <FaShoppingBag className="text-xl text-white" />
                                     </div>
 
-                                    <div>
+                                    <div className="min-w-0">
 
-                                        <p className="text-sm font-semibold text-slate-500">
+                                        <p className="text-xs font-semibold text-slate-500 sm:text-sm">
                                             Products
                                         </p>
 
-                                        <p className="mt-0.5 text-2xl font-black text-slate-800">
+                                        <p className="mt-0.5 text-xl font-black leading-tight text-slate-800 sm:text-2xl">
                                             {items.length}
                                         </p>
 
@@ -1294,6 +1296,13 @@ const OrderDetailsModal = ({ order, onClose }) => {
                     {transactionId || "N/A"}
                 </p>
 
+                {paymentDetails && (
+                    <p className="mt-2 text-xs text-gray-600">Payment method: <span className="font-semibold">{paymentDetails}</span></p>
+                )}
+                {paymentProof && (
+                    <a href={paymentProof} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-semibold text-blue-700 underline">View payment screenshot</a>
+                )}
+
             </div>
 
         </div>
@@ -1415,6 +1424,12 @@ const OrderDetailsModal = ({ order, onClose }) => {
                                 <p className="mt-1 truncate text-sm font-extrabold text-[#5420b8]">
                                     {transactionId || "N/A"}
                                 </p>
+                                {paymentDetails && (
+                                    <p className="mt-2 text-xs text-gray-600">Payment method: <span className="font-semibold">{paymentDetails}</span></p>
+                                )}
+                                {paymentProof && (
+                                    <a href={paymentProof} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-xs font-semibold text-blue-700 underline">View payment screenshot</a>
+                                )}
 
                             </div>
 

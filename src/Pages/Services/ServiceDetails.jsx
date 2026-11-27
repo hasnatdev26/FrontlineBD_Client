@@ -51,6 +51,9 @@ const ServiceDetails = () => {
     }
 
     const Icon = service.icon;
+    const isCorporateService = service.slug === "corporate-service";
+    const phoneNumber = isCorporateService ? "01819940240" : "01972129139";
+    const phoneDisplay = isCorporateService ? "01819-940240" : "01972-129139";
 
     const relatedServices = services
         .filter((item) => item.slug !== service.slug)
@@ -119,14 +122,14 @@ const ServiceDetails = () => {
                                 </Link>
 
                                 <a
-                                    href="tel:01972129139"
+                                    href={`tel:${phoneNumber}`}
                                     className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#2563EB] px-2 py-2.5 text-xs font-semibold text-[#2563EB] transition-colors duration-200 hover:bg-[#EFF6FF] sm:px-4 sm:text-sm"
                                 >
                                     <Phone
                                         size={15}
                                         className="shrink-0"
                                     />
-                                    Call 01972-129139
+                                    Call {phoneDisplay}
                                 </a>
                             </div>
                         </div>
@@ -183,14 +186,14 @@ const ServiceDetails = () => {
 
                             <div className="mt-4 space-y-3 text-sm text-gray-600">
                                 <a
-                                    href="tel:01972129139"
+                                    href={`tel:${phoneNumber}`}
                                     className="flex items-center gap-2 font-medium transition-colors duration-200 hover:text-[#2563EB]"
                                 >
                                     <Phone
                                         size={15}
                                         className="text-[#2563EB]"
                                     />
-                                    01972-129139
+                                    {phoneDisplay}
                                 </a>
 
                                 <p className="leading-6">
@@ -457,7 +460,7 @@ const ServiceDetails = () => {
                                 </Link>
 
                                 <a
-                                    href="tel:01972129139"
+                                    href={`tel:${phoneNumber}`}
                                     className="inline-flex items-center justify-center gap-1.5 rounded-[6px] border border-white/60 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10"
                                 >
                                     <Phone size={15} />

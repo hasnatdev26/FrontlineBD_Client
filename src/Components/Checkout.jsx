@@ -13,6 +13,8 @@ import {
     Mail,
     Phone,
     Pencil,
+    Upload,
+    X,
 } from "lucide-react";
 
 import useCart from "../Hooks/useCart";
@@ -22,21 +24,12 @@ import {
     DELIVERY_CHARGE_OUTSIDE_CHATTOGRAM,
 } from "../utils/delivery";
 import scanPayQr from "../assets/CheakOut/scaner.jpeg";
-import bkashLogo from "../assets/CheakOut/bkash.png";
-import nagadLogo from "../assets/CheakOut/nagad.jpg";
-import rocketLogo from "../assets/CheakOut/rocket.jfif";
 
 const API = "https://koly-server.vercel.app";
 
 // ============================================================
 // PAYMENT METHODS
 // ============================================================
-const PAYMENT_METHODS = [
-    { id: "bkash", name: "bKash", logo: bkashLogo },
-    { id: "rocket", name: "Rocket", logo: rocketLogo },
-    { id: "nagad", name: "Nagad", logo: nagadLogo },
-];
-
 // ============================================================
 // BANGLADESH DISTRICTS
 // ============================================================
@@ -227,16 +220,10 @@ const Checkout = () => {
     // ========================================================
     // PAYMENT
     // ========================================================
-    const [paymentMethod, setPaymentMethod] =
-        useState("bkash");
-
-    const selectedMethod =
-        PAYMENT_METHODS.find(
-            (method) => method.id === paymentMethod
-        ) || PAYMENT_METHODS[0];
-
     const [transactionId, setTransactionId] =
         useState("");
+    const [paymentDetails, setPaymentDetails] = useState("");
+    const [paymentProof, setPaymentProof] = useState(null);
 
     // ========================================================
     // SUBMITTING
@@ -433,10 +420,30 @@ const Checkout = () => {
             await Swal.fire({
                 icon: "warning",
                 title: "Transaction ID required",
-                text: `Please enter your ${selectedMethod.name} transaction ID after completing the payment.`,
+                text: "Please enter the transaction ID from your payment.",
                 confirmButtonColor: "#2563EB",
             });
 
+            return;
+        }
+
+        if (!paymentDetails.trim()) {
+            await Swal.fire({
+                icon: "warning",
+                title: "Payment details required",
+                text: "Please tell us which account or number you paid from.",
+                confirmButtonColor: "#2563EB",
+            });
+            return;
+        }
+
+        if (!paymentProof) {
+            await Swal.fire({
+                icon: "warning",
+                title: "Payment screenshot required",
+                text: "Please upload a screenshot of your payment to continue.",
+                confirmButtonColor: "#2563EB",
+            });
             return;
         }
 
@@ -469,17 +476,15 @@ const Checkout = () => {
                 config.headers.Authorization = `Bearer ${token}`;
             }
 
-            const response =
-                await axios.post(
-                    `${API}/orders`,
-                    {
+            const orderData = {
                         source,
 
-                        paymentMethod,
+                        paymentMethod: paymentDetails.trim(),
 
                         payment: {
                             transactionId:
                                 transactionId.trim(),
+                            paymentDetails: paymentDetails.trim(),
                         },
 
                         // Only single product needs
@@ -513,9 +518,16 @@ const Checkout = () => {
                         district,
 
                         deliveryArea,
-                    },
-                    config
-                );
+                    };
+            const payload = new FormData();
+            payload.append("orderData", JSON.stringify(orderData));
+            payload.append("paymentProof", paymentProof);
+
+            const response = await axios.post(
+                `${API}/orders`,
+                payload,
+                config
+            );
 
             // =================================================
             // REFRESH USER + CART
@@ -1161,56 +1173,6 @@ const Checkout = () => {
                         ================================================== */}
                         <section className="mt-8 border-t border-gray-100 pt-7">
 
-                            <h2 className="text-base font-bold text-gray-900">
-                                Payment method
-                            </h2>
-
-                            <p className="mt-1 text-xs text-gray-500">
-                                Send the total to our official number using any
-                                of the methods below.
-                            </p>
-
-                            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-
-                                {PAYMENT_METHODS.map((method) => {
-                                    const active =
-                                        paymentMethod === method.id;
-
-                                    return (
-                                        <label
-                                            key={method.id}
-                                            className={`flex cursor-pointer items-center gap-2 border px-4 py-3 transition ${
-                                                active
-                                                    ? "border-[#2563EB] bg-[#2563EB]/5"
-                                                    : "border-gray-300 bg-white hover:border-[#2563EB]/50"
-                                            }`}
-                                        >
-                                            <input
-                                                type="radio"
-                                                name="paymentMethod"
-                                                value={method.id}
-                                                checked={active}
-                                                onChange={(event) =>
-                                                    setPaymentMethod(
-                                                        event.target.value
-                                                    )
-                                                }
-                                                className="h-4 w-4 accent-[#2563EB]"
-                                            />
-
-                                            <span className="flex h-9 flex-1 items-center justify-center px-2">
-                                                <img
-                                                    src={method.logo}
-                                                    alt={method.name}
-                                                    className="h-full w-auto max-w-full object-contain"
-                                                />
-                                            </span>
-                                        </label>
-                                    );
-                                })}
-
-                            </div>
-
                             <div className="mt-5 border border-gray-200 bg-white p-5">
 
                                 <p className="text-xs leading-5 text-gray-600">
@@ -1218,13 +1180,9 @@ const Checkout = () => {
                                     <span className="font-semibold text-gray-800">
                                         ৳{total.toFixed(2)}
                                     </span>{" "}
-                                    using{" "}
-                                    <span className="font-semibold text-gray-800">
-                                        {selectedMethod.name}
-                                    </span>
-                                    , or scan the QR below with any bank app or
-                                    MFS app, then enter the transaction ID so
-                                    we can verify your order.
+                                    using your preferred payment method, or scan
+                                    the QR below. Enter the payment method and
+                                    transaction ID so we can verify your order.
                                 </p>
 
                                 <div className="mt-4 flex flex-col items-center gap-3 bg-gray-50 px-4 py-5">
@@ -1245,7 +1203,7 @@ const Checkout = () => {
 
                                 <label className="mt-4 block text-sm font-medium text-gray-700">
 
-                                    {selectedMethod.name} transaction ID
+                                    Transaction ID
 
                                     <input
                                         required
@@ -1261,6 +1219,51 @@ const Checkout = () => {
                                     />
 
                                 </label>
+
+                                <label className="mt-4 block text-sm font-medium text-gray-700">
+                                    Payment method
+                                    <input
+                                        required
+                                        type="text"
+                                        value={paymentDetails}
+                                        onChange={(event) => setPaymentDetails(event.target.value)}
+                                        placeholder="Enter the method used, e.g. bKash or bank transfer"
+                                        maxLength={60}
+                                        className="mt-2 h-11 w-full border border-gray-300 px-3 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
+                                    />
+                                </label>
+
+                                <div className="mt-4">
+                                    <span className="block text-sm font-medium text-gray-700">
+                                        Payment screenshot
+                                    </span>
+                                    <p className="mt-1 text-xs text-gray-500">Upload a JPG, PNG, or WebP image (max 4 MB).</p>
+                                    <label className="mt-2 flex min-h-12 cursor-pointer items-center justify-center gap-2 border border-dashed border-gray-300 px-4 py-3 text-sm font-medium text-[#2563EB] transition hover:border-[#2563EB]">
+                                        <Upload size={17} />
+                                        {paymentProof ? "Choose a different screenshot" : "Choose screenshot"}
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            className="sr-only"
+                                            onChange={(event) => {
+                                                const file = event.target.files?.[0];
+                                                if (!file) return;
+                                                if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 4 * 1024 * 1024) {
+                                                    event.target.value = "";
+                                                    Swal.fire({ icon: "warning", title: "Invalid image", text: "Choose a JPG, PNG, or WebP image under 4 MB.", confirmButtonColor: "#2563EB" });
+                                                    return;
+                                                }
+                                                setPaymentProof(file);
+                                            }}
+                                        />
+                                    </label>
+                                    {paymentProof && (
+                                        <div className="mt-3 flex items-center justify-between gap-3 border border-gray-200 bg-gray-50 p-3">
+                                            <span className="truncate text-xs text-gray-700">{paymentProof.name}</span>
+                                            <button type="button" onClick={() => setPaymentProof(null)} aria-label="Remove screenshot" className="shrink-0 text-gray-500 hover:text-red-600"><X size={17} /></button>
+                                        </div>
+                                    )}
+                                </div>
 
                             </div>
 
@@ -1471,14 +1474,8 @@ const Checkout = () => {
                                     Payment
                                 </span>
 
-                                <span className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-
-                                    <img
-                                        src={selectedMethod.logo}
-                                        alt={selectedMethod.name}
-                                        className="h-7 w-auto max-w-[80px] object-contain"
-                                    />
-
+                                <span className="max-w-[65%] truncate text-right text-sm font-semibold text-gray-800">
+                                    {paymentDetails || "Enter below"}
                                 </span>
 
                             </div>
