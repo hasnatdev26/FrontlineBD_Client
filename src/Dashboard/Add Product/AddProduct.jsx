@@ -22,19 +22,13 @@ import {
 } from "../../services/catalogApi";
 import { compressImage, formatFileSize } from "../../utils/imageCompressor";
 import { parseSpecificationHtml } from "./specificationPaste";
-import SpecificationEditor from "./SpecificationEditor";
+import { DEFAULT_CATEGORIES } from "../../utils/categories";
 
 const AddProduct = () => {
     // =====================================================
     // BDT CURRENCY
     // =====================================================
 
-    const formatBDT = (value) => {
-        return `৳${new Intl.NumberFormat("de-DE", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        }).format(Number(value) || 0)}`;
-    };
 
     // =====================================================
     // PRODUCT IMAGES - PREVIEW
@@ -92,7 +86,7 @@ const AddProduct = () => {
     // PRODUCT SPECIFICATIONS
     // =====================================================
 
-    const [specificationHtml, setSpecificationHtml] = useState("");
+    const specificationHtml = "";
 
     // =====================================================
     // PRODUCT INFORMATION
@@ -100,15 +94,13 @@ const AddProduct = () => {
 
     const [productName, setProductName] = useState("");
     const [description, setDescription] = useState("");
-    const [quantity, setQuantity] = useState("");
-    const [price, setPrice] = useState("");
-    const [cashPrice, setCashPrice] = useState("");
-
-    const [hasSizes, setHasSizes] = useState(false);
-    const [sizes, setSizes] = useState([""]);
-
-    const [hasColors, setHasColors] = useState(false);
-    const [colors, setColors] = useState([""]);
+    const quantity = 0;
+    const price = 0;
+    const cashPrice = 0;
+    const hasSizes = false;
+    const sizes = [];
+    const hasColors = false;
+    const colors = [];
 
     // =====================================================
     // ALL PRODUCTS
@@ -133,19 +125,7 @@ const AddProduct = () => {
     // CATEGORIES
     // =====================================================
 
-    const categories = [
-        { name: "Laptop" },
-        { name: "Desktop" },
-        { name: "Printer" },
-        { name: "CCTV" },
-        { name: "Router" },
-        { name: "Monitor" },
-        { name: "Accessories" },
-        { name: "Gaming" },
-        { name: "Display" },
-        { name: "Office Equipment" },
-        { name: "Gadgets" },
-    ];
+    const categories = DEFAULT_CATEGORIES.map((name) => ({ name }));
 
     // =====================================================
     // GET AUTH CONFIG
@@ -417,26 +397,6 @@ const AddProduct = () => {
         );
     };
 
-    const addListItem = (setter) => {
-        setter((prev) => [...prev, ""]);
-    };
-
-    const handleListItemChange = (index, value, setter) => {
-        setter((prev) => {
-            const updated = [...prev];
-            updated[index] = value;
-            return updated;
-        });
-    };
-
-    const removeListItem = (index, list, setter) => {
-        if (list.length === 1) {
-            return;
-        }
-
-        setter((prev) => prev.filter((_, i) => i !== index));
-    };
-
     // =====================================================
     // RESET FORM
     // =====================================================
@@ -459,18 +419,6 @@ const AddProduct = () => {
             "",
             "",
         ]);
-
-        setSpecificationHtml("");
-
-        setQuantity("");
-        setPrice("");
-        setCashPrice("");
-
-        setHasSizes(false);
-        setSizes([""]);
-
-        setHasColors(false);
-        setColors([""]);
 
         setImages([
             null,
@@ -505,10 +453,7 @@ const AddProduct = () => {
 
         if (
             !productName.trim() ||
-            !category ||
-            quantity === "" ||
-            price === "" ||
-            cashPrice === ""
+            !category
         ) {
             Swal.fire({
                 icon: "warning",
@@ -1521,200 +1466,6 @@ const AddProduct = () => {
                 </div>
 
                 {/* =================================================
-                    OPTIONAL SIZE
-                ================================================= */}
-
-                <div className="mb-6 p-4  border border-gray-200 bg-gray-50">
-
-                    <label className="flex items-start gap-3 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={hasSizes}
-                            onChange={(e) => {
-                                setHasSizes(e.target.checked);
-                                setSizes([""]);
-                            }}
-                            className="mt-1 w-4 h-4 accent-[#2563EB]"
-                        />
-
-                        <div>
-                            <p className="text-sm font-semibold text-gray-700">
-                                This product has sizes
-                            </p>
-                            <p className="text-xs text-gray-500 mt-1">
-                                Turn this on only if the product needs size. Then type each size like key features.
-                            </p>
-                        </div>
-                    </label>
-
-                    {hasSizes && (
-                        <div className="mt-4">
-                            <div className="flex items-center justify-between mb-3">
-                                <label className="block text-sm font-semibold text-gray-700">
-                                    Sizes
-                                </label>
-
-                                <button
-                                    type="button"
-                                    onClick={() => addListItem(setSizes)}
-                                    disabled={loading}
-                                    className="px-4 py-2  bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#1D4ED8] transition shadow-sm disabled:opacity-50"
-                                >
-                                    + Add Size
-                                </button>
-                            </div>
-
-                            <div className="space-y-3">
-                                {sizes.map((size, index) => (
-                                    <div
-                                        key={index}
-                                        className="flex items-center gap-3"
-                                    >
-                                        <div className="w-10 h-10 shrink-0  bg-[#2563EB] text-white flex items-center justify-center font-semibold">
-                                            {index + 1}
-                                        </div>
-
-                                        <input
-                                            type="text"
-                                            value={size}
-                                            onChange={(event) =>
-                                                handleListItemChange(
-                                                    index,
-                                                    event.target.value,
-                                                    setSizes
-                                                )
-                                            }
-                                            placeholder={`Enter size ${index + 1}`}
-                                            className="flex-1 border border-gray-300  px-4 py-3 outline-none bg-white focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                                        />
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                removeListItem(
-                                                    index,
-                                                    sizes,
-                                                    setSizes
-                                                )
-                                            }
-                                            disabled={
-                                                sizes.length === 1 || loading
-                                            }
-                                            className={`w-10 h-10 shrink-0  text-white transition flex items-center justify-center text-lg font-semibold ${
-                                                sizes.length === 1
-                                                    ? "bg-gray-300 cursor-not-allowed"
-                                                    : "bg-red-600 hover:bg-red-700"
-                                            }`}
-                                            title="Remove size"
-                                        >
-                                            ×
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                </div>
-
-                {/* =================================================
-                    OPTIONAL COLOR
-                ================================================= */}
-
-                <div className="mb-6 p-4  border border-gray-200 bg-gray-50">
-
-                    <label className="flex items-start gap-3 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={hasColors}
-                            onChange={(e) => {
-                                setHasColors(e.target.checked);
-                                setColors([""]);
-                            }}
-                            className="mt-1 w-4 h-4 accent-[#2563EB]"
-                        />
-
-                        <div>
-                            <p className="text-sm font-semibold text-gray-700">
-                                This product has colors
-                            </p>
-                            <p className="text-xs text-gray-500 mt-1">
-                                Turn this on only if the product needs color. Then type each color like key features.
-                            </p>
-                        </div>
-                    </label>
-
-                    {hasColors && (
-                        <div className="mt-4">
-                            <div className="flex items-center justify-between mb-3">
-                                <label className="block text-sm font-semibold text-gray-700">
-                                    Colors
-                                </label>
-
-                                <button
-                                    type="button"
-                                    onClick={() => addListItem(setColors)}
-                                    disabled={loading}
-                                    className="px-4 py-2  bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#1D4ED8] transition shadow-sm disabled:opacity-50"
-                                >
-                                    + Add Color
-                                </button>
-                            </div>
-
-                            <div className="space-y-3">
-                                {colors.map((color, index) => (
-                                    <div
-                                        key={index}
-                                        className="flex items-center gap-3"
-                                    >
-                                        <div className="w-10 h-10 shrink-0  bg-[#2563EB] text-white flex items-center justify-center font-semibold">
-                                            {index + 1}
-                                        </div>
-
-                                        <input
-                                            type="text"
-                                            value={color}
-                                            onChange={(event) =>
-                                                handleListItemChange(
-                                                    index,
-                                                    event.target.value,
-                                                    setColors
-                                                )
-                                            }
-                                            placeholder={`Enter color ${index + 1}`}
-                                            className="flex-1 border border-gray-300  px-4 py-3 outline-none bg-white focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                                        />
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                removeListItem(
-                                                    index,
-                                                    colors,
-                                                    setColors
-                                                )
-                                            }
-                                            disabled={
-                                                colors.length === 1 || loading
-                                            }
-                                            className={`w-10 h-10 shrink-0 text-white transition flex items-center justify-center text-lg font-semibold ${
-                                                colors.length === 1
-                                                    ? "bg-gray-300 cursor-not-allowed"
-                                                    : "bg-red-600 hover:bg-red-700"
-                                            }`}
-                                            title="Remove color"
-                                        >
-                                            ×
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                </div>
-
-                {/* =================================================
                     KEY FEATURES
                 ================================================= */}
 
@@ -1814,181 +1565,6 @@ const AddProduct = () => {
                     </div>
 
                 </div>
-
-                {/* =================================================
-                    PRODUCT SPECIFICATIONS
-                ================================================= */}
-
-                <div className="mb-5">
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Product Specifications
-                    </label>
-
-                    <p className="mb-2 text-xs text-gray-500">
-                        Write as much as you need—there is no character limit. Use headings for groups and Attribute: Value lines for details, or paste directly from ChatGPT.
-                    </p>
-
-                    <SpecificationEditor
-                        value={specificationHtml}
-                        onChange={setSpecificationHtml}
-                    />
-
-                    <p className="mt-2 text-xs text-gray-500">
-                        Example: General (heading) → Brand: Apple, Model: iPhone 15; Display (heading) → Size: 6.1 inches.
-                    </p>
-                </div>
-
-                {/* =================================================
-                    QUANTITY / PRICE / DISCOUNT
-                ================================================= */}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-
-                    {/* QUANTITY */}
-
-                    <div>
-
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Quantity
-                        </label>
-
-                        <div className="relative">
-
-                            <input
-                                type="number"
-                                min="0"
-                                step="1"
-                                value={
-                                    quantity
-                                }
-                                onChange={(e) =>
-                                    setQuantity(
-                                        e.target
-                                            .value
-                                    )
-                                }
-                                placeholder="0"
-                                className="w-full border border-gray-300  px-4 py-3 pr-16 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                            />
-
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
-                                PCS
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    {/* PRICE */}
-
-                    <div>
-
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Regular Price
-                        </label>
-
-                        <div className="relative">
-
-                            <input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={
-                                    price
-                                }
-                                onChange={(e) =>
-                                    setPrice(
-                                        e.target
-                                            .value
-                                    )
-                                }
-                                placeholder="0.00"
-                                className="w-full border border-gray-300  px-4 py-3 pr-20 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                            />
-
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
-                                ৳
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    {/* CASH PRICE */}
-
-                    <div>
-
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Cash Price
-                        </label>
-
-                        <div className="relative">
-
-                            <input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={
-                                    cashPrice
-                                }
-                                onChange={(e) =>
-                                    setCashPrice(
-                                        e.target
-                                            .value
-                                    )
-                                }
-                                placeholder="0.00"
-                                className="w-full border border-gray-300  px-4 py-3 pr-20 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                            />
-
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
-                                ৳
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                {/* =================================================
-                    LIVE PRODUCT VALUE
-                ================================================= */}
-
-                {quantity &&
-                    price &&
-                    cashPrice && (
-                        <div className="mt-5 p-4  bg-[#2563EB]/10 border border-[#2563EB]/20">
-
-                            <div className="flex items-center justify-between">
-
-                                <div>
-
-                                    <p className="text-sm font-semibold text-gray-700">
-                                        Product Value
-                                    </p>
-
-                                    <p className="text-xs text-gray-500 mt-1">
-                                        {`${quantity} PCS × ${formatBDT(
-                                            cashPrice
-                                        )}`}
-                                    </p>
-
-                                </div>
-
-                                <p className="text-xl font-bold text-[#2563EB]">
-
-                                    {formatBDT(
-                                        Number(quantity) *
-                                            Number(cashPrice)
-                                    )}
-
-                                </p>
-
-                            </div>
-
-                        </div>
-                    )}
 
                 {/* =================================================
                     BUTTONS

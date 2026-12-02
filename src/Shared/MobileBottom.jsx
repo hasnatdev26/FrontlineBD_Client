@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { NavLink, useLocation } from "react-router-dom";
-import useCart from "../Hooks/useCart";
 import { mergeWithDefaults } from "../utils/categories";
 
 const PRIMARY = "#2563EB";
@@ -13,46 +12,7 @@ const MobileBottom = () => {
     const [categories, setCategories] = useState([]);
     const [categoryLoading, setCategoryLoading] = useState(true);
 
-    // =========================
-    // CART DATA
-    // =========================
-    const cartData = useCart();
-
-    const cartItems = Array.isArray(cartData)
-        ? cartData
-        : cartData?.cart ||
-          cartData?.items ||
-          cartData?.cartItems ||
-          cartData?.data ||
-          [];
-
-    // =========================
-    // CART COUNTER
-    // =========================
-    const cartCount = (() => {
-        if (
-            typeof cartData?.cartCount === "number" &&
-            cartData.cartCount >= 0
-        ) {
-            return cartData.cartCount;
-        }
-
-        if (!Array.isArray(cartItems)) return 0;
-
-        return cartItems.reduce((total, item) => {
-            const quantity = Number(
-                item?.quantity ??
-                    item?.qty ??
-                    item?.count ??
-                    1
-            );
-
-            return total + (quantity > 0 ? quantity : 0);
-        }, 0);
-    })();
-
-    // =========================
-    // GET CATEGORIES FROM API
+// GET CATEGORIES FROM API
     // =========================
     useEffect(() => {
         const getCategories = async () => {
@@ -62,9 +22,9 @@ const MobileBottom = () => {
                 const apiBase =
                     typeof window !== "undefined" &&
                     window.location.hostname === "localhost"
-                        ? "https://koly-server.vercel.app"
+                        ? "http://localhost:5000"
                         : import.meta.env.VITE_API_URL ||
-                          "https://koly-server.vercel.app";
+                          "http://localhost:5000";
 
                 const response = await axios.get(
                     `${apiBase}/categories`
@@ -366,115 +326,7 @@ const MobileBottom = () => {
                         </NavLink>
                     </div>
 
-                    {/* =========================
-                        CART
-                    ========================== */}
-                    <NavLink
-                        to="/cart"
-                        className={({ isActive }) => `
-                            relative
-                            flex
-                            min-w-0
-                            flex-1
-                            flex-col
-                            items-center
-                            justify-center
-                            gap-0.5
-                            pt-1
-                            transition-colors
-                            ${
-                                isActive
-                                    ? "text-[#2563EB] font-semibold"
-                                    : "text-gray-500 font-medium hover:text-[#2563EB]"
-                            }
-                        `}
-                    >
-                        {/* CART ICON */}
-                        <div className="relative">
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                className="
-                                    h-[21px]
-                                    w-[21px]
-                                    sm:h-[22px]
-                                    sm:w-[22px]
-                                    md:h-[24px]
-                                    md:w-[24px]
-                                "
-                            >
-                                <path
-                                    d="M3.5 4h2l2.2 10.5a2 2 0 0 0 2 1.5h7.6a2 2 0 0 0 1.9-1.4L21 8H6"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                />
-
-                                <circle
-                                    cx="10"
-                                    cy="19.5"
-                                    r="1.2"
-                                />
-
-                                <circle
-                                    cx="18"
-                                    cy="19.5"
-                                    r="1.2"
-                                />
-                            </svg>
-
-                            {/* =========================
-                                RED CART COUNTER
-                            ========================== */}
-                            {cartCount > 0 && (
-                                <span
-                                    className="
-                                        absolute
-                                        -right-[9px]
-                                        -top-[8px]
-                                        flex
-                                        min-h-[17px]
-                                        min-w-[17px]
-                                        items-center
-                                        justify-center
-                                        rounded-full
-                                        px-1
-                                        text-[9px]
-                                        font-bold
-                                        leading-none
-                                        text-white
-                                        shadow-sm
-                                        sm:-right-[10px]
-                                        sm:-top-[9px]
-                                        sm:min-h-[18px]
-                                        sm:min-w-[18px]
-                                        sm:text-[9px]
-                                        md:min-h-[20px]
-                                        md:min-w-[20px]
-                                        md:text-[10px]
-                                    "
-                                    style={{
-                                        backgroundColor: "#ef4444",
-                                    }}
-                                >
-                                    {cartCount > 99
-                                        ? "99+"
-                                        : cartCount}
-                                </span>
-                            )}
-                        </div>
-
-                        <span
-                            className="
-                                text-[9px]
-                                sm:text-[10px]
-                                md:text-[11px]
-                            "
-                        >
-                            Cart
-                        </span>
-                    </NavLink>
+                    
 
                     {/* =========================
                         PURCHASE

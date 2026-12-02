@@ -1,10 +1,8 @@
 
-import { Heart, ShoppingCart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
-import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
-import useCart from "../Hooks/useCart";
 
 const PRIMARY = "#2563EB";
 const PRIMARY_HOVER = "#1D4ED8";
@@ -15,18 +13,9 @@ const Card = ({ product }) => {
         _id,
         productName,
         images,
-        price,
-        cashPrice,
-        discountedPrice,
     } = product;
 
-    const finalPrice = Number(
-        cashPrice ?? discountedPrice ?? price ?? 0
-    );
-
-    const { user } = useUser();
     const { isWished, toggleWishlist } = useWishlist();
-    const { addToCart } = useCart();
 
     const wished = isWished(_id);
 
@@ -35,7 +24,7 @@ const Card = ({ product }) => {
             images[0].startsWith("http://") ||
             images[0].startsWith("https://")
                 ? images[0]
-                : `https://koly-server.vercel.app${images[0]}`
+                : `http://localhost:5000${images[0]}`
         )
         : null;
 
@@ -51,37 +40,6 @@ const Card = ({ product }) => {
             await Swal.fire({
                 icon: "error",
                 title: "Could not update wishlist",
-                text:
-                    error.response?.data?.message ||
-                    "Please try again.",
-                confirmButtonColor: PRIMARY,
-            });
-        }
-    };
-
-    const handleCart = async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        try {
-            await addToCart({
-                productId: _id,
-                quantity: 1,
-                product,
-            });
-
-            await Swal.fire({
-                icon: "success",
-                title: "Added to cart",
-                timer: 1200,
-                showConfirmButton: false,
-            });
-        } catch (error) {
-            console.error("Cart Error:", error);
-
-            await Swal.fire({
-                icon: "error",
-                title: "Could not add to cart",
                 text:
                     error.response?.data?.message ||
                     "Please try again.",
@@ -142,36 +100,12 @@ const Card = ({ product }) => {
                 </div>
 
                 {/* Product Info */}
-                <div className="relative flex flex-1 flex-col">
+                <div className="relative flex flex-1 flex-col justify-end">
 
                     {/* Product Name */}
-                    <h3 className="mb-2 truncate text-xs font-medium leading-4 text-gray-800">
+                    <h3 className="truncate text-xs font-medium leading-4 text-gray-800">
                         {productName}
                     </h3>
-
-                    {/* Price + Cart */}
-                    <div className="mt-auto flex items-center justify-between">
-
-                        {/* Cash Price */}
-                        <div>
-                            <p className="text-sm font-semibold text-[#2563EB]">
-                                ৳{finalPrice.toFixed(2)}
-                            </p>
-                        </div>
-
-                        {/* Add to Cart */}
-                        <button
-                            type="button"
-                            onClick={handleCart}
-                            className="flex h-[32px] w-[32px] items-center justify-center rounded-[6px] bg-[#2563EB] text-white transition-all duration-200 hover:scale-105 hover:bg-[#1D4ED8] active:scale-95"
-                            aria-label="Add to cart"
-                        >
-                            <ShoppingCart
-                                size={16}
-                                strokeWidth={2}
-                            />
-                        </button>
-                    </div>
                 </div>
             </div>
         </Link>

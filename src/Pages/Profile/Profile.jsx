@@ -20,7 +20,7 @@ import { Link } from "react-router-dom";
 import useUser from "../../Hooks/useUser";
 import Swal from "sweetalert2";
 
-const API = "https://koly-server.vercel.app";
+const API = "http://localhost:5000";
 
 const getAuthHeaders = () => {
     const token = localStorage.getItem("access-token") || localStorage.getItem("token");
@@ -86,7 +86,7 @@ const Profile = () => {
             // Even if local logout function fails,
             // try backend logout directly.
             try {
-                await fetch("https://koly-server.vercel.app/logout", {
+                await fetch("http://localhost:5000/logout", {
                     method: "POST",
                     credentials: "include",
                 });
@@ -139,7 +139,7 @@ const Profile = () => {
                         "";
                 setProfileImage(
                     savedImage && !savedImage.startsWith("http")
-                        ? `https://koly-server.vercel.app${savedImage}`
+                        ? `http://localhost:5000${savedImage}`
                         : savedImage
                 );
 
@@ -226,14 +226,14 @@ const Profile = () => {
             if (!response.ok || !data.success) throw new Error(data.message || "Unable to save profile photo");
 
             const newImg = data.user?.profileImage;
-            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `https://koly-server.vercel.app${newImg}`) : "");
+            setProfileImage(newImg ? (newImg.startsWith("http") ? newImg : `http://localhost:5000${newImg}`) : "");
             setUser(data.user);
             setAuthUser(data.user);
             setProfileNotice("Profile photo saved.");
         } catch (uploadError) {
             console.error("Profile image upload error:", uploadError);
             const prevImg = user?.profileImage;
-            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `https://koly-server.vercel.app${prevImg}`) : "");
+            setProfileImage(prevImg ? (prevImg.startsWith("http") ? prevImg : `http://localhost:5000${prevImg}`) : "");
             setProfileNotice(uploadError.message || "Unable to save profile photo.");
         } finally {
             URL.revokeObjectURL(previewUrl);
@@ -272,7 +272,7 @@ const Profile = () => {
             setUser(data.user);
             setAuthUser(data.user);
             setEditingAddress(false);
-            setProfileNotice("Address saved. It will be used automatically at checkout.");
+            setProfileNotice("Address saved to your profile.");
         } catch (saveError) {
             console.error("Profile address save error:", saveError);
             setProfileNotice(saveError.message || "Unable to save address.");

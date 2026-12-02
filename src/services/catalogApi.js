@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const API_BASE = (
-    import.meta.env.VITE_API_URL || "https://koly-server.vercel.app"
+    import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/+$/, "");
 const CACHE_DURATION = 2 * 60 * 1000;
 const CACHE_TIME_KEY = "catalog_products_cache_time";

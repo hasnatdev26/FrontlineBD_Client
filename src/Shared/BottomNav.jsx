@@ -5,7 +5,6 @@ import { NavLink, useNavigate } from "react-router-dom";
 
 import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
-import useCart from "../Hooks/useCart";
 import { getProducts } from "../services/catalogApi";
 import { matchProductSearch } from "../utils/productSearch";
 import { mergeWithDefaults } from "../utils/categories";
@@ -22,7 +21,6 @@ const BottomNav = () => {
 
     const { user, loading, logout, setUser } = useUser();
     const { wishlistCount } = useWishlist();
-    const { cartCount } = useCart();
 
     /* =========================================================
        CATEGORY
@@ -75,9 +73,9 @@ const BottomNav = () => {
                 const apiBase =
                     typeof window !== "undefined" &&
                     window.location.hostname === "localhost"
-                        ? "https://koly-server.vercel.app"
+                        ? "http://localhost:5000"
                         : import.meta.env.VITE_API_URL ||
-                          "https://koly-server.vercel.app";
+                          "http://localhost:5000";
 
                 const response = await axios.get(
                     `${apiBase}/categories`
@@ -133,7 +131,7 @@ const BottomNav = () => {
             savedImage
                 ? savedImage.startsWith("http")
                     ? savedImage
-                    : `https://koly-server.vercel.app${savedImage}`
+                    : `http://localhost:5000${savedImage}`
                 : ""
         );
     }, [user]);
@@ -324,8 +322,8 @@ const BottomNav = () => {
             const apiBase =
                 typeof window !== "undefined" &&
                 window.location.hostname === "localhost"
-                    ? "https://koly-server.vercel.app"
-                    : import.meta.env.VITE_API_URL || "https://koly-server.vercel.app";
+                    ? "http://localhost:5000"
+                    : import.meta.env.VITE_API_URL || "http://localhost:5000";
             const formData = new FormData();
             formData.append("profileImage", file);
             const response = await axios.post(`${apiBase}/profile/photo`, formData, {
@@ -703,91 +701,7 @@ const BottomNav = () => {
                             <span>Wishlist</span>
                         </NavLink>
 
-                        {/* CART */}
 
-                        <NavLink
-                            to="/cart"
-                            className="
-                                flex
-                                items-center
-                                gap-1.5
-                                whitespace-nowrap
-                                text-sm
-                                font-medium
-                                transition
-                                xl:gap-2
-                                xl:text-base
-                                2xl:text-lg
-                            "
-                            style={{
-                                color: PRIMARY,
-                            }}
-                        >
-                            <span className="relative inline-flex shrink-0">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="currentColor"
-                                    className="
-                                        h-5
-                                        w-5
-                                        lg:h-6
-                                        lg:w-6
-                                        xl:h-7
-                                        xl:w-7
-                                    "
-                                >
-                                    <path d="M7 4H5L4 6h2l2.4 10.2a2 2 0 0 0 2 1.5h7.8a2 2 0 0 0 1.9-1.4L22 8H7.4L7 6h13V4H7Z" />
-
-                                    <circle
-                                        cx="10"
-                                        cy="21"
-                                        r="1.5"
-                                    />
-
-                                    <circle
-                                        cx="18"
-                                        cy="21"
-                                        r="1.5"
-                                    />
-                                </svg>
-
-                                {cartCount > 0 && (
-                                    <span
-                                        className="
-                                            absolute
-                                            -right-2
-                                            -top-2
-                                            flex
-                                            min-h-[16px]
-                                            min-w-[16px]
-                                            items-center
-                                            justify-center
-                                            rounded-full
-                                            px-1
-                                            text-[9px]
-                                            font-semibold
-                                            leading-none
-                                            text-white
-                                            lg:-right-2.5
-                                            lg:-top-2.5
-                                            lg:min-h-[18px]
-                                            lg:min-w-[18px]
-                                            lg:text-[10px]
-                                        "
-                                        style={{
-                                            backgroundColor:
-                                                "#e11d48",
-                                        }}
-                                    >
-                                        {cartCount > 99
-                                            ? "99+"
-                                            : cartCount}
-                                    </span>
-                                )}
-                            </span>
-
-                            <span>Cart</span>
-                        </NavLink>
                     </div>
                 </div>
             </nav>
@@ -985,7 +899,7 @@ const BottomNav = () => {
                                                     {product
                                                         .images?.[0] && (
                                                         <img
-                                                            src={product.images[0].startsWith("http") ? product.images[0] : `https://koly-server.vercel.app${product.images[0]}`}
+                                                            src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
                                                             alt=""
                                                             className="h-full w-full object-contain"
                                                         />
@@ -1078,7 +992,7 @@ const BottomNav = () => {
                     >
                         <img
                             src={logo}
-                            alt="Real Tech Solutions Logo"
+                            alt="FrontlineBD Logo"
                             className="
                                 h-9
                                 w-auto
@@ -1328,7 +1242,7 @@ const BottomNav = () => {
                                             "
                                         >
                                             {user.name ||
-                                                "Real Tech Solutions User"}
+                                                "FrontlineBD User"}
                                         </p>
 
                                         {/* EMAIL */}
@@ -1413,7 +1327,7 @@ const BottomNav = () => {
                                             text-gray-900
                                         "
                                     >
-                                        Welcome to Real Tech Solutions
+                                        Welcome to FrontlineBD
                                     </p>
 
                                     <p

@@ -164,7 +164,7 @@ const MangeUsers = () => {
             setError("");
 
             const response = await axios.get(
-                "https://koly-server.vercel.app/admin/users",
+                "http://localhost:5000/admin/users",
                 {
                     withCredentials: true,
                 }

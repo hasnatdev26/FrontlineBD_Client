@@ -1,6 +1,6 @@
 import React from "react";
 
-const API = "https://koly-server.vercel.app";
+const API = "http://localhost:5000";
 
 const Card = ({ orders = [] }) => {
     /* =========================================

@@ -111,7 +111,7 @@ const Footer = () => {
                 <NavLink to="/" className="flex w-fit items-center">
                   <img
                     src={logo}
-                    alt="Real Tech Solutions Logo"
+                    alt="FrontlineBD Logo"
                     className="h-14 w-auto object-contain"
                   />
                 </NavLink>
@@ -219,7 +219,7 @@ const Footer = () => {
             {/* COPYRIGHT + DEVELOPER */}
             <div className="mt-10 border-t border-gray-100 pt-6 text-center">
               <p className="text-xs text-gray-500 sm:text-sm">
-                &copy; {new Date().getFullYear()} Real Tech Solutions.
+                &copy; {new Date().getFullYear()} FrontlineBD.
                 All rights reserved.
               </p>
 

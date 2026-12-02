@@ -116,7 +116,7 @@ const ManageReviews = () => {
             setError("");
 
             const response = await axios.get(
-                "https://koly-server.vercel.app/admin/reviews",
+                "http://localhost:5000/admin/reviews",
                 {
                     withCredentials: true,
                 }

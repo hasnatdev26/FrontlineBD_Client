@@ -67,7 +67,7 @@ const Table = ({ reviews = [], setReviews }) => {
             setLoadingId(review._id);
 
             const response = await axios.patch(
-                `https://koly-server.vercel.app/admin/reviews/${review._id}/visibility`,
+                `http://localhost:5000/admin/reviews/${review._id}/visibility`,
                 {
                     hidden: !isHidden,
                 },
@@ -152,7 +152,7 @@ const Table = ({ reviews = [], setReviews }) => {
             setLoadingId(review._id);
 
             const response = await axios.delete(
-                `https://koly-server.vercel.app/admin/reviews/${review._id}`,
+                `http://localhost:5000/admin/reviews/${review._id}`,
                 {
                     withCredentials: true,
                 }

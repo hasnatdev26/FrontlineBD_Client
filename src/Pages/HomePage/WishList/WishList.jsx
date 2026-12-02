@@ -24,7 +24,7 @@ const WishList = () => {
 
                 try {
                     setLoading(true);
-                    const res = await axios.get("https://koly-server.vercel.app/products");
+                    const res = await axios.get("http://localhost:5000/products");
                     const allProducts = res.data?.products || (Array.isArray(res.data) ? res.data : []);
                     const filtered = allProducts.filter((p) =>
                         wishlistIds.includes(String(p._id))
@@ -43,7 +43,7 @@ const WishList = () => {
                 setLoading(true);
 
                 const response = await axios.get(
-                    "https://koly-server.vercel.app/wishlist",
+                    "http://localhost:5000/wishlist",
                     {
                         withCredentials: true,
                     }

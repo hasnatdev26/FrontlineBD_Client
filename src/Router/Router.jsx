@@ -22,7 +22,6 @@ import PublicRoute from "./PublicRoute";
 import ProductDetails from "../Components/ProductDetails";
 import WishList from "../Pages/HomePage/WishList/WishList";
 import Cart from "../Pages/HomePage/Cart/Cart";
-import Checkout from "../Components/Checkout";
 import CategoriesProducts from "../Components/CategoriesProducts";
 import AllProducts from "../Pages/AllProducts/AllProducts";
 import SearchResults from "../Pages/SearchResults/SearchResults";
@@ -86,7 +85,7 @@ export const router = createBrowserRouter([
             },
             {
                 path: "checkout",
-                element: <Checkout />,
+                element: <Navigate to="/cart" replace />,
             },
             {
                 path: "success",

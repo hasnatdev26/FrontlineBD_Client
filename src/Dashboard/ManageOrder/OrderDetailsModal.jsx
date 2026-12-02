@@ -119,7 +119,7 @@ const OrderDetailsModal = ({ order, onClose }) => {
             return item.image;
         }
 
-        return `https://koly-server.vercel.app${item.image}`;
+        return `http://localhost:5000${item.image}`;
     };
 
     // =====================================================

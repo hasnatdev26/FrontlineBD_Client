@@ -2,26 +2,31 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
-import { getProducts } from "../services/catalogApi";
 import {
     DEFAULT_CATEGORIES,
     mergeWithDefaults,
 } from "../utils/categories";
 
-import Laptop from '../../src/assets/Category Images/Modern Laptop Trio with RGB Gaming Center.jpg'
-import Desktop from '../../src/assets/Category Images/RGB Gaming Desktop Setup.jpg'
-import Printer from '../../src/assets/Category Images/Printer Collection with Colorful Prints.jpg'
-import CCTV from '../../src/assets/Category Images/Hikvision Security Camera System Kit.jpg'
-import Router from '../../src/assets/Category Images/Router-Category-Showcase.jpg'
-import Monitor from '../../src/assets/Category Images/Triple Monitor Studio Showcase.jpg'
-import Accessories from '../../src/assets/Category Images/RGB Computer Accessories Collection.jpg'
-import Gaming from '../../src/assets/Category Images/Ultimate RGB Gaming Setup.jpg'
-import Display from '../../src/assets/Category Images/Triple Monitor Display Category.jpg'
-import OfficeEquipment from '../../src/assets/Category Images/Office Equipment Essentials.jpg'
-import Gadgets from '../../src/assets/Category Images/Modern Gadget Collection.jpg'
-
-
-
+import ButtonImage from "../assets/Category Images/Assorted Buttons on White Background.png";
+import StickerImage from "../assets/Category Images/Barcode Sticker Collection Grid.png";
+import MetalItemImage from "../assets/Category Images/Polished Metal Hardware Collection.png";
+import RingSliderImage from "../assets/Category Images/Assorted Strap Slider Hardware Grid.png";
+import SatinTapeImage from "../assets/Category Images/Vibrant Satin Ribbon Collection.png";
+import PlasticClipImage from "../assets/Category Images/Colorful Plastic Clip Assortment on White.png";
+import TwillTapeImage from "../assets/Category Images/Colorful Twill Tape Collection.png";
+import NonWovenImage from "../assets/Category Images/White Nonwoven Interlining Fabric Roll.png";
+import TissuePaperImage from "../assets/Category Images/Vibrant Tissue Paper Collection.png";
+import HeatTransferImage from "../assets/Category Images/Vibrant Heat Transfer Vinyl Collage.png";
+import HangTagImage from "../assets/Category Images/Variety of Clothing Hang Tags.png";
+import SilicaGelImage from "../assets/Category Images/Silica Gel Packets and Beads Collection.png";
+import PULeatherImage from "../assets/Category Images/Rolled Cognac PU Leather with Dark Backing.png";
+import JacquardElasticImage from "../assets/Category Images/Jacquard Elastic Ribbon Collection.png";
+import ElasticImage from "../assets/Category Images/Elastic Bands and Trims Collection.png";
+import LabelImage from "../assets/Category Images/Colorful Woven Labels Flat Lay.png";
+import PrintedPolyImage from "../assets/Category Images/Colorful Printed Fabric Rolls and Ribbons.png";
+import PomPomImage from "../assets/Category Images/Colorful Pom-Pom Craft Supply Display.png";
+import AssortedGarmentHardwareImage from "../assets/Category Images/Assorted Garment Hardware Collection.png";
+import MobilonTapeImage from "../assets/Category Images/Woven Tape Roll Collection.png";
 
 // ================= PRIMARY COLOR =================
 const PRIMARY = "#2563EB";
@@ -29,8 +34,8 @@ const PRIMARY_HOVER = "#1D4ED8";
 
 const API_BASE =
     typeof window !== "undefined" && window.location.hostname === "localhost"
-        ? "https://koly-server.vercel.app"
-        : (import.meta.env.VITE_API_URL || "https://koly-server.vercel.app");
+        ? "http://localhost:5000"
+        : (import.meta.env.VITE_API_URL || "http://localhost:5000");
 
 // ================= CACHE CATEGORIES =================
 const getCachedCategories = () => {
@@ -44,172 +49,62 @@ const getCachedCategories = () => {
     }
 };
 
-// ================= CACHE PRODUCTS =================
-const getCachedProducts = () => {
-    try {
-        const stored = localStorage.getItem("catalog_products_cache");
-        return stored ? JSON.parse(stored) : [];
-    } catch {
-        return [];
-    }
-};
-
-// ================= CACHE COUNTS =================
-const getCachedCounts = () => {
-    try {
-        const stored = localStorage.getItem("category_counts_cache");
-
-        if (stored) return JSON.parse(stored);
-
-        const prods = getCachedProducts();
-
-        if (prods.length > 0) {
-            const map = {};
-
-            prods.forEach((p) => {
-                if (p?.category) {
-                    const key = p.category.trim().toLowerCase();
-                    map[key] = (map[key] || 0) + 1;
-                }
-            });
-
-            return map;
-        }
-
-        return null;
-    } catch {
-        return null;
-    }
-};
-
 // ================= CATEGORY COMPONENT =================
 const Category = () => {
     const [categories, setCategories] = useState(getCachedCategories);
-    const [products, setProducts] = useState(getCachedProducts);
-    const [countsMap, setCountsMap] = useState(getCachedCounts);
     const [loading, setLoading] = useState(false);
 
     const categoryImages = {
-    Laptop: Laptop,
-    Desktop: Desktop,
-    Printer: Printer,
-    CCTV: CCTV,
-    Router: Router,
-    Monitor: Monitor,
-    Accessories: Accessories,
-    Gaming: Gaming,
-    Display: Display,
-    "Office Equipment": OfficeEquipment,
-    Gadgets: Gadgets,
-};
-
-    // ================= UPDATE COUNTS CACHE =================
-    const updateCountsCache = (productList) => {
-        if (!Array.isArray(productList)) return;
-
-        const map = {};
-
-        productList.forEach((product) => {
-            if (product?.category) {
-                const key = product.category.trim().toLowerCase();
-                map[key] = (map[key] || 0) + 1;
-            }
-        });
-
-        setCountsMap(map);
-
-        try {
-            localStorage.setItem(
-                "category_counts_cache",
-                JSON.stringify(map)
-            );
-        } catch {
-            // ignore
-        }
+        "PU Leather (TPU)": PULeatherImage,
+        "Non Woven Interlining": NonWovenImage,
+        "Metal Item": MetalItemImage,
+        "Plastic Item": AssortedGarmentHardwareImage,
+        "Printed Poly": PrintedPolyImage,
+        "Jacquard Elastic": JacquardElasticImage,
+        Button: ButtonImage,
+        Elastic: ElasticImage,
+        "Hang Tag": HangTagImage,
+        "Heat Transfer": HeatTransferImage,
+        Label: LabelImage,
+        "Mobilon Tape": MobilonTapeImage,
+        "Plastic Clip": PlasticClipImage,
+        "Pom Pom": PomPomImage,
+        "Ring Slider": RingSliderImage,
+        "Satin Tape": SatinTapeImage,
+        "Silica Gel": SilicaGelImage,
+        Sticker: StickerImage,
+        "Tissue Paper": TissuePaperImage,
+        "Twill Tape": TwillTapeImage,
     };
 
     // ================= FETCH DATA =================
     useEffect(() => {
         let active = true;
 
-        const loadData = async (forceRefresh = false) => {
-            try {
-                // 1. Fetch categories in parallel without blocking product counts
-                axios
-                    .get(`${API_BASE}/categories`)
-                    .then((res) => {
-                        if (active && res?.data?.categories?.length > 0) {
-                            const merged = mergeWithDefaults(
-                                res.data.categories
-                            );
+        axios
+            .get(`${API_BASE}/categories`)
+            .then((res) => {
+                if (active && res?.data?.categories?.length > 0) {
+                    const merged = mergeWithDefaults(res.data.categories);
+                    setCategories(merged);
 
-                            setCategories(merged);
-
-                            try {
-                                localStorage.setItem(
-                                    "catalog_categories_cache",
-                                    JSON.stringify(merged)
-                                );
-                            } catch {}
-                        }
-                    })
-                    .catch(() => null);
-
-                // 2. Load products (shares cache with other homepage sections)
-                const allProducts = await getProducts({
-                    force: forceRefresh,
-                });
-
-                if (active && Array.isArray(allProducts)) {
-                    setProducts(allProducts);
-                    updateCountsCache(allProducts);
+                    try {
+                        localStorage.setItem(
+                            "catalog_categories_cache",
+                            JSON.stringify(merged)
+                        );
+                    } catch {}
                 }
-            } catch (error) {
-                console.error("CATEGORY ERROR:", error);
-            } finally {
-                if (active) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        loadData();
-
-        // Listen for product changes across app (admin add/edit/delete)
-        const handleProductChange = () => {
-            loadData(true);
-        };
-
-        window.addEventListener("productChanged", handleProductChange);
+            })
+            .catch((error) => console.error("CATEGORY ERROR:", error))
+            .finally(() => {
+                if (active) setLoading(false);
+            });
 
         return () => {
             active = false;
-            window.removeEventListener(
-                "productChanged",
-                handleProductChange
-            );
         };
     }, []);
-
-    // ================= GET CATEGORY COUNT =================
-    const getCategoryCount = (categoryName) => {
-        if (!categoryName) return 0;
-
-        const normalized = categoryName.trim().toLowerCase();
-
-        if (products.length > 0) {
-            return products.filter(
-                (product) =>
-                    product.category?.trim().toLowerCase() === normalized
-            ).length;
-        }
-
-        if (countsMap && countsMap[normalized] !== undefined) {
-            return countsMap[normalized];
-        }
-
-        return 0;
-    };
 
     const skeletonCategories = Array.from({ length: 6 });
 
@@ -340,17 +235,6 @@ const Category = () => {
                                     "
                                 />
 
-                                {/* Count Skeleton */}
-                                <div
-                                    className="
-                                        mx-auto
-                                        mt-2
-                                        h-3
-                                        w-14
-                                        bg-gray-200
-                                        sm:w-16
-                                    "
-                                />
                             </div>
                         ))}
                     </div>
@@ -371,9 +255,6 @@ const Category = () => {
                                 (category, index) => {
                                     const image = categoryImages[category];
 
-                                    const count =
-                                        getCategoryCount(category);
-
                                     return (
                                         <Link
                                             to={`/category/${encodeURIComponent(
@@ -382,6 +263,8 @@ const Category = () => {
                                             key={`${category}-${index}`}
                                             className="
                                                 group
+                                                flex
+                                                flex-col
                                                 h-[185px]
                                                 w-[160px]
                                                 shrink-0
@@ -407,10 +290,10 @@ const Category = () => {
                                             <div
                                                 className="
                                                     flex
-                                                    h-[110px]
+                                                    min-h-0
+                                                    flex-1
                                                     items-center
                                                     justify-center
-                                                    sm:h-[115px]
                                                 "
                                             >
                                                 {image && (
@@ -418,14 +301,16 @@ const Category = () => {
                                                         src={image}
                                                         alt={category}
                                                         className="
-                                                            h-[90px]
-                                                            w-[120px]
+                                                            h-[100px]
+                                                            w-[135px]
+                                                            max-h-full
+                                                            max-w-full
                                                             object-contain
                                                             transition-transform
                                                             duration-300
                                                             group-hover:scale-105
-                                                            sm:h-[100px]
-                                                            sm:w-[140px]
+                                                            sm:h-[110px]
+                                                            sm:w-[155px]
                                                         "
                                                     />
                                                 )}
@@ -434,38 +319,21 @@ const Category = () => {
                                             {/* Category Name */}
                                             <h3
                                                 className="
-                                                    mt-2
+                                                    mt-auto
+                                                    flex
+                                                    h-8
+                                                    items-center
+                                                    justify-center
                                                     truncate
                                                     text-xs
                                                     font-semibold
                                                     text-black
-                                                    sm:mt-1
                                                     sm:text-sm
                                                 "
                                             >
                                                 {category}
                                             </h3>
 
-                                            {/* Product Count */}
-                                            <p
-                                                className="
-                                                    mt-1
-                                                    text-[11px]
-                                                    sm:text-xs
-                                                "
-                                                style={{ color: PRIMARY }}
-                                            >
-                                                {products.length === 0 && !countsMap ? (
-                                                    <span className="inline-block h-3.5 w-12 animate-pulse rounded bg-gray-200 align-middle" />
-                                                ) : (
-                                                    <>
-                                                        {count}{" "}
-                                                        {count === 1
-                                                            ? "Item"
-                                                            : "Items"}
-                                                    </>
-                                                )}
-                                            </p>
                                         </Link>
                                     );
                                 }

@@ -2,20 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import {
-    ShoppingCart,
-    ArrowRight,
-    Minus,
-    Plus,
     Heart,
-    ShieldCheck,
-    RotateCcw,
     ChevronLeft,
     ChevronRight,
     MessageCircle,
     Star,
     Pencil,
     Trash2,
-    CreditCard,
 } from "lucide-react";
 import axios from "axios";
 import Swal from "sweetalert2";
@@ -24,19 +17,10 @@ import { DescriptionView } from "../Dashboard/Add Product/DescriptionEditor";
 import { specificationsToHtml } from "../Dashboard/Add Product/specificationPaste";
 import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
-import useCart from "../Hooks/useCart";
 import Card from "../Components/card";
 
 const PRIMARY = "#2563EB";
 const PRIMARY_HOVER = "#1D4ED8";
-
-const isProductOutOfStock = (product) => {
-    if (product?.stockStatus) {
-        return product.stockStatus === "out-of-stock";
-    }
-
-    return Number(product?.quantity || 0) <= 0;
-};
 
 const Stars = ({ value = 0, size = 16 }) => (
     <span className="flex items-center gap-0.5">
@@ -75,7 +59,6 @@ const ProductDetails = () => {
 
     const { user } = useUser();
     const { isWished, toggleWishlist } = useWishlist();
-    const { addToCart } = useCart();
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -84,7 +67,6 @@ const ProductDetails = () => {
     const [selectedImage, setSelectedImage] = useState(0);
     const [selectedColor, setSelectedColor] = useState("");
     const [selectedSize, setSelectedSize] = useState("");
-    const [quantity, setQuantity] = useState(1);
 
     // ================= QUESTIONS =================
 
@@ -191,7 +173,7 @@ const ProductDetails = () => {
                 }
 
                 const response = await axios.get(
-                    `https://koly-server.vercel.app/products/${id}`
+                    `http://localhost:5000/products/${id}`
                 );
 
                 const foundProduct = response.data?.product;
@@ -217,25 +199,7 @@ const ProductDetails = () => {
                         setSelectedSize(foundProduct.sizes[0]);
                     }
 
-                    setQuantity(1);
-
                     setActiveTab("description");
-                } else {
-                    const maxQty = Number(
-                        foundProduct.quantity || 0
-                    );
-
-                    setQuantity((prev) => {
-                        if (isProductOutOfStock(foundProduct)) {
-                            return prev;
-                        }
-
-                        if (prev > maxQty && maxQty > 0) {
-                            return maxQty;
-                        }
-
-                        return prev;
-                    });
                 }
             } catch (err) {
                 console.error("Product fetch error:", err);
@@ -289,7 +253,7 @@ const ProductDetails = () => {
             setReviewsLoading(true);
 
             const response = await axios.get(
-                `https://koly-server.vercel.app/products/${id}/reviews`
+                `http://localhost:5000/products/${id}/reviews`
             );
 
             const data = response.data || {};
@@ -349,7 +313,7 @@ const ProductDetails = () => {
                 setRelatedLoading(true);
 
                 const response = await axios.get(
-                    "https://koly-server.vercel.app/products"
+                    "http://localhost:5000/products"
                 );
 
                 if (!isMounted) return;
@@ -441,7 +405,7 @@ const ProductDetails = () => {
         if (!name) return;
 
         const baseUrl = "https://www.rtsbd.com";
-        const apiBase = "https://koly-server.vercel.app";
+        const apiBase = "http://localhost:5000";
         const pageUrl = `${baseUrl}/product/${id}`;
         const price = Number(
             product.cashPrice ??
@@ -466,7 +430,7 @@ const ProductDetails = () => {
             .trim();
 
         const description = (
-            plainDescription || `${name} available at Real Tech Solutions.`
+            plainDescription || `${name} available at FrontlineBD.`
         ).slice(0, 160);
 
         const setMeta = (selector, attribute, value) => {
@@ -479,7 +443,7 @@ const ProductDetails = () => {
             element.setAttribute("content", value);
         };
 
-        document.title = `${name} | Real Tech Solutions`;
+        document.title = `${name} | FrontlineBD`;
         setMeta('meta[name="description"]', ["name", "description"], description);
         setMeta('meta[property="og:title"]', ["property", "og:title"], name);
         setMeta('meta[property="og:description"]', ["property", "og:description"], description);
@@ -507,7 +471,7 @@ const ProductDetails = () => {
             category: product.category || undefined,
             brand: {
                 "@type": "Brand",
-                name: "Real Tech Solutions",
+                name: "FrontlineBD",
             },
             offers: {
                 "@type": "Offer",
@@ -671,11 +635,6 @@ const ProductDetails = () => {
         keyFeatures = [],
         specifications = [],
         images = [],
-        price,
-        cashPrice,
-        discountedPrice,
-        quantity: stock,
-        unit,
         colors = [],
         sizes = [],
         hasColors,
@@ -757,140 +716,12 @@ const ProductDetails = () => {
     );
 
 
-    // ================= PRODUCT TYPE =================
-
-    const normalizedUnit = String(unit || "")
-        .trim()
-        .toLowerCase();
-
-    const isKgProduct =
-        normalizedUnit === "kg" ||
-        normalizedUnit === "kilogram" ||
-        normalizedUnit === "kilograms";
-
-
-    // ================= QUANTITY SETTINGS =================
-
-    const quantityStep = isKgProduct ? 0.5 : 1;
-
-    const minQuantity = 1;
-
-    const maxQuantity = Number(stock || 0);
-
-
     // ================= IMAGE URL =================
 
     const currentImage = images[selectedImage]
-        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `https://koly-server.vercel.app${images[selectedImage]}`)
+        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `http://localhost:5000${images[selectedImage]}`)
         : null;
 
-
-    // ================= QUANTITY =================
-
-    const increaseQuantity = () => {
-        const nextQuantity = Number(
-            (quantity + quantityStep).toFixed(2)
-        );
-
-        if (nextQuantity <= maxQuantity) {
-            setQuantity(nextQuantity);
-        }
-    };
-
-
-    const decreaseQuantity = () => {
-        const nextQuantity = Number(
-            (quantity - quantityStep).toFixed(2)
-        );
-
-        if (nextQuantity >= minQuantity) {
-            setQuantity(nextQuantity);
-        }
-    };
-
-
-    // ================= PRICE =================
-
-    const regularPriceValue = Number(price || 0);
-
-    const finalPrice = Number(
-        cashPrice ?? discountedPrice ?? price ?? 0
-    );
-
-    const totalPrice =
-        finalPrice * Number(quantity || 0);
-
-    const isOutOfStock =
-        isProductOutOfStock(product);
-
-
-    // ================= ADD TO CART =================
-
-    const handleAddToCart = async () => {
-        if (isOutOfStock) return;
-
-        try {
-            await addToCart({
-                productId: product._id || id,
-                quantity,
-                color: selectedColor,
-                size: selectedSize,
-                product,
-            });
-
-            await Swal.fire({
-                icon: "success",
-                title: "Added to cart",
-                timer: 1200,
-                showConfirmButton: false,
-            });
-        } catch (error) {
-            console.error("Cart Error:", error);
-
-            await Swal.fire({
-                icon: "error",
-                title: "Could not add to cart",
-                text:
-                    error.response?.data?.message ||
-                    "Please try again.",
-                confirmButtonColor: PRIMARY,
-            });
-        }
-    };
-
-
-    // ================= BUY NOW =================
-
-    const handleBuyNow = async () => {
-        if (isOutOfStock) return;
-
-        try {
-            await addToCart({
-                productId: product._id || id,
-                quantity,
-                color: selectedColor,
-                size: selectedSize,
-                product,
-            });
-        } catch (error) {
-            console.error("Buy Now Cart Error:", error);
-        }
-
-        navigate("/checkout", {
-            state: {
-                source: "single",
-                items: [
-                    {
-                        productId: product._id || id,
-                        quantity,
-                        color: selectedColor,
-                        size: selectedSize,
-                        product,
-                    },
-                ],
-            },
-        });
-    };
 
 
     // ================= ASK QUESTION =================
@@ -956,7 +787,7 @@ const ProductDetails = () => {
             };
 
             const response = await axios.post(
-                "https://koly-server.vercel.app/product-questions",
+                "http://localhost:5000/product-questions",
                 questionData
             );
 
@@ -1044,7 +875,7 @@ const ProductDetails = () => {
             setReviewSubmitting(true);
 
             const response = await axios.post(
-                `https://koly-server.vercel.app/products/${id}/reviews`,
+                `http://localhost:5000/products/${id}/reviews`,
                 { rating: reviewRating, comment: trimmedComment },
                 { withCredentials: true }
             );
@@ -1120,7 +951,7 @@ const ProductDetails = () => {
             setDeletingReviewId(review._id);
 
             await axios.delete(
-                `https://koly-server.vercel.app/products/${id}/reviews/${review._id}`,
+                `http://localhost:5000/products/${id}/reviews/${review._id}`,
                 { withCredentials: true }
             );
 
@@ -1147,26 +978,6 @@ const ProductDetails = () => {
             setDeletingReviewId("");
         }
     };
-
-
-    // ================= QUANTITY TEXT =================
-
-    const formatQuantityVal = (val) => {
-        const num = Number(val || 0);
-        if (num % 1 === 0) return num.toString();
-        return parseFloat(num.toFixed(2)).toString();
-    };
-
-    const quantityText = isKgProduct
-        ? `${formatQuantityVal(quantity)} kg`
-        : quantity;
-
-
-    // ================= AVAILABLE STOCK TEXT =================
-
-    const stockText = isKgProduct
-        ? `${formatQuantityVal(stock)} kg available`
-        : `${stock} ${unit || "unit"} available`;
 
 
     return (
@@ -1301,7 +1112,7 @@ const ProductDetails = () => {
                                         const thumbnailUrl =
                                             image && (image.startsWith("http://") || image.startsWith("https://"))
                                                 ? image
-                                                : `https://koly-server.vercel.app${image}`;
+                                                : `http://localhost:5000${image}`;
 
                                         return (
                                             <button
@@ -1400,90 +1211,6 @@ const ProductDetails = () => {
                             </button>
 
 
-                            {/* Stock */}
-
-                            <div className="mt-4 flex items-center justify-between gap-3">
-
-                                {isOutOfStock ? (
-                                    <div className="flex h-8 items-center bg-red-600 px-3">
-                                        <span className="text-xs font-bold uppercase tracking-wide text-white">
-                                            Out of Stock
-                                        </span>
-                                    </div>
-                                ) : (
-                                    <div className="flex h-8 items-center bg-[#2563EB] px-3">
-                                        <span className="text-xs font-bold uppercase tracking-wide text-white">
-                                            In Stock
-                                        </span>
-                                    </div>
-                                )}
-
-
-                                {!isOutOfStock && (
-                                    <div className="flex h-8 items-center bg-[#2563EB] px-3">
-                                        <span className="text-xs font-semibold text-white">
-                                            {stockText}
-                                        </span>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-
-                        {/* ================= PRICE ================= */}
-
-                        <div className="mt-6 overflow-hidden border border-blue-100 bg-white shadow-sm">
-                            <div className="bg-[#EFF6FF] p-5 sm:p-6">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#2563EB]">
-                                        Cash Price
-                                    </p>
-
-                                    <span className="bg-[#2563EB] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-                                        Order Price
-                                    </span>
-                                </div>
-
-                                <p className="mt-2 text-4xl font-extrabold tracking-tight text-[#2563EB] sm:text-5xl">
-                                    ৳{finalPrice.toFixed(2)}
-                                </p>
-
-                                {isKgProduct && (
-                                    <p className="mt-1 text-xs font-medium text-gray-500">
-                                        Price per 1 kg
-                                    </p>
-                                )}
-
-                                <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-gray-600">
-                                    <ShieldCheck
-                                        size={15}
-                                        className="mt-0.5 shrink-0 text-[#2563EB]"
-                                    />
-                                    All orders are charged at the cash price.
-                                </p>
-                            </div>
-
-                            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-blue-100 px-5 py-4 sm:px-6">
-                                <div className="flex items-center gap-3">
-                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-gray-200 bg-white text-gray-500">
-                                        <CreditCard size={17} />
-                                    </span>
-
-                                    <div>
-                                        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                            Regular Price
-                                        </p>
-
-                                        <p className="mt-0.5 text-xs text-gray-400">
-                                            For installment purchases
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <p className="text-2xl font-bold tracking-tight text-gray-700">
-                                    ৳{regularPriceValue.toFixed(2)}
-                                </p>
-                            </div>
                         </div>
 
 
@@ -1688,182 +1415,6 @@ const ProductDetails = () => {
                         ) : null}
 
 
-                        {/* ================= QUANTITY ================= */}
-
-                        <div className="mt-6">
-
-                            <div className="mb-3 flex items-center justify-between">
-
-                                <p className="text-sm font-semibold text-gray-900">
-                                    Quantity
-                                </p>
-
-                                {isKgProduct && (
-                                    <span className="text-xs text-gray-400">
-                                        Step: 0.5 kg
-                                    </span>
-                                )}
-                            </div>
-
-
-                            <div className="flex items-center justify-between gap-4">
-
-                                {/* Quantity Controller */}
-
-                                <div className="flex h-11 items-center overflow-hidden border border-gray-200 bg-white">
-
-                                    {/* Minus */}
-
-                                    <button
-                                        type="button"
-                                        onClick={
-                                            decreaseQuantity
-                                        }
-                                        disabled={
-                                            quantity <=
-                                                minQuantity ||
-                                            isOutOfStock
-                                        }
-                                        className="flex h-full w-11 items-center justify-center text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                                    >
-                                        <Minus size={16} />
-                                    </button>
-
-
-                                    {/* Quantity */}
-
-                                    <span className="flex h-full min-w-20 items-center justify-center border-x border-gray-200 px-3 text-sm font-semibold text-gray-900">
-                                        {quantityText}
-                                    </span>
-
-
-                                    {/* Plus */}
-
-                                    <button
-                                        type="button"
-                                        onClick={
-                                            increaseQuantity
-                                        }
-                                        disabled={
-                                            quantity +
-                                                quantityStep >
-                                                maxQuantity ||
-                                            isOutOfStock
-                                        }
-                                        className="flex h-full w-11 items-center justify-center text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                                    >
-                                        <Plus size={16} />
-                                    </button>
-                                </div>
-
-
-                                {/* Total */}
-
-                                {quantity > 1 && (
-                                    <div className="text-right">
-                                        <p className="text-xs text-gray-400">
-                                            Total
-                                        </p>
-
-                                        <p className="text-lg font-bold text-[#2563EB]">
-                                            ৳{totalPrice.toFixed(2)}
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
-
-
-                            {isKgProduct &&
-                                !isOutOfStock && (
-                                    <p className="mt-2 text-xs text-gray-400">
-                                        You can buy from 1 kg in 0.5 kg steps.
-                                    </p>
-                                )}
-                        </div>
-
-
-                        {/* ================= BUTTONS ================= */}
-
-                        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-
-                            {/* Add To Cart */}
-
-                            <button
-                                type="button"
-                                disabled={isOutOfStock}
-                                onClick={
-                                    handleAddToCart
-                                }
-                                className="flex h-12 items-center justify-center gap-2 border border-[#2563EB] bg-white px-5 text-sm font-semibold text-[#2563EB] transition-all duration-200 hover:bg-[#2563EB] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <ShoppingCart size={18} />
-                                Add to Cart
-                            </button>
-
-
-                            {/* Buy Now */}
-
-                            <button
-                                type="button"
-                                disabled={isOutOfStock}
-                                onClick={handleBuyNow}
-                                className="flex h-12 items-center justify-center gap-2 bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#1D4ED8] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                Buy Now
-                                <ArrowRight size={18} />
-                            </button>
-                        </div>
-
-
-                        {/* ================= SERVICE FEATURES ================= */}
-
-                        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-
-                            {/* Secure Payment */}
-
-                            <div className="flex items-center gap-3 border border-gray-100 bg-white p-3">
-
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2563EB] text-white">
-                                    <ShieldCheck
-                                        size={17}
-                                        strokeWidth={2}
-                                    />
-                                </div>
-
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-800">
-                                        Secure Payment
-                                    </p>
-
-                                    <p className="text-[11px] text-gray-400">
-                                        Safe & protected
-                                    </p>
-                                </div>
-                            </div>
-
-
-                            {/* Returns */}
-
-                            <div className="flex items-center gap-3 border border-gray-100 bg-white p-3">
-
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2563EB] text-white">
-                                    <RotateCcw
-                                        size={17}
-                                        strokeWidth={2}
-                                    />
-                                </div>
-
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-800">
-                                        Easy Returns
-                                    </p>
-
-                                    <p className="text-[11px] text-gray-400">
-                                        Hassle-free
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
 

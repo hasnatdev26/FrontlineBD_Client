@@ -5,7 +5,7 @@ import { getProducts } from "../services/catalogApi";
 
 export const WishlistContext = createContext();
 
-const API = "https://koly-server.vercel.app";
+const API = "http://localhost:5000";
 
 const getAuthConfig = () => {
   const token =

@@ -14,13 +14,13 @@ const OurMission = () => {
             icon: FaCheck,
             title: "Quality You Can Trust",
             description:
-                "Real Tech Solutions carefully selects products to bring you dependable quality and everyday value.",
+                "FrontlineBD carefully selects products to bring you dependable quality and everyday value.",
         },
         {
             icon: FaHeart,
             title: "Customers Come First",
             description:
-                "We put our customers at the heart of Real Tech Solutions and always aim to create a friendly shopping experience.",
+                "We put our customers at the heart of FrontlineBD and always aim to create a friendly shopping experience.",
         },
         {
             icon: FaMoneyBillWave,
@@ -32,7 +32,7 @@ const OurMission = () => {
             icon: FaStar,
             title: "A Store Built on Trust",
             description:
-                "Real Tech Solutions believes in reliable service, clear communication, and building lasting relationships with customers.",
+                "FrontlineBD believes in reliable service, clear communication, and building lasting relationships with customers.",
         },
     ];
 
@@ -95,7 +95,7 @@ const OurMission = () => {
                                 fontFamily: "'Poppins', sans-serif",
                             }}
                         >
-                            At Real Tech Solutions, our mission is simple — to make
+                            At FrontlineBD, our mission is simple — to make
                             online shopping convenient, reliable, and enjoyable.
                             We want every customer to discover quality products
                             at fair prices while enjoying a smooth shopping
@@ -110,7 +110,7 @@ const OurMission = () => {
                             }}
                         >
                             From choosing the right product to receiving your
-                            order, Real Tech Solutions focuses on quality, value,
+                            order, FrontlineBD focuses on quality, value,
                             reliability, and customer satisfaction at every
                             step.
                         </p>
@@ -320,7 +320,7 @@ const OurMission = () => {
                                     fontFamily: "'Poppins', sans-serif",
                                 }}
                             >
-                                The Real Tech Solutions Promise
+                                The FrontlineBD Promise
                             </p>
 
                             <h3
@@ -340,7 +340,7 @@ const OurMission = () => {
                                 }}
                             >
                                 Quality, value and trusted service — that’s
-                                what Real Tech Solutions stands for.
+                                what FrontlineBD stands for.
                             </p>
 
                         </div>

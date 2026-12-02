@@ -3,11 +3,11 @@ import { useLocation } from "react-router-dom";
 import { getService } from "../Pages/Services/servicesData";
 
 const SITE_URL = "https://www.rtsbd.com";
-const BRAND = "Real Tech Solutions";
+const BRAND = "FrontlineBD";
 const DEFAULT_TITLE = `${BRAND} | Computers, CCTV & Accessories`;
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 const DEFAULT_DESCRIPTION =
-    "Shop laptops, desktops, printers, CCTV, routers, monitors and gaming accessories at Real Tech Solutions.";
+    "Shop laptops, desktops, printers, CCTV, routers, monitors and gaming accessories at FrontlineBD.";
 
 const pageMetadata = {
     "/": {
@@ -30,7 +30,6 @@ const pageMetadata = {
     "/signup": { title: `Create an Account | ${BRAND}`, noIndex: true },
     "/wishlist": { title: `Wishlist | ${BRAND}`, noIndex: true },
     "/cart": { title: `Shopping Cart | ${BRAND}`, noIndex: true },
-    "/checkout": { title: `Checkout | ${BRAND}`, noIndex: true },
     "/profile": { title: `My Profile | ${BRAND}`, noIndex: true },
     "/purchase-history": { title: `Purchase History | ${BRAND}`, noIndex: true },
 };

@@ -9,6 +9,7 @@ import {
     FaArrowRight,
 } from "react-icons/fa";
 import Table from "./Table";
+import { DEFAULT_CATEGORIES } from "../../utils/categories";
 
 const ProductTableSkeleton = () => {
     const skeletonRows = Array.from({ length: 6 });
@@ -31,14 +32,6 @@ const ProductTableSkeleton = () => {
 
                             <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
                                 Quantity
-                            </th>
-
-                            <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
-                                Regular Price
-                            </th>
-
-                            <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
-                                Cash Price
                             </th>
 
                             <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
@@ -78,20 +71,6 @@ const ProductTableSkeleton = () => {
                                 <td className="px-6 py-4">
                                     <div className="flex justify-center">
                                         <div className="w-16 h-4 rounded bg-gray-200 animate-pulse" />
-                                    </div>
-                                </td>
-
-                                {/* Price */}
-                                <td className="px-6 py-4">
-                                    <div className="flex justify-center">
-                                        <div className="w-20 h-4 rounded bg-gray-200 animate-pulse" />
-                                    </div>
-                                </td>
-
-                                {/* Cash Price */}
-                                <td className="px-6 py-4">
-                                    <div className="flex justify-center">
-                                        <div className="w-20 h-4 rounded bg-gray-200 animate-pulse" />
                                     </div>
                                 </td>
 
@@ -138,7 +117,7 @@ const ManageProducts = () => {
             setError("");
 
             const response = await axios.get(
-                "https://koly-server.vercel.app/admin/products",
+                "http://localhost:5000/admin/products",
                 {
                     withCredentials: true,
                 }
@@ -213,12 +192,6 @@ const ManageProducts = () => {
         result.sort((a, b) => {
             if (sortBy === "oldest") {
                 return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
-            }
-            if (sortBy === "price-low") {
-                return Number(a.price || 0) - Number(b.price || 0);
-            }
-            if (sortBy === "price-high") {
-                return Number(b.price || 0) - Number(a.price || 0);
             }
             if (sortBy === "quantity-high") {
                 return Number(b.quantity || 0) - Number(a.quantity || 0);
@@ -362,17 +335,9 @@ const ManageProducts = () => {
                         className="h-11 w-full cursor-pointer border border-[#dfe4ea] bg-[#f8fafb] px-4 text-sm font-semibold text-[#374151] outline-none transition focus:border-[#2563EB] focus:bg-white sm:w-auto lg:min-w-[150px]"
                     >
                         <option value="all">All Categories</option>
-                        <option value="Laptop">Laptop</option>
-                        <option value="Desktop">Desktop</option>
-                        <option value="Printer">Printer</option>
-                        <option value="CCTV">CCTV</option>
-                        <option value="Router">Router</option>
-                        <option value="Monitor">Monitor</option>
-                        <option value="Accessories">Accessories</option>
-                        <option value="Gaming">Gaming</option>
-                        <option value="Display">Display</option>
-                        <option value="Office Equipment">Office Equipment</option>
-                        <option value="Gadgets">Gadgets</option>
+                        {DEFAULT_CATEGORIES.map((category) => (
+                            <option key={category} value={category}>{category}</option>
+                        ))}
                     </select>
 
                     {/* STOCK STATUS FILTER */}
@@ -399,8 +364,6 @@ const ManageProducts = () => {
                         >
                             <option value="newest">Newest First</option>
                             <option value="oldest">Oldest First</option>
-                            <option value="price-low">Price: Low to High</option>
-                            <option value="price-high">Price: High to Low</option>
                             <option value="quantity-high">Quantity: High to Low</option>
                             <option value="name-asc">Name A → Z</option>
                             <option value="name-desc">Name Z → A</option>

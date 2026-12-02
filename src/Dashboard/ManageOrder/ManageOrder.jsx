@@ -38,7 +38,7 @@ const ManageOrder = () => {
                 setLoading(true);
 
                 const response = await axios.get(
-                    "https://koly-server.vercel.app/admin/orders",
+                    "http://localhost:5000/admin/orders",
                     {
                         withCredentials: true,
                     }
@@ -168,7 +168,7 @@ const ManageOrder = () => {
 
         try {
             const response = await axios.patch(
-                `https://koly-server.vercel.app/admin/orders/${orderDbId}/status`,
+                `http://localhost:5000/admin/orders/${orderDbId}/status`,
                 {
                     orderStatus: newStatus,
                 },
@@ -275,7 +275,7 @@ const ManageOrder = () => {
 
         try {
             const response = await axios.delete(
-                `https://koly-server.vercel.app/admin/orders/${orderDbId}`,
+                `http://localhost:5000/admin/orders/${orderDbId}`,
                 {
                     withCredentials: true,
                 }

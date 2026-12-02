@@ -32,7 +32,7 @@ const PurchaseHistory = () => {
                 }
 
                 const response = await fetch(
-                    "https://koly-server.vercel.app/customer-only",
+                    "http://localhost:5000/customer-only",
                     {
                         method: "GET",
                         credentials: "include",

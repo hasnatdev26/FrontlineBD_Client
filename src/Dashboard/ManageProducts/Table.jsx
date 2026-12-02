@@ -18,7 +18,6 @@ import Swal from "sweetalert2";
 import DescriptionEditor, {
     getCleanDescription,
 } from "../Add Product/DescriptionEditor";
-import SpecificationEditor from "../Add Product/SpecificationEditor";
 import {
     parseSpecificationHtml,
     specificationsToHtml,
@@ -28,6 +27,7 @@ import {
     removeProductFromStorage,
 } from "../../services/catalogApi";
 import { compressImage, formatFileSize } from "../../utils/imageCompressor";
+import { DEFAULT_CATEGORIES } from "../../utils/categories";
 
 const Table = ({ products, onRefresh }) => {
     // =====================================================
@@ -111,36 +111,15 @@ const Table = ({ products, onRefresh }) => {
     // BDT FORMAT
     // =====================================================
 
-    const formatBDT = (value) => {
-        return `৳${new Intl.NumberFormat("de-DE", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        }).format(Number(value) || 0)}`;
-    };
-
     // =====================================================
     // CATEGORIES
     // =====================================================
 
-    const categories = [
-        "Laptop",
-        "Desktop",
-        "Printer",
-        "CCTV",
-        "Router",
-        "Monitor",
-        "Accessories",
-        "Gaming",
-        "Display",
-        "Office Equipment",
-        "Gadgets",
-    ];
+    const categories = DEFAULT_CATEGORIES;
 
     // =====================================================
     // UNIT
     // =====================================================
-
-    const getUnit = () => "PCS";
 
     // =====================================================
     // GET STOCK STATUS
@@ -203,7 +182,7 @@ const Table = ({ products, onRefresh }) => {
         try {
             const response =
                 await axios.delete(
-                    `https://koly-server.vercel.app/admin/products/${product._id}`,
+                    `http://localhost:5000/admin/products/${product._id}`,
                     {
                         withCredentials:
                             true,
@@ -386,7 +365,7 @@ const handleStockToggle = async (product) => {
 
         const response =
             await axios.patch(
-                `https://koly-server.vercel.app/admin/products/${product._id}/stock-status`,
+                `http://localhost:5000/admin/products/${product._id}/stock-status`,
                 {
                     stockStatus: newStockStatus,
                 },
@@ -790,26 +769,6 @@ const handleStockToggle = async (product) => {
 
             [name]: value,
         }));
-    };
-
-    const addListItem = (setter) => {
-        setter((prev) => [...prev, ""]);
-    };
-
-    const handleListItemChange = (index, value, setter) => {
-        setter((prev) => {
-            const updated = [...prev];
-            updated[index] = value;
-            return updated;
-        });
-    };
-
-    const removeListItem = (index, list, setter) => {
-        if (list.length === 1) {
-            return;
-        }
-
-        setter((prev) => prev.filter((_, i) => i !== index));
     };
 
     // =====================================================
@@ -1469,7 +1428,7 @@ const handleStockToggle = async (product) => {
 
             const response =
                 await axios.patch(
-                    `https://koly-server.vercel.app/admin/products/${editProduct._id}`,
+                    `http://localhost:5000/admin/products/${editProduct._id}`,
                     data,
                     {
                         withCredentials:
@@ -1720,14 +1679,6 @@ const handleStockToggle = async (product) => {
                                 </th>
 
                                 <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
-                                    Regular Price
-                                </th>
-
-                                <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
-                                    Cash Price
-                                </th>
-
-                                <th className="px-6 py-4 text-center text-xs font-semibold uppercase text-white">
                                     Stock
                                 </th>
 
@@ -1747,7 +1698,7 @@ const handleStockToggle = async (product) => {
     {products.length === 0 ? (
         <tr>
             <td
-                colSpan="7"
+                colSpan="5"
                 className="px-6 py-12 text-center text-gray-500"
             >
                 No products found
@@ -1775,7 +1726,7 @@ const handleStockToggle = async (product) => {
                         <div className="flex items-center justify-start gap-3">
                             {product.images?.[0] ? (
                                 <img
-                                    src={product.images[0].startsWith("http") ? product.images[0] : `https://koly-server.vercel.app${product.images[0]}`}
+                                    src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
                                     alt={product.productName}
                                     className={`w-12 h-12 rounded-lg object-cover ${
                                         outOfStock
@@ -1854,20 +1805,6 @@ const handleStockToggle = async (product) => {
                     <td className="px-6 py-4 text-center text-gray-700">
                         {product.quantity}{" "}
                         {product.unit?.toUpperCase()}
-                    </td>
-
-                    {/* PRICE */}
-                    <td className="px-6 py-4 text-center font-medium text-gray-800">
-                        {formatBDT(product.price)}
-                    </td>
-
-                    {/* CASH PRICE */}
-                    <td className="px-6 py-4 text-center font-semibold text-gray-800">
-                        {formatBDT(
-                            product.cashPrice ??
-                                product.discountedPrice ??
-                                product.price
-                        )}
                     </td>
 
                     {/* STOCK STATUS */}
@@ -2151,7 +2088,7 @@ const handleStockToggle = async (product) => {
                                                             />
                                                         ) : currentImage ? (
                                                             <img
-                                                                src={currentImage.startsWith("http") ? currentImage : `https://koly-server.vercel.app${currentImage}`}
+                                                                src={currentImage.startsWith("http") ? currentImage : `http://localhost:5000${currentImage}`}
                                                                 alt={`Product ${
                                                                     index +
                                                                     1
@@ -2391,192 +2328,6 @@ const handleStockToggle = async (product) => {
 
                             </div>
 
-                            <div className="mb-6 p-4 rounded-xl border border-gray-200 bg-gray-50">
-
-                                <label className="flex items-start gap-3 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={hasSizes}
-                                        onChange={(e) => {
-                                            setHasSizes(e.target.checked);
-                                            setSizes([""]);
-                                        }}
-                                        className="mt-1 w-4 h-4 accent-[#2563EB]"
-                                    />
-                                    <div>
-                                        <p className="text-sm font-semibold text-gray-700">
-                                            This product has sizes
-                                        </p>
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            Turn this on only if the product needs size. Then type each size like key features.
-                                        </p>
-                                    </div>
-                                </label>
-
-                                {hasSizes && (
-                                    <div className="mt-4">
-                                        <div className="flex items-center justify-between mb-3">
-                                            <label className="block text-sm font-semibold text-gray-700">
-                                                Sizes
-                                            </label>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    addListItem(setSizes)
-                                                }
-                                                disabled={saving}
-                                                className="px-4 py-2 rounded-lg bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#1D4ED8] transition shadow-sm disabled:opacity-50 flex items-center gap-2"
-                                            >
-                                                <FiPlus />
-                                                Add Size
-                                            </button>
-                                        </div>
-
-                                        <div className="space-y-3">
-                                            {sizes.map((size, index) => (
-                                                <div
-                                                    key={index}
-                                                    className="flex items-center gap-3"
-                                                >
-                                                    <div className="w-10 h-10 shrink-0 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-semibold">
-                                                        {index + 1}
-                                                    </div>
-                                                    <input
-                                                        type="text"
-                                                        value={size}
-                                                        onChange={(e) =>
-                                                            handleListItemChange(
-                                                                index,
-                                                                e.target.value,
-                                                                setSizes
-                                                            )
-                                                        }
-                                                        placeholder={`Enter size ${index + 1}`}
-                                                        className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            removeListItem(
-                                                                index,
-                                                                sizes,
-                                                                setSizes
-                                                            )
-                                                        }
-                                                        disabled={
-                                                            sizes.length ===
-                                                                1 || saving
-                                                        }
-                                                        className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
-                                                            sizes.length === 1
-                                                                ? "bg-gray-300 cursor-not-allowed"
-                                                                : "bg-red-600 hover:bg-red-700"
-                                                        }`}
-                                                        title="Remove size"
-                                                    >
-                                                        ×
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                            </div>
-
-                            <div className="mb-6 p-4 rounded-xl border border-gray-200 bg-gray-50">
-
-                                <label className="flex items-start gap-3 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={hasColors}
-                                        onChange={(e) => {
-                                            setHasColors(e.target.checked);
-                                            setColors([""]);
-                                        }}
-                                        className="mt-1 w-4 h-4 accent-[#2563EB]"
-                                    />
-                                    <div>
-                                        <p className="text-sm font-semibold text-gray-700">
-                                            This product has colors
-                                        </p>
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            Turn this on only if the product needs color. Then type each color like key features.
-                                        </p>
-                                    </div>
-                                </label>
-
-                                {hasColors && (
-                                    <div className="mt-4">
-                                        <div className="flex items-center justify-between mb-3">
-                                            <label className="block text-sm font-semibold text-gray-700">
-                                                Colors
-                                            </label>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    addListItem(setColors)
-                                                }
-                                                disabled={saving}
-                                                className="px-4 py-2 rounded-lg bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#1D4ED8] transition shadow-sm disabled:opacity-50 flex items-center gap-2"
-                                            >
-                                                <FiPlus />
-                                                Add Color
-                                            </button>
-                                        </div>
-
-                                        <div className="space-y-3">
-                                            {colors.map((color, index) => (
-                                                <div
-                                                    key={index}
-                                                    className="flex items-center gap-3"
-                                                >
-                                                    <div className="w-10 h-10 shrink-0 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-semibold">
-                                                        {index + 1}
-                                                    </div>
-                                                    <input
-                                                        type="text"
-                                                        value={color}
-                                                        onChange={(e) =>
-                                                            handleListItemChange(
-                                                                index,
-                                                                e.target.value,
-                                                                setColors
-                                                            )
-                                                        }
-                                                        placeholder={`Enter color ${index + 1}`}
-                                                        className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none bg-white focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            removeListItem(
-                                                                index,
-                                                                colors,
-                                                                setColors
-                                                            )
-                                                        }
-                                                        disabled={
-                                                            colors.length ===
-                                                                1 || saving
-                                                        }
-                                                        className={`w-10 h-10 shrink-0 rounded-lg text-white transition flex items-center justify-center text-lg font-semibold ${
-                                                            colors.length === 1
-                                                                ? "bg-gray-300 cursor-not-allowed"
-                                                                : "bg-red-600 hover:bg-red-700"
-                                                        }`}
-                                                        title="Remove color"
-                                                    >
-                                                        ×
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                            </div>
-
                             {/* =================================================
                                 KEY FEATURES
                             ================================================= */}
@@ -2685,180 +2436,6 @@ const handleStockToggle = async (product) => {
                                 </div>
 
                             </div>
-
-                            {/* =================================================
-                                PRODUCT SPECIFICATIONS
-                            ================================================= */}
-
-                            <div className="mb-6">
-                                <label className="block text-sm font-semibold text-gray-800">
-                                    Product Specifications
-                                </label>
-
-                                <p className="mb-2 text-xs text-gray-500">
-                                    Write as much as you need—there is no character limit. Use headings for groups and Attribute: Value lines for details, or paste directly from ChatGPT.
-                                </p>
-
-                                <SpecificationEditor
-                                    value={specificationHtml}
-                                    onChange={setSpecificationHtml}
-                                />
-
-                                <p className="mt-2 text-xs text-gray-500">
-                                    Example: General (heading) → Brand: Apple, Model: iPhone 15; Display (heading) → Size: 6.1 inches.
-                                </p>
-                            </div>
-
-                            {/* =================================================
-                                QUANTITY / REGULAR PRICE / CASH PRICE
-                            ================================================= */}
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-
-                                {/* QUANTITY */}
-
-                                <div>
-
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                        Quantity
-                                    </label>
-
-                                    <div className="relative">
-
-                                        <input
-                                            type="number"
-                                            name="quantity"
-                                            min="0"
-                                            step="1"
-                                            value={
-                                                formData.quantity
-                                            }
-                                            onChange={
-                                                handleChange
-                                            }
-                                            placeholder="0"
-                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-16 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                                        />
-
-                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
-                                            PCS
-                                        </span>
-
-                                    </div>
-
-                                </div>
-
-                                {/* REGULAR PRICE */}
-
-                                <div>
-
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                        Regular Price
-                                    </label>
-
-                                    <div className="relative">
-
-                                        <input
-                                            type="number"
-                                            name="price"
-                                            min="0"
-                                            step="0.01"
-                                            value={
-                                                formData.price
-                                            }
-                                            onChange={
-                                                handleChange
-                                            }
-                                            placeholder="0.00"
-                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-16 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                                        />
-
-                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
-                                            ৳
-                                        </span>
-
-                                    </div>
-
-                                </div>
-
-                                {/* CASH PRICE */}
-
-                                <div>
-
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                        Cash Price
-                                    </label>
-
-                                    <div className="relative">
-
-                                        <input
-                                            type="number"
-                                            name="cashPrice"
-                                            min="0"
-                                            step="0.01"
-                                            value={
-                                                formData.cashPrice
-                                            }
-                                            onChange={
-                                                handleChange
-                                            }
-                                            placeholder="0.00"
-                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 pr-16 outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-                                        />
-
-                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-semibold">
-                                            ৳
-                                        </span>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            {/* =================================================
-                                LIVE PRODUCT VALUE
-                            ================================================= */}
-
-                            {formData.quantity !==
-                                "" &&
-                                formData.price !==
-                                    "" &&
-                                formData.cashPrice !==
-                                    "" && (
-
-                                    <div className="mt-5 p-4 rounded-lg bg-[#2563EB]/10 border border-[#2563EB]/20">
-
-                                        <div className="flex items-center justify-between">
-
-                                            <div>
-
-                                                <p className="text-sm font-semibold text-gray-700">
-                                                    Product Value
-                                                </p>
-
-                                                <p className="text-xs text-gray-500 mt-1">
-                                                    {`${formData.quantity} PCS × ${formatBDT(
-                                                        formData.cashPrice
-                                                    )}`}
-                                                </p>
-
-                                            </div>
-
-                                            <p className="text-xl font-bold text-[#2563EB]">
-
-                                                {formatBDT(
-                                                    Number(formData.quantity) *
-                                                        Number(formData.cashPrice)
-                                                )}
-
-                                            </p>
-
-                                        </div>
-
-                                    </div>
-
-                                )}
 
                             {/* =================================================
                                 BUTTONS

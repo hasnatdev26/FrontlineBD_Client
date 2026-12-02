@@ -19,7 +19,7 @@ import {
     DELIVERY_CHARGE_OUTSIDE_CHATTOGRAM,
 } from "../../../utils/delivery";
 
-const API = "https://koly-server.vercel.app";
+const API = "http://localhost:5000";
 
 const getLinePrice = (product) => {
     return Number(
@@ -69,7 +69,7 @@ const getProductImage = (item) => {
 
     const host =
         typeof window !== "undefined" && window.location.hostname === "localhost"
-            ? "https://koly-server.vercel.app"
+            ? "http://localhost:5000"
             : API;
 
     const path = rawImage.startsWith("/") ? rawImage : `/${rawImage}`;
@@ -258,7 +258,7 @@ const Cart = () => {
         </div>
 
         <p className="mt-1 text-sm text-gray-500">
-            Review your items before checkout.
+            Review your items before continuing.
         </p>
     </div>
 
@@ -734,7 +734,7 @@ const Cart = () => {
                                     {DELIVERY_CHARGE_INSIDE_CHATTOGRAM}, outside
                                     Chattogram ৳
                                     {DELIVERY_CHARGE_OUTSIDE_CHATTOGRAM}. Final
-                                    charge is selected at checkout.
+                                    final charge depends on your delivery location.
                                 </p>
                             </div>
 
@@ -752,24 +752,6 @@ const Cart = () => {
                                     {total.toFixed(2)}
                                 </span>
                             </div>
-
-                            {/* CHECKOUT */}
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    navigate("/checkout", {
-                                        state: {
-                                            fromCart: true,
-                                            source: "cart",
-                                        },
-                                    })
-                                }
-                                className="mt-5 flex h-12 w-full items-center justify-center gap-2 bg-[#2563EB] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8] active:scale-[0.99]"
-                            >
-                                Proceed to Checkout
-
-                                <ArrowRight size={17} />
-                            </button>
 
                             {/* =================
                                 BENEFITS
@@ -809,7 +791,7 @@ const Cart = () => {
 
                                     <div>
                                         <p className="text-xs font-semibold text-gray-700">
-                                            Secure Checkout
+                                            Secure Shopping
                                         </p>
 
                                         <p className="text-[11px] text-gray-400">
