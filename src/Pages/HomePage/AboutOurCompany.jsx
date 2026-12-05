@@ -29,7 +29,7 @@ const AboutOurCompany = () => {
     return (
         <section
             ref={sectionRef}
-            className="w-full overflow-hidden bg-white px-3 pb-8 pt-0 sm:px-4 sm:pb-10 sm:pt-0 md:px-6 md:pb-12 md:pt-0 lg:px-8"
+            className="about-company-section w-full overflow-hidden bg-white px-3 pb-8 pt-0 sm:px-4 sm:pb-10 sm:pt-0 md:px-6 md:pb-12 md:pt-0 lg:px-8"
         >
             <style>{`
                 @keyframes slideFromLeft {
@@ -65,11 +65,22 @@ const AboutOurCompany = () => {
                 }
 
                 @media (max-width: 767px) {
+                    .about-company-section *,
                     .about-line-animation,
                     .about-image-animation {
                         animation: none !important;
+                        transition: none !important;
                         opacity: 1 !important;
                         transform: none !important;
+                    }
+
+                    .about-company-section .group-hover\\:scale-105,
+                    .about-company-section .hover\\:-translate-y-1 {
+                        transform: none !important;
+                    }
+
+                    .about-company-section .group-hover\\:opacity-100 {
+                        opacity: 0 !important;
                     }
                 }
 
