@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 
@@ -7,18 +7,17 @@ import {
     Mail,
     MapPin,
     Phone,
+    Clock,
     MessageCircle,
     ArrowRight,
 } from "lucide-react";
 
-import useUser from "../../Hooks/useUser";
+const API_BASE =
+    typeof window !== "undefined" && window.location.hostname === "localhost"
+        ? "https://koly-server-umber.vercel.app"
+        : (import.meta.env.VITE_API_URL || "https://koly-server-umber.vercel.app");
 
 const ContactFrom = () => {
-    const {
-        user,
-        loading,
-    } = useUser();
-
     const [formData, setFormData] = useState({
         name: "",
         email: "",
@@ -28,17 +27,6 @@ const ContactFrom = () => {
     });
 
     const [submitting, setSubmitting] = useState(false);
-
-    useEffect(() => {
-        if (user) {
-            setFormData((prev) => ({
-                ...prev,
-                name: prev.name || user?.name || user?.displayName || user?.firstName || "",
-                email: prev.email || user?.email || "",
-                phone: prev.phone || user?.phone || user?.phoneNumber || user?.mobile || "",
-            }));
-        }
-    }, [user]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -65,7 +53,7 @@ const ContactFrom = () => {
             setSubmitting(true);
 
             const response = await axios.post(
-                "http://localhost:5000/contact-us",
+                `${API_BASE}/contact-us`,
                 formData
             );
 
@@ -105,7 +93,7 @@ const ContactFrom = () => {
 
                 {/* ================= CONTAINER ================= */}
 
-                <div className="mx-auto w-full max-w-7xl px-3 py-7 sm:px-4 sm:py-9 md:px-6 md:py-10 lg:px-0 lg:py-12">
+                <div className="mx-auto w-full max-w-7xl px-3 pb-7 pt-0 sm:px-4 sm:pb-9 sm:pt-0 md:px-6 md:pb-10 md:pt-0 lg:px-0 lg:pb-12 lg:pt-0">
 
                     {/* ================= HEADER ================= */}
 
@@ -116,33 +104,22 @@ const ContactFrom = () => {
 >
     <span
         className="text-[10px] font-bold uppercase tracking-[0.18em] text-white sm:text-[11px]"
-        style={{
-            fontFamily: "'Poppins', sans-serif",
-        }}
     >
         Contact Us
     </span>
 </div>
 
                         <h2
-                            className="text-lg leading-tight tracking-tight text-gray-900 sm:text-xl md:text-2xl lg:text-[30px]"
-                            style={{
-                                fontFamily: "'Playfair Display', serif",
-                                fontWeight: 700,
-                            }}
+                            className="text-xl font-bold leading-tight tracking-tight text-gray-900 sm:text-2xl md:text-3xl lg:text-4xl"
                         >
-                            We’re Here to Help
+                            We’re Here to Help Your Business
                         </h2>
 
 
                         <p
-                            className="mt-2.5 text-[10px] leading-5 text-gray-500 sm:text-xs md:text-sm lg:text-[15px]"
-                            style={{
-                                fontFamily: "'Poppins', sans-serif",
-                            }}
+                            className="mt-2.5 text-xs leading-5 text-gray-500 sm:text-sm md:text-base"
                         >
-                            Have a question or need help? Get in touch with our
-                            team and we’ll be happy to assist you.
+                            Contact Front Line BD for garment accessories product information, manufacturing requirements, supply inquiries, or business partnership discussions.
                         </p>
 
                     </div>
@@ -172,9 +149,6 @@ const ContactFrom = () => {
 
                                 <span
                                     className="inline-flex items-center border border-white/15 bg-white/10 px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm sm:px-3 sm:text-[10px]"
-                                    style={{
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
                                 >
                                     Get In Touch
                                 </span>
@@ -183,25 +157,16 @@ const ContactFrom = () => {
                                 {/* Heading */}
 
                                 <h3
-                                    className="mt-4 max-w-md text-[23px] leading-tight sm:mt-5 sm:text-3xl"
-                                    style={{
-                                        fontFamily: "'Playfair Display', serif",
-                                        fontWeight: 700,
-                                    }}
+                                    className="mt-4 max-w-md text-2xl font-bold leading-tight sm:mt-5 sm:text-3xl"
                                 >
                                     We'd Love to Hear From You
                                 </h3>
 
 
                                 <p
-                                    className="mt-3 max-w-md text-xs leading-6 text-white/75 sm:text-sm"
-                                    style={{
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
+                                    className="mt-3 max-w-md text-sm leading-6 text-white/75"
                                 >
-                                    Whether you have a question about our
-                                    products, your order, or anything else,
-                                    our team is ready to help.
+                                    We manufacture and supply garment accessories for apparel businesses. Share your product or supply requirements and our team will respond.
                                 </p>
 
 
@@ -227,10 +192,16 @@ const ContactFrom = () => {
                                             </p>
 
                                             <a
-                                                href="tel:+8801819940240"
+                                                href="tel:+8801830226281"
                                                 className="mt-1 block break-words text-xs font-semibold text-white transition-opacity hover:opacity-75 sm:text-sm"
                                             >
-                                                +8801819940240
+                                                +8801830226281
+                                            </a>
+                                            <a
+                                                href="tel:+8801815814145"
+                                                className="mt-1 block break-words text-xs font-semibold text-white transition-opacity hover:opacity-75 sm:text-sm"
+                                            >
+                                                +8801815814145
                                             </a>
 
                                         </div>
@@ -256,10 +227,10 @@ const ContactFrom = () => {
                                             </p>
 
                                             <a
-                                                href="mailto:info@rtsbd.com"
+                                                href="mailto:info@frontlinebd.net"
                                                 className="mt-1 block break-all text-xs font-semibold text-white transition-opacity hover:opacity-75 sm:text-sm"
                                             >
-                                                info@rtsbd.com
+                                                info@frontlinebd.net
                                             </a>
 
                                         </div>
@@ -286,15 +257,10 @@ const ContactFrom = () => {
 
                                             <p
                                                 className="mt-1 break-words text-xs font-semibold leading-5 text-white sm:text-sm"
-                                                style={{
-                                                    fontFamily: "'Poppins', sans-serif",
-                                                }}
                                             >
-                                                Shop#22-23, 1st Floor
+                                                124, Sk. Mujib Road, (1st Floor)
                                                 <br />
-                                                Central Shopping Complex
-                                                <br />
-                                                GEC Circle, Chattogram
+                                                Agrabad, Chittagong
                                                 <br />
                                                 Bangladesh
                                             </p>
@@ -304,6 +270,26 @@ const ContactFrom = () => {
                                     </div>
 
                                 </div>
+
+
+                                    {/* OPENING HOURS */}
+
+                                    <div className="group flex min-w-0 items-start gap-3 sm:gap-4">
+
+                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-white/10 bg-white/10 transition duration-200 group-hover:bg-white/20 sm:h-11 sm:w-11">
+                                            <Clock size={17} strokeWidth={1.8} />
+                                        </div>
+
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-[10px] uppercase tracking-wider text-white/55 sm:text-[11px]">
+                                                Opening Hours
+                                            </p>
+                                            <p className="mt-1 text-xs font-semibold leading-5 text-white sm:text-sm">
+                                                Sat–Thu, 9:00 am–5:00 pm
+                                            </p>
+                                        </div>
+
+                                    </div>
 
 
                                 {/* ================= SUPPORT BOX ================= */}
@@ -326,9 +312,7 @@ const ContactFrom = () => {
                                             </p>
 
                                             <p className="mt-1 text-[10px] leading-5 text-white/65 sm:text-[11px]">
-                                                Our support team is ready to
-                                                assist you with questions,
-                                                orders, and product inquiries.
+                                                Our team can assist with garment accessories and supply inquiries.
                                             </p>
 
                                         </div>
@@ -355,28 +339,20 @@ const ContactFrom = () => {
 
                                 <span
                                     className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#2563EB] sm:text-[10px]"
-                                    style={{
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
                                 >
                                     Send a Message
                                 </span>
 
 
                                 <h3
-                                    className="mt-1.5 text-xl leading-tight text-gray-900 sm:mt-2 sm:text-2xl md:text-[28px]"
-                                    style={{
-                                        fontFamily: "'Playfair Display', serif",
-                                        fontWeight: 700,
-                                    }}
+                                    className="mt-1.5 text-xl font-bold leading-tight text-gray-900 sm:mt-2 sm:text-2xl md:text-3xl"
                                 >
-                                    Let’s Start a Conversation
+                                    Let’s Discuss Your Requirements
                                 </h3>
 
 
                                 <p className="mt-2 max-w-xl text-xs leading-5 text-gray-500 sm:text-sm sm:leading-6">
-                                    Fill out the form below and our team will
-                                    get back to you as soon as possible.
+                                    Include the product category and details of your business request so our team can direct your inquiry.
                                 </p>
 
                             </div>
@@ -402,11 +378,7 @@ const ContactFrom = () => {
                                             name="name"
                                             value={formData.name}
                                             onChange={handleChange}
-                                            placeholder={
-                                                loading
-                                                    ? "Loading..."
-                                                    : "Enter your name"
-                                            }
+                                            placeholder="Enter your name"
                                             className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:h-12 sm:px-4 sm:text-sm"
                                         />
 
@@ -425,11 +397,7 @@ const ContactFrom = () => {
                                             name="email"
                                             value={formData.email}
                                             onChange={handleChange}
-                                            placeholder={
-                                                loading
-                                                    ? "Loading..."
-                                                    : "Enter your email"
-                                            }
+                                            placeholder="Enter your email"
                                             className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:h-12 sm:px-4 sm:text-sm"
                                         />
 
@@ -453,11 +421,7 @@ const ContactFrom = () => {
                                             name="phone"
                                             value={formData.phone}
                                             onChange={handleChange}
-                                            placeholder={
-                                                loading
-                                                    ? "Loading..."
-                                                    : "Enter phone number"
-                                            }
+                                            placeholder="Enter phone number"
                                             className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:h-12 sm:px-4 sm:text-sm"
                                         />
 
@@ -475,7 +439,7 @@ const ContactFrom = () => {
                                             name="subject"
                                             value={formData.subject}
                                             onChange={handleChange}
-                                            placeholder="What is this about?"
+                                            placeholder="Product or supply inquiry"
                                             className="h-11 w-full min-w-0 border border-gray-200 bg-gray-50 px-3.5 text-xs text-gray-800 outline-none transition duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:h-12 sm:px-4 sm:text-sm"
                                         />
 

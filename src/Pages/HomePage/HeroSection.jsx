@@ -3,13 +3,12 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 
 import {
-    FaShoppingCart,
-    FaTruck,
-    FaLock,
+    FaIndustry,
+    FaBoxes,
+    FaCheck,
     FaPhoneAlt,
-    FaUndoAlt,
+    FaHandshake,
     FaStar,
-    FaShoppingBag,
 } from "react-icons/fa";
 
 import { Link } from "react-router-dom";
@@ -18,8 +17,8 @@ const PRIMARY = "#2563EB";
 
 const API_BASE =
     typeof window !== "undefined" && window.location.hostname === "localhost"
-        ? "http://localhost:5000"
-        : (import.meta.env.VITE_API_URL || "http://localhost:5000");
+        ? "https://koly-server-umber.vercel.app"
+        : (import.meta.env.VITE_API_URL || "https://koly-server-umber.vercel.app");
 
 const resolveImageUrl = (value) => {
     if (!value) return "";
@@ -128,8 +127,8 @@ const HeroSection = () => {
     // ================= INFINITE SLIDER =================
     useEffect(() => {
         if (images.length <= 1) {
-            setTransition(true);
-            return;
+            const frameId = requestAnimationFrame(() => setTransition(true));
+            return () => cancelAnimationFrame(frameId);
         }
 
         if (current >= images.length) {
@@ -141,7 +140,8 @@ const HeroSection = () => {
             return () => clearTimeout(timeout);
         }
 
-        setTransition(true);
+        const frameId = requestAnimationFrame(() => setTransition(true));
+        return () => cancelAnimationFrame(frameId);
     }, [current, images.length]);
 
     const sliderImages =
@@ -261,9 +261,9 @@ const HeroSection = () => {
                             "
                             style={{ color: PRIMARY }}
                         >
-                            <FaShoppingCart style={{ color: PRIMARY }} />
+                            <FaIndustry style={{ color: PRIMARY }} />
 
-                            <span>Online Shopping</span>
+                            <span>Front Line BD</span>
                         </h3>
                     </div>
 
@@ -283,39 +283,39 @@ const HeroSection = () => {
                         <div className="flex h-full flex-col justify-between gap-1.5">
 
                             <Feature
-                                icon={<FaShoppingBag style={{ color: PRIMARY }} />}
-                                text="Easy Shopping"
+                                icon={<FaBoxes style={{ color: PRIMARY }} />}
+                                text="Garment Accessories"
                             />
 
                             <Feature
-                                icon={<FaTruck style={{ color: PRIMARY }} />}
-                                text="Fast Delivery"
+                                icon={<FaIndustry style={{ color: PRIMARY }} />}
+                                text="Manufacturer & Supplier"
                             />
 
                             <Feature
-                                icon={<FaLock style={{ color: PRIMARY }} />}
-                                text="100% Secure Payment"
+                                icon={<FaCheck style={{ color: PRIMARY }} />}
+                                text="Quality-Focused Products"
                             />
 
                             <Feature
                                 icon={<FaPhoneAlt style={{ color: PRIMARY }} />}
-                                text="24/7 Customer Support"
+                                text="Business Inquiry Support"
                             />
 
                             <Feature
-                                icon={<FaUndoAlt style={{ color: PRIMARY }} />}
-                                text="Easy Return Policy"
+                                icon={<FaHandshake style={{ color: PRIMARY }} />}
+                                text="Business Partnerships"
                             />
 
                             <Feature
                                 icon={<FaStar style={{ color: PRIMARY }} />}
-                                text="Trusted Quality Products"
+                                text="Reliable Supply"
                             />
 
                         </div>
                     </div>
 
-                    {/* ================= SHOP NOW ================= */}
+                    {/* ================= EXPLORE PRODUCTS ================= */}
                     <div
                         className="
                             shrink-0
@@ -342,7 +342,7 @@ const HeroSection = () => {
                                 "
                                 style={{ backgroundColor: PRIMARY }}
                             >
-                                Shop Now
+                                Explore Products
                             </button>
                         </Link>
                     </div>

@@ -2,10 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import useUser from "../../Hooks/useUser";
 
 import {
-    FiGrid,
     FiPlusSquare,
-    FiShoppingBag,
-    FiUsers,
     FiStar,
     FiImage,
     FiHome,
@@ -21,24 +18,9 @@ const Sidebar = ({ menuOpen, setMenuOpen }) => {
 
     const menuItems = [
         {
-            name: "Dashboard",
-            path: "/Control_Panel/0398736",
-            icon: FiGrid,
-        },
-        {
             name: "Add Product",
             path: "/Control_Panel/0398736/add-product",
             icon: FiPlusSquare,
-        },
-        {
-            name: "Manage Order",
-            path: "/Control_Panel/0398736/manage-order",
-            icon: FiShoppingBag,
-        },
-        {
-            name: "Manage Users",
-            path: "/Control_Panel/0398736/manage-users",
-            icon: FiUsers,
         },
         {
             name: "Manage Reviews",
@@ -48,6 +30,11 @@ const Sidebar = ({ menuOpen, setMenuOpen }) => {
         {
             name: "Manage Banners",
             path: "/Control_Panel/0398736/manage-banners",
+            icon: FiImage,
+        },
+        {
+            name: "Manage Gallery",
+            path: "/Control_Panel/0398736/manage-gallery",
             icon: FiImage,
         },
         
@@ -130,7 +117,6 @@ const Sidebar = ({ menuOpen, setMenuOpen }) => {
                             <NavLink
                                 key={item.name}
                                 to={item.path}
-                                end={item.name === "Dashboard"}
                                 onClick={() => setMenuOpen(false)}
                                 className={({ isActive }) =>
                                     `flex items-center gap-3 px-4 py-3 rounded-lg mb-2 transition-all duration-200 ${

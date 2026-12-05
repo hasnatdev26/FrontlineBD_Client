@@ -1,15 +1,23 @@
 import Category from "../../Components/Category";
-import CategorySections from "./CategorySections";
+import AboutOurCompany from "./AboutOurCompany";
 import HeroSection from "./HeroSection";
-import ServicesSection from "../Services/ServicesSection";
+import OurCertifications from "./OurCertifications";
+import OurStory from "./OurStory";
+import Vendors from "./Vendors";
+import ContactFrom from "../ContactUs/ContactFrom";
+import ContactLocation from "../ContactUs/ContactLocation";
 
 const Home = () => {
     return (
         <div>
             <HeroSection></HeroSection>
             <Category></Category>
-            <ServicesSection />
-            <CategorySections></CategorySections>
+            <AboutOurCompany />
+            <OurCertifications />
+            <OurStory />
+            <Vendors />
+            <ContactFrom />
+            <ContactLocation />
         </div>
     );
 };

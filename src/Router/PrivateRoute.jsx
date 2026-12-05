@@ -1,9 +1,8 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import useUser from "../Hooks/useUser";
 
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useUser();
-  const location = useLocation();
 
   if (loading) {
     return (
@@ -98,15 +97,7 @@ const PrivateRoute = ({ children }) => {
     );
   }
 
-  if (!user) {
-    return (
-      <Navigate
-        to="/login"
-        state={{ from: location }}
-        replace
-      />
-    );
-  }
+  if (!user) return <Navigate to="/" replace />;
 
   return children;
 };

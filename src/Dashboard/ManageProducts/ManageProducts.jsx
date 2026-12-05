@@ -117,7 +117,7 @@ const ManageProducts = () => {
             setError("");
 
             const response = await axios.get(
-                "http://localhost:5000/admin/products",
+                "https://koly-server-umber.vercel.app/admin/products",
                 {
                     withCredentials: true,
                 }

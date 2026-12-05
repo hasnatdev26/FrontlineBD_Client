@@ -5,7 +5,7 @@ import { getProducts } from "../services/catalogApi";
 
 export const CartContext = createContext();
 
-const API = "http://localhost:5000";
+const API = "https://koly-server-umber.vercel.app";
 
 const getAuthConfig = () => {
   const token =

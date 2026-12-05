@@ -35,7 +35,7 @@ const BottomNav = () => {
     ========================================================= */
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [sidebarTab, setSidebarTab] = useState("profile");
+    const [sidebarTab, setSidebarTab] = useState("filter");
 
     const [mobileCategoriesOpen, setMobileCategoriesOpen] =
         useState(false);
@@ -73,9 +73,9 @@ const BottomNav = () => {
                 const apiBase =
                     typeof window !== "undefined" &&
                     window.location.hostname === "localhost"
-                        ? "http://localhost:5000"
+                        ? "https://koly-server-umber.vercel.app"
                         : import.meta.env.VITE_API_URL ||
-                          "http://localhost:5000";
+                          "https://koly-server-umber.vercel.app";
 
                 const response = await axios.get(
                     `${apiBase}/categories`
@@ -131,7 +131,7 @@ const BottomNav = () => {
             savedImage
                 ? savedImage.startsWith("http")
                     ? savedImage
-                    : `http://localhost:5000${savedImage}`
+                    : `https://koly-server-umber.vercel.app${savedImage}`
                 : ""
         );
     }, [user]);
@@ -154,20 +154,7 @@ const BottomNav = () => {
        CATEGORY PATH
     ========================================================= */
 
-    const getCategoryPath = (category) => {
-        if (!category) {
-            return "/all-products";
-        }
-
-        const slug = String(category)
-            .toLowerCase()
-            .trim()
-            .replace(/&/g, "and")
-            .replace(/[^a-z0-9\s-]/g, "")
-            .replace(/\s+/g, "-");
-
-        return `/category/${slug}`;
-    };
+    const getCategoryPath = () => "/all-products";
 
     /* =========================================================
        SEARCH
@@ -257,6 +244,10 @@ const BottomNav = () => {
             path: "/about",
         },
         {
+            name: "Gallery",
+            path: "/gallery",
+        },
+        {
             name: "Contact Us",
             path: "/contact-us",
         },
@@ -269,7 +260,7 @@ const BottomNav = () => {
 
     const closeMobileMenu = () => {
         setMobileMenuOpen(false);
-        setSidebarTab("profile");
+        setSidebarTab("filter");
         setMobileCategoriesOpen(false);
         setMobilePagesOpen(false);
     };
@@ -322,8 +313,8 @@ const BottomNav = () => {
             const apiBase =
                 typeof window !== "undefined" &&
                 window.location.hostname === "localhost"
-                    ? "http://localhost:5000"
-                    : import.meta.env.VITE_API_URL || "http://localhost:5000";
+                    ? "https://koly-server-umber.vercel.app"
+                    : import.meta.env.VITE_API_URL || "https://koly-server-umber.vercel.app";
             const formData = new FormData();
             formData.append("profileImage", file);
             const response = await axios.post(`${apiBase}/profile/photo`, formData, {
@@ -899,7 +890,7 @@ const BottomNav = () => {
                                                     {product
                                                         .images?.[0] && (
                                                         <img
-                                                            src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`}
+                                                            src={product.images[0].startsWith("http") ? product.images[0] : `https://koly-server-umber.vercel.app${product.images[0]}`}
                                                             alt=""
                                                             className="h-full w-full object-contain"
                                                         />
@@ -1052,45 +1043,6 @@ const BottomNav = () => {
                 {/* TABS */}
 
                 <div className="flex h-[42px] border-b border-gray-200">
-                    {/* PROFILE */}
-
-                    <button
-                        type="button"
-                        onClick={() =>
-                            setSidebarTab("profile")
-                        }
-                        className={`
-                            relative
-                            flex-1
-                            text-[11px]
-                            font-semibold
-                            sm:text-xs
-                            ${
-                                sidebarTab === "profile"
-                                    ? "text-gray-900"
-                                    : "text-gray-500"
-                            }
-                        `}
-                    >
-                        PROFILE
-
-                        {sidebarTab === "profile" && (
-                            <span
-                                className="
-                                    absolute
-                                    bottom-0
-                                    left-0
-                                    h-[2px]
-                                    w-full
-                                "
-                                style={{
-                                    backgroundColor:
-                                        PRIMARY,
-                                }}
-                            />
-                        )}
-                    </button>
-
                     {/* FILTER DATA */}
 
                     <button
@@ -1337,59 +1289,9 @@ const BottomNav = () => {
                                             text-gray-600
                                         "
                                     >
-                                        Sign in to view your
-                                        profile and orders.
+                                        Customer accounts are unavailable.
                                     </p>
 
-                                    <NavLink
-                                        to="/login"
-                                        onClick={
-                                            closeMobileMenu
-                                        }
-                                        className="
-                                            mt-4
-                                            flex
-                                            min-h-[42px]
-                                            w-full
-                                            items-center
-                                            justify-center
-                                            border
-                                            text-sm
-                                            font-medium
-                                        "
-                                        style={{
-                                            borderColor:
-                                                PRIMARY,
-                                            color: PRIMARY,
-                                        }}
-                                    >
-                                        Login
-                                    </NavLink>
-
-                                    <NavLink
-                                        to="/signup"
-                                        onClick={
-                                            closeMobileMenu
-                                        }
-                                        className="
-                                            mt-3
-                                            flex
-                                            min-h-[42px]
-                                            w-full
-                                            items-center
-                                            justify-center
-                                            px-3
-                                            text-sm
-                                            font-semibold
-                                            text-white
-                                        "
-                                        style={{
-                                            backgroundColor:
-                                                PRIMARY,
-                                        }}
-                                    >
-                                        Create Account
-                                    </NavLink>
                                 </div>
                             )}
                         </div>

@@ -72,6 +72,9 @@ const ProductDetails = () => {
 
     const [activeTab, setActiveTab] = useState("description");
     const [questionText, setQuestionText] = useState("");
+    const [questionName, setQuestionName] = useState("");
+    const [questionEmail, setQuestionEmail] = useState("");
+    const [questionPhone, setQuestionPhone] = useState("");
     const [questionSubmitting, setQuestionSubmitting] = useState(false);
 
     // ================= REVIEWS =================
@@ -85,6 +88,7 @@ const ProductDetails = () => {
     const [reviewsLoading, setReviewsLoading] = useState(true);
     const [reviewRating, setReviewRating] = useState(0);
     const [reviewHover, setReviewHover] = useState(0);
+    const [reviewName, setReviewName] = useState("");
     const [reviewComment, setReviewComment] = useState("");
     const [reviewSubmitting, setReviewSubmitting] = useState(false);
     const [deletingReviewId, setDeletingReviewId] = useState("");
@@ -99,6 +103,13 @@ const ProductDetails = () => {
               (review) => String(review.userId || "") === currentUserId
           )
         : null;
+
+    useEffect(() => {
+        if (!user) return;
+        setQuestionName((value) => value || user.name || user.displayName || "");
+        setQuestionEmail((value) => value || user.email || "");
+        setQuestionPhone((value) => value || user.phone || "");
+    }, [user]);
 
     // ================= RELATED PRODUCTS =================
 
@@ -173,7 +184,7 @@ const ProductDetails = () => {
                 }
 
                 const response = await axios.get(
-                    `http://localhost:5000/products/${id}`
+                    `https://koly-server-umber.vercel.app/products/${id}`
                 );
 
                 const foundProduct = response.data?.product;
@@ -253,7 +264,7 @@ const ProductDetails = () => {
             setReviewsLoading(true);
 
             const response = await axios.get(
-                `http://localhost:5000/products/${id}/reviews`
+                `https://koly-server-umber.vercel.app/products/${id}/reviews`
             );
 
             const data = response.data || {};
@@ -313,7 +324,7 @@ const ProductDetails = () => {
                 setRelatedLoading(true);
 
                 const response = await axios.get(
-                    "http://localhost:5000/products"
+                    "https://koly-server-umber.vercel.app/products"
                 );
 
                 if (!isMounted) return;
@@ -404,8 +415,8 @@ const ProductDetails = () => {
         const name = String(product.productName || "").trim();
         if (!name) return;
 
-        const baseUrl = "https://www.rtsbd.com";
-        const apiBase = "http://localhost:5000";
+        const baseUrl = "https://frontlinebd.net";
+        const apiBase = "https://koly-server-umber.vercel.app";
         const pageUrl = `${baseUrl}/product/${id}`;
         const price = Number(
             product.cashPrice ??
@@ -420,7 +431,7 @@ const ProductDetails = () => {
             /^https?:\/\//.test(value) ? value : `${apiBase}${value}`;
         const primaryImage = imageList.length
             ? resolveImage(imageList[0])
-            : `${baseUrl}/og-image.jpg`;
+            : `${baseUrl}/frontlinebd-og.jpg`;
         const plainDescription = String(product.description || "")
             .replace(/<[^>]*>/g, " ")
             .replace(/&nbsp;/g, " ")
@@ -719,7 +730,7 @@ const ProductDetails = () => {
     // ================= IMAGE URL =================
 
     const currentImage = images[selectedImage]
-        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `http://localhost:5000${images[selectedImage]}`)
+        ? (images[selectedImage].startsWith("http://") || images[selectedImage].startsWith("https://") ? images[selectedImage] : `https://koly-server-umber.vercel.app${images[selectedImage]}`)
         : null;
 
 
@@ -729,20 +740,18 @@ const ProductDetails = () => {
     const handleSubmitQuestion = async (e) => {
         e.preventDefault();
 
-        if (!user) {
-            await Swal.fire({
-                icon: "info",
-                title: "Please login",
-                text: "Login to ask a question about this product.",
-                confirmButtonColor: PRIMARY,
-            });
-
-            navigate("/login");
-            return;
-        }
-
         const trimmedQuestion =
             questionText.trim();
+
+        if (!questionName.trim()) {
+            await Swal.fire({
+                icon: "warning",
+                title: "Name is required",
+                text: "Please enter your name before submitting your question.",
+                confirmButtonColor: PRIMARY,
+            });
+            return;
+        }
 
         if (!trimmedQuestion) {
             await Swal.fire({
@@ -759,21 +768,9 @@ const ProductDetails = () => {
             setQuestionSubmitting(true);
 
             const questionData = {
-                name:
-                    user?.displayName ||
-                    user?.name ||
-                    user?.firstName ||
-                    "",
-
-                phone:
-                    user?.phone ||
-                    user?.phoneNumber ||
-                    user?.mobile ||
-                    "",
-
-                email:
-                    user?.email ||
-                    "",
+                name: questionName.trim(),
+                phone: questionPhone.trim(),
+                email: questionEmail.trim(),
 
                 productName:
                     productName,
@@ -787,7 +784,7 @@ const ProductDetails = () => {
             };
 
             const response = await axios.post(
-                "http://localhost:5000/product-questions",
+                "https://koly-server-umber.vercel.app/product-questions",
                 questionData
             );
 
@@ -835,18 +832,6 @@ const ProductDetails = () => {
     const handleSubmitReview = async (e) => {
         e.preventDefault();
 
-        if (!user) {
-            await Swal.fire({
-                icon: "info",
-                title: "Please login",
-                text: "Login to rate this product and write a review.",
-                confirmButtonColor: PRIMARY,
-            });
-
-            navigate("/login");
-            return;
-        }
-
         if (!reviewRating) {
             await Swal.fire({
                 icon: "warning",
@@ -855,6 +840,16 @@ const ProductDetails = () => {
                 confirmButtonColor: PRIMARY,
             });
 
+            return;
+        }
+
+        if (!reviewName.trim()) {
+            await Swal.fire({
+                icon: "warning",
+                title: "Name is required",
+                text: "Please enter your name before submitting your review.",
+                confirmButtonColor: PRIMARY,
+            });
             return;
         }
 
@@ -874,9 +869,16 @@ const ProductDetails = () => {
         try {
             setReviewSubmitting(true);
 
+            const reviewEndpoint = user
+                ? `https://koly-server-umber.vercel.app/products/${id}/reviews`
+                : `https://koly-server-umber.vercel.app/products/${id}/reviews/guest`;
             const response = await axios.post(
-                `http://localhost:5000/products/${id}/reviews`,
-                { rating: reviewRating, comment: trimmedComment },
+                reviewEndpoint,
+                {
+                    rating: reviewRating,
+                    comment: trimmedComment,
+                    reviewerName: reviewName.trim(),
+                },
                 { withCredentials: true }
             );
 
@@ -918,6 +920,7 @@ const ProductDetails = () => {
         if (!myReview) return;
 
         setReviewRating(Number(myReview.rating) || 0);
+        setReviewName(myReview.userName || "");
         setReviewComment(myReview.comment || "");
 
         if (reviewFormRef.current) {
@@ -951,7 +954,7 @@ const ProductDetails = () => {
             setDeletingReviewId(review._id);
 
             await axios.delete(
-                `http://localhost:5000/products/${id}/reviews/${review._id}`,
+                `https://koly-server-umber.vercel.app/products/${id}/reviews/${review._id}`,
                 { withCredentials: true }
             );
 
@@ -1112,7 +1115,7 @@ const ProductDetails = () => {
                                         const thumbnailUrl =
                                             image && (image.startsWith("http://") || image.startsWith("https://"))
                                                 ? image
-                                                : `http://localhost:5000${image}`;
+                                                : `https://koly-server-umber.vercel.app${image}`;
 
                                         return (
                                             <button
@@ -1574,29 +1577,7 @@ const ProductDetails = () => {
                                 </div>
 
 
-                                {/* Not Logged In */}
-
-                                {!user ? (
-                                    <div className="border border-gray-200 bg-gray-50 p-6 text-center">
-
-                                        <p className="text-sm text-gray-600">
-                                            Please login to ask a question about this product.
-                                        </p>
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                navigate(
-                                                    "/login"
-                                                )
-                                            }
-                                            className="mt-4 bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
-                                        >
-                                            Login to Ask a Question
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <form
+                                <form
                                         onSubmit={
                                             handleSubmitQuestion
                                         }
@@ -1616,14 +1597,12 @@ const ProductDetails = () => {
 
                                                 <input
                                                     type="text"
-                                                    value={
-                                                        user?.displayName ||
-                                                        user?.name ||
-                                                        ""
-                                                    }
-                                                    readOnly
+                                                    value={questionName}
+                                                    onChange={(event) => setQuestionName(event.target.value)}
+                                                    maxLength={80}
+                                                    required
                                                     placeholder="Your name"
-                                                    className="h-11 w-full border border-gray-200 bg-gray-50 px-3 text-sm text-gray-700 outline-none"
+                                                    className="h-11 w-full border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none focus:border-[#2563EB]"
                                                 />
                                             </div>
 
@@ -1637,14 +1616,11 @@ const ProductDetails = () => {
 
                                                 <input
                                                     type="tel"
-                                                    value={
-                                                        user?.phone ||
-                                                        user?.phoneNumber ||
-                                                        ""
-                                                    }
-                                                    readOnly
+                                                    value={questionPhone}
+                                                    onChange={(event) => setQuestionPhone(event.target.value)}
+                                                    maxLength={30}
                                                     placeholder="Your phone number"
-                                                    className="h-11 w-full border border-gray-200 bg-gray-50 px-3 text-sm text-gray-700 outline-none"
+                                                    className="h-11 w-full border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none focus:border-[#2563EB]"
                                                 />
                                             </div>
                                         </div>
@@ -1661,13 +1637,11 @@ const ProductDetails = () => {
 
                                                 <input
                                                     type="email"
-                                                    value={
-                                                        user?.email ||
-                                                        ""
-                                                    }
-                                                    readOnly
+                                                    value={questionEmail}
+                                                    onChange={(event) => setQuestionEmail(event.target.value)}
+                                                    maxLength={120}
                                                     placeholder="Your email"
-                                                    className="h-11 w-full border border-gray-200 bg-gray-50 px-3 text-sm text-gray-700 outline-none"
+                                                    className="h-11 w-full border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none focus:border-[#2563EB]"
                                                 />
                                             </div>
 
@@ -1736,10 +1710,7 @@ const ProductDetails = () => {
                                         <div className="flex justify-end">
                                             <button
                                                 type="submit"
-                                                disabled={
-                                                    questionSubmitting ||
-                                                    !questionText.trim()
-                                                }
+                                                disabled={questionSubmitting || !questionName.trim() || !questionText.trim()}
                                                 className="flex h-11 items-center justify-center gap-2 bg-[#2563EB] px-6 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 <MessageCircle
@@ -1752,7 +1723,6 @@ const ProductDetails = () => {
                                             </button>
                                         </div>
                                     </form>
-                                )}
                             </div>
                         </div>
                     )}
@@ -1858,35 +1828,29 @@ const ProductDetails = () => {
 
                                 {/* ================= FORM ================= */}
 
-                                {!user ? (
-                                    <div className="border border-gray-200 bg-gray-50 p-6 text-center">
-
-                                        <p className="text-sm text-gray-600">
-                                            Please login to rate this product and write a review.
-                                        </p>
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                navigate("/login")
-                                            }
-                                            className="mt-4 bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
-                                        >
-                                            Login to Write a Review
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <form
+                                <form
                                         ref={reviewFormRef}
                                         onSubmit={handleSubmitReview}
                                         className="border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
                                     >
 
                                         <h3 className="text-sm font-semibold text-gray-900">
-                                            {myReview
-                                                ? "Update Your Review"
-                                                : "Write a Review"}
+                                            Write a Review
                                         </h3>
+
+                                        <label className="mt-4 block text-sm font-medium text-gray-700">
+                                            Your Name
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                value={reviewName}
+                                                onChange={(event) => setReviewName(event.target.value)}
+                                                maxLength={80}
+                                                required
+                                                placeholder="Enter your name"
+                                                className="mt-2 h-11 w-full border border-gray-200 bg-white px-3 text-sm outline-none focus:border-[#2563EB]"
+                                            />
+                                        </label>
 
 
                                         {/* Star picker */}
@@ -1964,6 +1928,7 @@ const ProductDetails = () => {
                                                 type="submit"
                                                 disabled={
                                                     reviewSubmitting ||
+                                                    !reviewName.trim() ||
                                                     !reviewRating ||
                                                     !reviewComment.trim()
                                                 }
@@ -1973,13 +1938,10 @@ const ProductDetails = () => {
 
                                                 {reviewSubmitting
                                                     ? "Submitting..."
-                                                    : myReview
-                                                    ? "Update Review"
                                                     : "Submit Review"}
                                             </button>
                                         </div>
                                     </form>
-                                )}
 
 
                                 {/* ================= REVIEW LIST ================= */}

@@ -7,26 +7,26 @@ import {
     mergeWithDefaults,
 } from "../utils/categories";
 
-import ButtonImage from "../assets/Category Images/Assorted Buttons on White Background.png";
-import StickerImage from "../assets/Category Images/Barcode Sticker Collection Grid.png";
-import MetalItemImage from "../assets/Category Images/Polished Metal Hardware Collection.png";
-import RingSliderImage from "../assets/Category Images/Assorted Strap Slider Hardware Grid.png";
-import SatinTapeImage from "../assets/Category Images/Vibrant Satin Ribbon Collection.png";
-import PlasticClipImage from "../assets/Category Images/Colorful Plastic Clip Assortment on White.png";
-import TwillTapeImage from "../assets/Category Images/Colorful Twill Tape Collection.png";
-import NonWovenImage from "../assets/Category Images/White Nonwoven Interlining Fabric Roll.png";
-import TissuePaperImage from "../assets/Category Images/Vibrant Tissue Paper Collection.png";
-import HeatTransferImage from "../assets/Category Images/Vibrant Heat Transfer Vinyl Collage.png";
-import HangTagImage from "../assets/Category Images/Variety of Clothing Hang Tags.png";
-import SilicaGelImage from "../assets/Category Images/Silica Gel Packets and Beads Collection.png";
-import PULeatherImage from "../assets/Category Images/Rolled Cognac PU Leather with Dark Backing.png";
-import JacquardElasticImage from "../assets/Category Images/Jacquard Elastic Ribbon Collection.png";
-import ElasticImage from "../assets/Category Images/Elastic Bands and Trims Collection.png";
-import LabelImage from "../assets/Category Images/Colorful Woven Labels Flat Lay.png";
-import PrintedPolyImage from "../assets/Category Images/Colorful Printed Fabric Rolls and Ribbons.png";
-import PomPomImage from "../assets/Category Images/Colorful Pom-Pom Craft Supply Display.png";
-import AssortedGarmentHardwareImage from "../assets/Category Images/Assorted Garment Hardware Collection.png";
-import MobilonTapeImage from "../assets/Category Images/Woven Tape Roll Collection.png";
+import ButtonImage from "../assets/Category Images/jpeg-optimizer_Assorted Buttons on White Background.png";
+import StickerImage from "../assets/Category Images/jpeg-optimizer_Barcode Sticker Collection Grid.png";
+import MetalItemImage from "../assets/Category Images/jpeg-optimizer_Polished Metal Hardware Collection.png";
+import RingSliderImage from "../assets/Category Images/jpeg-optimizer_Assorted Strap Slider Hardware Grid.png";
+import SatinTapeImage from "../assets/Category Images/jpeg-optimizer_Vibrant Satin Ribbon Collection.png";
+import PlasticClipImage from "../assets/Category Images/jpeg-optimizer_Colorful Plastic Clip Assortment on White.png";
+import TwillTapeImage from "../assets/Category Images/jpeg-optimizer_Colorful Twill Tape Collection.png";
+import NonWovenImage from "../assets/Category Images/jpeg-optimizer_White Nonwoven Interlining Fabric Roll.png";
+import TissuePaperImage from "../assets/Category Images/jpeg-optimizer_Vibrant Tissue Paper Collection.png";
+import HeatTransferImage from "../assets/Category Images/jpeg-optimizer_Vibrant Heat Transfer Vinyl Collage.png";
+import HangTagImage from "../assets/Category Images/jpeg-optimizer_Variety of Clothing Hang Tags.png";
+import SilicaGelImage from "../assets/Category Images/jpeg-optimizer_Silica Gel Packets and Beads Collection.png";
+import PULeatherImage from "../assets/Category Images/jpeg-optimizer_Rolled Cognac PU Leather with Dark Backing.png";
+import JacquardElasticImage from "../assets/Category Images/jpeg-optimizer_Jacquard Elastic Ribbon Collection.png";
+import ElasticImage from "../assets/Category Images/jpeg-optimizer_Elastic Bands and Trims Collection.png";
+import LabelImage from "../assets/Category Images/jpeg-optimizer_Colorful Woven Labels Flat Lay.png";
+import PrintedPolyImage from "../assets/Category Images/jpeg-optimizer_Colorful Printed Fabric Rolls and Ribbons.png";
+import PomPomImage from "../assets/Category Images/jpeg-optimizer_Colorful Pom-Pom Craft Supply Display.png";
+import AssortedGarmentHardwareImage from "../assets/Category Images/jpeg-optimizer_Assorted Garment Hardware Collection.png";
+import MobilonTapeImage from "../assets/Category Images/jpeg-optimizer_Woven Tape Roll Collection.png";
 
 // ================= PRIMARY COLOR =================
 const PRIMARY = "#2563EB";
@@ -34,8 +34,8 @@ const PRIMARY_HOVER = "#1D4ED8";
 
 const API_BASE =
     typeof window !== "undefined" && window.location.hostname === "localhost"
-        ? "http://localhost:5000"
-        : (import.meta.env.VITE_API_URL || "http://localhost:5000");
+        ? "https://koly-server-umber.vercel.app"
+        : (import.meta.env.VITE_API_URL || "https://koly-server-umber.vercel.app");
 
 // ================= CACHE CATEGORIES =================
 const getCachedCategories = () => {
@@ -93,7 +93,9 @@ const Category = () => {
                             "catalog_categories_cache",
                             JSON.stringify(merged)
                         );
-                    } catch {}
+                    } catch {
+                        // Category display still works when local storage is unavailable.
+                    }
                 }
             })
             .catch((error) => console.error("CATEGORY ERROR:", error))
@@ -257,9 +259,7 @@ const Category = () => {
 
                                     return (
                                         <Link
-                                            to={`/category/${encodeURIComponent(
-                                                category
-                                            )}`}
+                                            to="/all-products"
                                             key={`${category}-${index}`}
                                             className="
                                                 group
@@ -352,7 +352,7 @@ const Category = () => {
             {/* ================= MARQUEE ANIMATION ================= */}
             <style>{`
                 .category-marquee {
-                    animation: categoryScroll 25s linear infinite;
+                    animation: categoryScroll 50s linear infinite;
                 }
 
                 .category-marquee:hover {

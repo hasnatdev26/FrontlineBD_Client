@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import useUser from "../Hooks/useUser";
+import AdminLogin from "../Auth/AdminLogin";
 
 const AdminRoute = ({ children }) => {
     const { user, loading } = useUser();
@@ -17,7 +18,7 @@ const AdminRoute = ({ children }) => {
     }
 
     if (!user) {
-        return <Navigate to="/login" replace />;
+        return <AdminLogin />;
     }
 
     if (user.role?.toLowerCase() !== "admin") {

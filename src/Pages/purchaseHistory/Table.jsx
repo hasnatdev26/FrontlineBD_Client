@@ -4,7 +4,7 @@ import {
     FaChevronRight,
 } from "react-icons/fa";
 
-const API = "http://localhost:5000";
+const API = "https://koly-server-umber.vercel.app";
 
 const Table = ({ orders = [] }) => {
     const [currentPage, setCurrentPage] = useState(1);

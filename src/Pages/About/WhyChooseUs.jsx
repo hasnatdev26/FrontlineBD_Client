@@ -14,39 +14,39 @@ const WhyChooseUs = () => {
     const features = [
         {
             icon: FaCheck,
-            title: "Carefully Selected Products",
+            title: "A Broad Product Range",
             description:
-                "At FrontlineBD, we carefully select products with a focus on quality, usefulness, and everyday value.",
+                "Our range includes garment labels, hang tags, buttons, elastic, tapes, interlining, and other apparel accessories.",
         },
         {
             icon: FaMoneyBillWave,
-            title: "Affordable Prices",
+            title: "Manufacturer & Supplier",
             description:
-                "We offer fair and competitive prices so you can find great products without unnecessary costs.",
+                "We manufacture and supply garment accessories, helping apparel businesses source items for their production needs.",
         },
         {
             icon: FaShippingFast,
-            title: "Reliable Delivery",
+            title: "Business-Focused Service",
             description:
-                "We work to process your order efficiently and provide a smooth and reliable delivery experience.",
+                "From product questions to supply requests, our team works to make communication clear and helpful.",
         },
         {
             icon: FaLock,
-            title: "Secure Shopping",
+            title: "Serving Apparel Businesses",
             description:
-                "Shop with confidence through a simple, secure, and customer-friendly online shopping experience.",
+                "We work with garment and apparel businesses seeking an accessories manufacturing and supply partner.",
         },
         {
             icon: FaUndo,
-            title: "Easy Returns",
+            title: "Product & Supply Guidance",
             description:
-                "If something is not right, our straightforward return process makes it easier to get help.",
+                "Contact us to discuss product categories, availability, and the requirements for your business.",
         },
         {
             icon: FaHeart,
-            title: "Customer First",
+            title: "Long-Term Partnerships",
             description:
-                "Your satisfaction matters to us. FrontlineBD is committed to providing helpful and friendly support.",
+                "We value responsive support, professional communication, and lasting relationships with our clients.",
         },
     ];
 
@@ -64,11 +64,9 @@ const WhyChooseUs = () => {
                         <span
                             className="inline-flex items-center px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-white sm:px-3.5 sm:py-2 sm:text-[10px]"
                             style={{
-                                backgroundColor: primaryColor,
-                                fontFamily: "'Poppins', sans-serif",
-                            }}
+                                backgroundColor: primaryColor,                            }}
                         >
-                            Why Choose FrontlineBD
+                            Why Choose Front Line BD
                         </span>
                     </div>
 
@@ -77,12 +75,10 @@ const WhyChooseUs = () => {
 
                     <h2
                         className="text-2xl leading-tight tracking-tight text-gray-900 min-[400px]:text-3xl sm:text-4xl md:text-[40px]"
-                        style={{
-                            fontFamily: "'Playfair Display', serif",
-                            fontWeight: 700,
+                        style={{                            fontWeight: 700,
                         }}
                     >
-                        Why Shop With FrontlineBD?
+                        About Front Line BD
                     </h2>
 
 
@@ -90,13 +86,9 @@ const WhyChooseUs = () => {
 
                     <p
                         className="mt-3 max-w-xl text-xs leading-5 text-gray-500 sm:mt-4 sm:text-sm sm:leading-6"
-                        style={{
-                            fontFamily: "'Poppins', sans-serif",
-                        }}
+                        style={{                        }}
                     >
-                        FrontlineBD is committed to making your online shopping
-                        experience simple, reliable, secure, and enjoyable
-                        from start to finish.
+                        Front Line BD is a garment accessories manufacturer and supplier based in Chattogram, Bangladesh. We support apparel businesses with product guidance, manufacturing, and supply backed by clear communication and business-focused service.
                     </p>
 
                 </div>
@@ -154,9 +146,7 @@ const WhyChooseUs = () => {
 
                                 <h3
                                     className="relative mt-5 text-sm font-bold text-gray-900 sm:text-base"
-                                    style={{
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
+                                    style={{                                    }}
                                 >
                                     {feature.title}
                                 </h3>
@@ -166,9 +156,7 @@ const WhyChooseUs = () => {
 
                                 <p
                                     className="relative mt-2 max-w-sm text-[11px] leading-5 text-gray-500 sm:text-xs sm:leading-6 md:text-sm"
-                                    style={{
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
+                                    style={{                                    }}
                                 >
                                     {feature.description}
                                 </p>
@@ -179,11 +167,9 @@ const WhyChooseUs = () => {
                                 <div
                                     className="mt-4 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100"
                                     style={{
-                                        color: primaryColor,
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
+                                        color: primaryColor,                                    }}
                                 >
-                                    <span>FrontlineBD</span>
+                                    <span>Front Line BD</span>
                                     <span>→</span>
                                 </div>
 
@@ -215,11 +201,9 @@ const WhyChooseUs = () => {
 
                             <span
                                 className="text-[10px] font-semibold text-gray-600 sm:text-xs"
-                                style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                style={{                                }}
                             >
-                                Quality Products
+                                Product Range
                             </span>
 
                         </div>
@@ -243,11 +227,9 @@ const WhyChooseUs = () => {
 
                             <span
                                 className="text-[10px] font-semibold text-gray-600 sm:text-xs"
-                                style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                style={{                                }}
                             >
-                                Secure Shopping
+                                Manufacturing
                             </span>
 
                         </div>
@@ -271,11 +253,9 @@ const WhyChooseUs = () => {
 
                             <span
                                 className="text-[10px] font-semibold text-gray-600 sm:text-xs"
-                                style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                style={{                                }}
                             >
-                                Reliable Delivery
+                                Supply Support
                             </span>
 
                         </div>
@@ -299,11 +279,9 @@ const WhyChooseUs = () => {
 
                             <span
                                 className="text-[10px] font-semibold text-gray-600 sm:text-xs"
-                                style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                style={{                                }}
                             >
-                                Customer First
+                                Business Partnerships
                             </span>
 
                         </div>

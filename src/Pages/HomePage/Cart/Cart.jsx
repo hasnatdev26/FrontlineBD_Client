@@ -19,7 +19,7 @@ import {
     DELIVERY_CHARGE_OUTSIDE_CHATTOGRAM,
 } from "../../../utils/delivery";
 
-const API = "http://localhost:5000";
+const API = "https://koly-server-umber.vercel.app";
 
 const getLinePrice = (product) => {
     return Number(
@@ -69,7 +69,7 @@ const getProductImage = (item) => {
 
     const host =
         typeof window !== "undefined" && window.location.hostname === "localhost"
-            ? "http://localhost:5000"
+            ? "https://koly-server-umber.vercel.app"
             : API;
 
     const path = rawImage.startsWith("/") ? rawImage : `/${rawImage}`;

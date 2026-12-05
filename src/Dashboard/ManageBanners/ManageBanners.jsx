@@ -17,8 +17,8 @@ import DashboardCardSkeleton from "../Dashboard_page/DashboardCardSkeleton";
 
 const API_BASE =
     typeof window !== "undefined" && window.location.hostname === "localhost"
-        ? "http://localhost:5000"
-        : (import.meta.env.VITE_API_URL || "http://localhost:5000");
+        ? "https://koly-server-umber.vercel.app"
+        : (import.meta.env.VITE_API_URL || "https://koly-server-umber.vercel.app");
 
 const PRIMARY = "#2563EB";
 

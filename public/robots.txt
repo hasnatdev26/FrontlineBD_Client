@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.rtsbd.com/sitemap.xml
+Sitemap: https://frontlinebd.net/sitemap.xml

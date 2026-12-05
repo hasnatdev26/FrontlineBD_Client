@@ -14,25 +14,25 @@ const CustomerSupport = () => {
             icon: <FaBoxOpen />,
             title: "Order Support",
             description:
-                "Need help with your order? We can help you with order status and related questions.",
+                "Contact us for information about garment accessory products, categories, and availability.",
         },
         {
             icon: <FaQuestionCircle />,
             title: "Product Questions",
             description:
-                "Have questions about a product? Our support team is ready to provide helpful information.",
+                "Share the accessories you need for your apparel business and our team will help with your product inquiry.",
         },
         {
             icon: <FaTruck />,
-            title: "Delivery Help",
+            title: "Supply Inquiries",
             description:
-                "Get assistance with delivery updates, shipping information, and order arrival.",
+                "Discuss a supply request with our team, including your product category and business requirements.",
         },
         {
             icon: <FaUndoAlt />,
-            title: "Returns & Refunds",
+            title: "Talk to Our Team",
             description:
-                "Need help with a return or refund? Contact us and we will guide you through the process.",
+                "Reach out to discuss manufacturing, supply, or a potential business partnership with Front Line BD.",
         },
     ];
 
@@ -51,18 +51,14 @@ const CustomerSupport = () => {
 >
     <span
         className="text-[10px] font-bold uppercase tracking-[0.18em] text-white sm:text-[11px]"
-        style={{
-            fontFamily: "'Poppins', sans-serif",
-        }}
+        style={{        }}
     >
-        Customer Support
+        Manufacturer & Supplier Support
     </span>
 </div>
                     <h2
                         className="text-lg leading-tight tracking-tight text-gray-900 sm:text-xl md:text-2xl lg:text-[30px]"
-                        style={{
-                            fontFamily: "'Playfair Display', serif",
-                            fontWeight: 700,
+                        style={{                            fontWeight: 700,
                         }}
                     >
                         How Can We Help?
@@ -70,12 +66,9 @@ const CustomerSupport = () => {
 
                     <p
                         className="mt-2.5 text-[10px] leading-5 text-gray-500 sm:text-xs md:text-sm lg:text-[15px]"
-                        style={{
-                            fontFamily: "'Poppins', sans-serif",
-                        }}
+                        style={{                        }}
                     >
-                        Whether you have a question about an order, product,
-                        delivery, or return, our support team is here to help.
+                        Front Line BD is a garment accessories manufacturer and supplier. Contact our team for product information, manufacturing and supply inquiries, or partnership discussions.
                     </p>
 
                 </div>
@@ -107,9 +100,7 @@ const CustomerSupport = () => {
 
                             <h3
                                 className="mt-5 text-sm font-semibold text-gray-900 sm:text-base"
-                                style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                style={{                                }}
                             >
                                 {item.title}
                             </h3>
@@ -119,9 +110,7 @@ const CustomerSupport = () => {
 
                             <p
                                 className="mt-2 text-xs leading-6 text-gray-500 sm:text-sm"
-                                style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                style={{                                }}
                             >
                                 {item.description}
                             </p>
@@ -159,27 +148,21 @@ const CustomerSupport = () => {
                                 <span
                                     className="text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[10px]"
                                     style={{
-                                        color: primaryColor,
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
+                                        color: primaryColor,                                    }}
                                 >
                                     Need Assistance?
                                 </span>
 
                                 <h3
                                     className="mt-2 text-lg font-semibold text-gray-900 sm:text-xl"
-                                    style={{
-                                        fontFamily: "'Playfair Display', serif",
-                                    }}
+                                    style={{                                    }}
                                 >
                                     Still Need Help?
                                 </h3>
 
                                 <p
                                     className="mt-2 text-xs leading-6 text-gray-500 sm:text-sm"
-                                    style={{
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
+                                    style={{                                    }}
                                 >
                                     Our team is ready to assist you. Send us a
                                     message and we’ll do our best to help you
@@ -196,9 +179,7 @@ const CustomerSupport = () => {
                                 className="inline-flex w-fit shrink-0 items-center gap-2 border px-5 py-2.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98] sm:px-6 sm:py-3 sm:text-sm"
                                 style={{
                                     backgroundColor: primaryColor,
-                                    borderColor: primaryColor,
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                    borderColor: primaryColor,                                }}
                             >
                                 Contact Support
 

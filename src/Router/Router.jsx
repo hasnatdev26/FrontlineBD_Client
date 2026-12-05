@@ -6,18 +6,15 @@ import {
 import MainLayout from "../Layout/MainLayout";
 
 import Home from "../Pages/HomePage/Home";
-import Login from "../Auth/Login";
-import Signup from "../Auth/signup";
 
 import Dashboard from "../Dashboard/Dashboard_page/Dashboard";
 import AddProduct from "../Dashboard/Add Product/AddProduct";
-import MangeUsers from "../Dashboard/MangeUsers/MangeUsers";
 import ManageReviews from "../Dashboard/ManageReviews/ManageReviews";
 import ManageBanners from "../Dashboard/ManageBanners/ManageBanners";
+import ManageGallery from "../Dashboard/ManageGallery/ManageGallery";
 
 import AdminRoute from "./AdminRoute";
 import PrivateRoute from "./PrivateRoute";
-import PublicRoute from "./PublicRoute";
 
 import ProductDetails from "../Components/ProductDetails";
 import WishList from "../Pages/HomePage/WishList/WishList";
@@ -25,14 +22,12 @@ import Cart from "../Pages/HomePage/Cart/Cart";
 import CategoriesProducts from "../Components/CategoriesProducts";
 import AllProducts from "../Pages/AllProducts/AllProducts";
 import SearchResults from "../Pages/SearchResults/SearchResults";
-import ManageOrder from "../Dashboard/ManageOrder/ManageOrder";
 import Profile from "../Pages/Profile/Profile";
 import PurchaseHistory from "../Pages/purchaseHistory/PurchaseHistory";
 import ContactUs from "../Pages/ContactUs/ContactUs";
 import About from "../Pages/About/About";
-import DashboardPage from "../Dashboard/Dashboard/DashboardPage";
 import Success from "../Components/Success";
-import ServiceDetails from "../Pages/Services/ServiceDetails";
+import Gallery from "../Pages/Gallery/Gallery";
 
 export const router = createBrowserRouter([
     {
@@ -45,19 +40,11 @@ export const router = createBrowserRouter([
             },
             {
                 path: "signup",
-                element: (
-                    <PublicRoute>
-                        <Signup />
-                    </PublicRoute>
-                ),
+                element: <Navigate to="/" replace />,
             },
             {
                 path: "login",
-                element: (
-                    <PublicRoute>
-                        <Login />
-                    </PublicRoute>
-                ),
+                element: <Navigate to="/" replace />,
             },
             {
                 path: "product/:id",
@@ -65,7 +52,7 @@ export const router = createBrowserRouter([
             },
             {
                 path: "services/:slug",
-                element: <ServiceDetails />,
+                element: <Navigate to="/all-products" replace />,
             },
             {
                 path: "category/:categoryName",
@@ -104,6 +91,10 @@ export const router = createBrowserRouter([
               element: <About />,
             },
             {
+                path: "gallery",
+                element: <Gallery />,
+            },
+            {
                 path: "profile",
                 element: <PrivateRoute><Profile /></PrivateRoute>,
             },
@@ -124,15 +115,11 @@ export const router = createBrowserRouter([
         children: [
             {
                 index: true,
-                element: <DashboardPage />,
+                element: <Navigate to="/Control_Panel/0398736/add-product" replace />,
             },
             {
                 path: "add-product",
                 element: <AddProduct />,
-            },
-            {
-                path: "manage-users",
-                element: <MangeUsers />,
             },
             {
                 path: "manage-reviews",
@@ -143,9 +130,9 @@ export const router = createBrowserRouter([
                 element: <ManageBanners />,
             },
             {
-                path: "manage-order",
-                element: <ManageOrder />,
-            }
+                path: "manage-gallery",
+                element: <ManageGallery />,
+            },
         ],
     },
     {

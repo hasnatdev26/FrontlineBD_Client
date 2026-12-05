@@ -85,7 +85,7 @@ const Login = () => {
 
         try {
             const response = await fetch(
-                'http://localhost:5000/login',
+                'https://koly-server-umber.vercel.app/login',
                 {
                     method: 'POST',
                     headers: {
@@ -186,7 +186,7 @@ const Login = () => {
 
         setForgotLoading(true);
         try {
-            const res = await fetch('http://localhost:5000/forgot-password/send-otp', {
+            const res = await fetch('https://koly-server-umber.vercel.app/forgot-password/send-otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: forgotEmail.trim() }),
@@ -239,7 +239,7 @@ const Login = () => {
 
         setForgotLoading(true);
         try {
-            const res = await fetch('http://localhost:5000/forgot-password/verify-otp', {
+            const res = await fetch('https://koly-server-umber.vercel.app/forgot-password/verify-otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: forgotEmail.trim(), otp: forgotOtp.trim() }),
@@ -293,7 +293,7 @@ const Login = () => {
 
         setForgotLoading(true);
         try {
-            const res = await fetch('http://localhost:5000/forgot-password/reset-password', {
+            const res = await fetch('https://koly-server-umber.vercel.app/forgot-password/reset-password', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

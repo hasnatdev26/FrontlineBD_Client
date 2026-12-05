@@ -6,7 +6,6 @@ import logo from "../../src/assets/Logo/logo.png";
 import BottomNav from "./BottomNav";
 import MobileBottom from "./MobileBottom";
 
-import useUser from "../Hooks/useUser";
 import useWishlist from "../Hooks/useWishlist";
 import { getProducts } from "../services/catalogApi";
 import { matchProductSearch } from "../utils/productSearch";
@@ -18,16 +17,6 @@ const Navbar = () => {
     const [searchProducts, setSearchProducts] = useState([]);
     const [searchFocused, setSearchFocused] = useState(false);
     const navigate = useNavigate();
-
-    // =====================================================
-    // USER CONTEXT
-    // =====================================================
-
-    const {
-        user,
-        loading,
-        logout,
-    } = useUser();
 
     const { wishlistCount } = useWishlist();
 
@@ -69,18 +58,6 @@ const Navbar = () => {
             .filter((product) => matchProductSearch(product, keyword))
             .slice(0, 6);
     }, [searchProducts, searchTerm]);
-
-    // =====================================================
-    // LOGOUT
-    // =====================================================
-
-    const handleLogout = async () => {
-        const success = await logout();
-
-        if (success) {
-            window.location.href = "/login";
-        }
-    };
 
     const handleSearch = (event) => {
         event.preventDefault();
@@ -166,9 +143,9 @@ const Navbar = () => {
                             src={logo}
                             alt="FrontlineBD Logo"
                             className="
-                                h-[40px]
+                                h-[48px]
                                 w-auto
-                                max-w-[82px]
+                                max-w-[100px]
                                 object-contain
 
                                 xs:h-[44px]
@@ -333,7 +310,7 @@ const Navbar = () => {
                                                 className="flex w-full items-center gap-3 px-3 py-2 text-left transition hover:bg-[#2563EB]/5"
                                             >
                                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-gray-50">
-                                                    {product.images?.[0] ? <img src={product.images[0].startsWith("http") ? product.images[0] : `http://localhost:5000${product.images[0]}`} alt="" className="h-full w-full object-contain" /> : <span className="text-xs text-gray-400">No image</span>}
+                                                    {product.images?.[0] ? <img src={product.images[0].startsWith("http") ? product.images[0] : `https://koly-server-umber.vercel.app${product.images[0]}`} alt="" className="h-full w-full object-contain" /> : <span className="text-xs text-gray-400">No image</span>}
                                                 </div>
                                                 <span className="min-w-0"><span className="block truncate text-sm font-medium text-gray-800">{product.productName}</span><span className="block truncate text-xs text-gray-500">{product.category}</span></span>
                                             </button>
@@ -415,7 +392,7 @@ const Navbar = () => {
                                     color: PRIMARY,
                                 }}
                             >
-                                +09619129139
+                                +8801815814145
                             </span>
                         </NavLink>
 
@@ -498,132 +475,6 @@ const Navbar = () => {
                             </span>
                         </NavLink>
 
-                        {/* =================================================
-                            ACCOUNT / LOGOUT
-                        ================================================== */}
-
-                        {(() => {
-                            const hasToken = typeof window !== "undefined" && Boolean(localStorage.getItem("access-token") || localStorage.getItem("token"));
-                            const isLoggedIn = Boolean(user) || (loading && hasToken);
-
-                            if (isLoggedIn) {
-                                return (
-                                    <NavLink
-                                        to="/profile"
-                                        className="
-                                            flex
-                                            shrink-0
-                                            cursor-pointer
-                                            flex-col
-                                            items-center
-                                            justify-center
-                                            gap-0
-                                            transition
-                                            hover:opacity-80
-                                        "
-                                        style={{
-                                            color: PRIMARY,
-                                        }}
-                                        aria-label="Profile"
-                                    >
-                                        <svg
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                            className="
-                                                h-[21px]
-                                                w-[21px]
-
-                                                sm:h-[23px]
-                                                sm:w-[23px]
-
-                                                md:h-6
-                                                md:w-6
-                                            "
-                                        >
-                                            <circle
-                                                cx="12"
-                                                cy="7"
-                                                r="4"
-                                            />
-
-                                            <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
-                                        </svg>
-
-                                        <span
-                                            className="
-                                                text-[7px]
-                                                font-medium
-                                                leading-none
-
-                                                sm:text-[8px]
-
-                                                md:text-[9px]
-
-                                                lg:text-[10px]
-                                            "
-                                        >
-                                            Profile
-                                        </span>
-                                    </NavLink>
-                                );
-                            }
-
-                            return (
-                                <NavLink
-                                    to="/signup"
-                                    className="
-                                        flex
-                                        shrink-0
-                                        flex-col
-                                        items-center
-                                        justify-center
-                                        gap-0
-                                    "
-                                    style={{
-                                        color: PRIMARY,
-                                    }}
-                                >
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        fill="currentColor"
-                                        className="
-                                            h-[21px]
-                                            w-[21px]
-
-                                            sm:h-[23px]
-                                            sm:w-[23px]
-
-                                            md:h-6
-                                            md:w-6
-                                        "
-                                    >
-                                        <circle
-                                            cx="12"
-                                            cy="7"
-                                            r="4"
-                                        />
-
-                                        <path d="M4.5 21c.6-4.2 3.1-6.5 7.5-6.5s6.9 2.3 7.5 6.5H4.5Z" />
-                                    </svg>
-
-                                    <span
-                                        className="
-                                            text-[7px]
-                                            font-medium
-                                            leading-none
-
-                                            sm:text-[8px]
-
-                                            md:text-[9px]
-
-                                            lg:text-[10px]
-                                        "
-                                    >
-                                        Account
-                                    </span>
-                                </NavLink>
-                            );
-                        })()}
                     </div>
                 </div>
             </div>

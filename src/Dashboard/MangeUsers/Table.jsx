@@ -37,8 +37,8 @@ const getUserPhotoUrl = (user) => {
 
     const apiBase =
         typeof window !== "undefined" && window.location.hostname === "localhost"
-            ? "http://localhost:5000"
-            : (import.meta.env.VITE_API_URL || "http://localhost:5000");
+            ? "https://koly-server-umber.vercel.app"
+            : (import.meta.env.VITE_API_URL || "https://koly-server-umber.vercel.app");
 
     const cleanPath = rawPhoto.startsWith("/") ? rawPhoto : `/${rawPhoto}`;
     return `${apiBase}${cleanPath}`;
@@ -94,7 +94,7 @@ const Table = ({ users = [], setUsers }) => {
             // =================================================
 
             const response = await axios.patch(
-                `http://localhost:5000/admin/users/${user._id}/status`,
+                `https://koly-server-umber.vercel.app/admin/users/${user._id}/status`,
                 {
                     status: newStatus,
                 },
@@ -195,7 +195,7 @@ const Table = ({ users = [], setUsers }) => {
             // =================================================
 
             const response = await axios.delete(
-                `http://localhost:5000/admin/users/${user._id}`,
+                `https://koly-server-umber.vercel.app/admin/users/${user._id}`,
                 {
                     withCredentials: true,
                 }

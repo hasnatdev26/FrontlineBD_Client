@@ -93,7 +93,7 @@ export const UserProvider = ({ children }) => {
       };
 
       const response = await axios.get(
-        "http://localhost:5000/profile",
+        "https://koly-server-umber.vercel.app/profile",
         config
       );
 
@@ -103,8 +103,8 @@ export const UserProvider = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
-      if (error.response?.status === 401) {
-        // Token expired or invalid: clear localStorage
+      if ([401, 403].includes(error.response?.status)) {
+        // Invalid, expired, blocked, or non-admin token: clear localStorage.
         localStorage.removeItem("access-token");
         localStorage.removeItem("token");
         localStorage.removeItem("user_data_cache");
@@ -137,7 +137,7 @@ export const UserProvider = ({ children }) => {
       }
 
       await axios.get(
-        "http://localhost:5000/logout",
+        "https://koly-server-umber.vercel.app/logout",
         config
       );
     } catch (error) {

@@ -22,9 +22,9 @@ const MobileBottom = () => {
                 const apiBase =
                     typeof window !== "undefined" &&
                     window.location.hostname === "localhost"
-                        ? "http://localhost:5000"
+                        ? "https://koly-server-umber.vercel.app"
                         : import.meta.env.VITE_API_URL ||
-                          "http://localhost:5000";
+                          "https://koly-server-umber.vercel.app";
 
                 const response = await axios.get(
                     `${apiBase}/categories`
@@ -47,18 +47,7 @@ const MobileBottom = () => {
     // =========================
     // CATEGORY PATH
     // =========================
-    const getCategoryPath = (category) => {
-        if (!category) return "/all-products";
-
-        const slug = String(category)
-            .toLowerCase()
-            .trim()
-            .replace(/&/g, "and")
-            .replace(/[^a-z0-9\s-]/g, "")
-            .replace(/\s+/g, "-");
-
-        return `/category/${slug}`;
-    };
+    const getCategoryPath = () => "/all-products";
 
     return (
         <>
@@ -312,80 +301,39 @@ const MobileBottom = () => {
                                 />
                             </svg>
 
-                            <span
-                                className="
-                                    mt-0.5
-                                    text-[9px]
-                                    font-medium
-                                    sm:text-[10px]
-                                    md:text-[11px]
-                                "
-                            >
-                                Shop
-                            </span>
                         </NavLink>
                     </div>
 
-                    
-
-                    {/* =========================
-                        PURCHASE
-                    ========================== */}
+                    {/* ABOUT */}
                     <NavLink
-                        to="/purchase-history"
+                        to="/about"
                         className={({ isActive }) => `
-                            flex
-                            min-w-0
-                            flex-1
-                            flex-col
-                            items-center
-                            justify-center
-                            gap-0.5
-                            pt-1
-                            transition-colors
-                            ${
-                                isActive || location.pathname === "/purchase"
-                                    ? "text-[#2563EB] font-semibold"
-                                    : "text-gray-500 font-medium hover:text-[#2563EB]"
-                            }
+                            flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 pt-1 transition-colors
+                            ${isActive ? "text-[#2563EB] font-semibold" : "text-gray-500 font-medium hover:text-[#2563EB]"}
                         `}
                     >
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            className="
-                                h-[21px]
-                                w-[21px]
-                                sm:h-[22px]
-                                sm:w-[22px]
-                                md:h-[24px]
-                                md:w-[24px]
-                            "
-                        >
-                            <circle
-                                cx="12"
-                                cy="8"
-                                r="3.5"
-                            />
-
-                            <path
-                                d="M5 20c.8-3.3 3.2-5 7-5s6.2 1.7 7 5"
-                                strokeLinecap="round"
-                            />
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[21px] w-[21px] sm:h-[22px] sm:w-[22px]" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 11v5m0-8h.01" strokeLinecap="round" />
                         </svg>
-
-                        <span
-                            className="
-                                text-[9px]
-                                sm:text-[10px]
-                                md:text-[11px]
-                            "
-                        >
-                            Purchase
-                        </span>
+                        <span className="text-[9px] sm:text-[10px]">About</span>
                     </NavLink>
+
+                    {/* CONTACT */}
+                    <NavLink
+                        to="/contact-us"
+                        className={({ isActive }) => `
+                            flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 pt-1 transition-colors
+                            ${isActive ? "text-[#2563EB] font-semibold" : "text-gray-500 font-medium hover:text-[#2563EB]"}
+                        `}
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[21px] w-[21px] sm:h-[22px] sm:w-[22px]" aria-hidden="true">
+                            <rect x="3.5" y="5" width="17" height="14" rx="1" />
+                            <path d="m4 7 8 6 8-6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <span className="text-[9px] sm:text-[10px]">Contact</span>
+                    </NavLink>
+
                 </div>
             </nav>
 

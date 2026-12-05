@@ -1,4 +1,3 @@
-import React from "react";
 import {
     FaCheck,
     FaHeart,
@@ -12,27 +11,27 @@ const OurMission = () => {
     const features = [
         {
             icon: FaCheck,
-            title: "Quality You Can Trust",
+            title: "A Practical Product Range",
             description:
-                "FrontlineBD carefully selects products to bring you dependable quality and everyday value.",
+                "We offer garment accessory categories including labels, tags, buttons, elastic, tapes, and related apparel items.",
         },
         {
             icon: FaHeart,
-            title: "Customers Come First",
+            title: "Understanding Requirements",
             description:
-                "We put our customers at the heart of FrontlineBD and always aim to create a friendly shopping experience.",
+                "We listen to client requirements and provide clear information to support product and supply inquiries.",
         },
         {
             icon: FaMoneyBillWave,
-            title: "Fair & Honest Prices",
+            title: "Manufacturing & Supply",
             description:
-                "Our goal is to offer great products at fair prices, making online shopping more accessible and enjoyable.",
+                "We serve apparel businesses as a garment accessories manufacturer and supplier.",
         },
         {
             icon: FaStar,
-            title: "A Store Built on Trust",
+            title: "Long-Term Relationships",
             description:
-                "FrontlineBD believes in reliable service, clear communication, and building lasting relationships with customers.",
+                "Professional communication and responsive support help us build lasting business relationships.",
         },
     ];
 
@@ -54,9 +53,7 @@ const OurMission = () => {
                             <span
                                 className="inline-flex items-center px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-white sm:px-3.5 sm:py-2 sm:text-[10px]"
                                 style={{
-                                    backgroundColor: primaryColor,
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                    backgroundColor: primaryColor,                                }}
                             >
                                 Our Mission
                             </span>
@@ -67,22 +64,18 @@ const OurMission = () => {
 
                         <h2
                             className="text-2xl leading-[1.15] tracking-tight text-gray-900 min-[400px]:text-3xl sm:text-4xl md:text-[38px] lg:text-[44px] xl:text-5xl"
-                            style={{
-                                fontFamily: "'Playfair Display', serif",
-                                fontWeight: 700,
+                            style={{                                fontWeight: 700,
                             }}
                         >
-                            Making Online Shopping
+                            Supporting the Garments Industry
 
                             <span
                                 className="mt-1 block italic"
                                 style={{
-                                    color: primaryColor,
-                                    fontFamily: "'Playfair Display', serif",
-                                    fontWeight: 800,
+                                    color: primaryColor,                                    fontWeight: 800,
                                 }}
                             >
-                                Simple & Better
+                                With Quality Accessories
                             </span>
                         </h2>
 
@@ -91,28 +84,17 @@ const OurMission = () => {
 
                         <p
                             className="mt-4 text-xs leading-6 text-gray-500 sm:mt-5 sm:text-sm sm:leading-7 md:text-base"
-                            style={{
-                                fontFamily: "'Poppins', sans-serif",
-                            }}
+                            style={{                            }}
                         >
-                            At FrontlineBD, our mission is simple — to make
-                            online shopping convenient, reliable, and enjoyable.
-                            We want every customer to discover quality products
-                            at fair prices while enjoying a smooth shopping
-                            experience.
+                            Front Line BD is a garment accessories manufacturer and supplier based in Chattogram, Bangladesh. We work with apparel businesses to provide accessory products and support their supply needs.
                         </p>
 
 
                         <p
                             className="mt-3 text-xs leading-6 text-gray-500 sm:text-sm sm:leading-7 md:text-base"
-                            style={{
-                                fontFamily: "'Poppins', sans-serif",
-                            }}
+                            style={{                            }}
                         >
-                            From choosing the right product to receiving your
-                            order, FrontlineBD focuses on quality, value,
-                            reliability, and customer satisfaction at every
-                            step.
+                            Our team aims to understand each inquiry, provide clear product information, and coordinate with clients throughout the supply process. We value dependable communication and long-term business partnerships.
                         </p>
 
 
@@ -126,11 +108,9 @@ const OurMission = () => {
                         >
                             <p
                                 className="text-xs font-medium leading-5 text-gray-700 sm:text-sm sm:leading-6"
-                                style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                style={{                                }}
                             >
-                                Quality products. Fair prices. Trusted service.
+                                Practical products. Clear communication. Lasting partnerships.
                             </p>
                         </div>
 
@@ -151,11 +131,9 @@ const OurMission = () => {
 
                                 <span
                                     className="text-[10px] font-semibold text-gray-600 sm:text-xs"
-                                    style={{
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
+                                    style={{                                    }}
                                 >
-                                    Quality
+                                    Product Guidance
                                 </span>
                             </div>
 
@@ -172,11 +150,9 @@ const OurMission = () => {
 
                                 <span
                                     className="text-[10px] font-semibold text-gray-600 sm:text-xs"
-                                    style={{
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
+                                    style={{                                    }}
                                 >
-                                    Customer First
+                                    Supply Support
                                 </span>
                             </div>
 
@@ -193,11 +169,9 @@ const OurMission = () => {
 
                                 <span
                                     className="text-[10px] font-semibold text-gray-600 sm:text-xs"
-                                    style={{
-                                        fontFamily: "'Poppins', sans-serif",
-                                    }}
+                                    style={{                                    }}
                                 >
-                                    Trust
+                                    Partnership
                                 </span>
                             </div>
 
@@ -259,9 +233,7 @@ const OurMission = () => {
 
                                     <h3
                                         className="relative mt-4 text-sm font-bold text-gray-900 sm:mt-5 sm:text-base md:text-lg"
-                                        style={{
-                                            fontFamily: "'Poppins', sans-serif",
-                                        }}
+                                        style={{                                        }}
                                     >
                                         {feature.title}
                                     </h3>
@@ -271,9 +243,7 @@ const OurMission = () => {
 
                                     <p
                                         className="relative mt-1.5 text-[11px] leading-5 text-gray-500 sm:mt-2 sm:text-xs sm:leading-6 md:text-sm"
-                                        style={{
-                                            fontFamily: "'Poppins', sans-serif",
-                                        }}
+                                        style={{                                        }}
                                     >
                                         {feature.description}
                                     </p>
@@ -316,31 +286,25 @@ const OurMission = () => {
                             <p
                                 className="text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[10px]"
                                 style={{
-                                    color: primaryColor,
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                    color: primaryColor,                                }}
                             >
-                                The FrontlineBD Promise
+                                The Front Line BD Commitment
                             </p>
 
                             <h3
                                 className="mt-1.5 text-base leading-snug text-gray-900 sm:text-lg md:text-xl"
-                                style={{
-                                    fontFamily: "'Playfair Display', serif",
-                                    fontWeight: 700,
+                                style={{                                    fontWeight: 700,
                                 }}
                             >
-                                We make every shopping experience count.
+                                A dependable partner for garment accessories.
                             </h3>
 
                             <p
                                 className="mt-1.5 text-[10px] leading-5 text-gray-500 sm:text-xs"
-                                style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                }}
+                                style={{                                }}
                             >
                                 Quality, value and trusted service — that’s
-                                what FrontlineBD stands for.
+                                Front Line BD supports apparel businesses through practical products, clear communication, and reliable service.
                             </p>
 
                         </div>
